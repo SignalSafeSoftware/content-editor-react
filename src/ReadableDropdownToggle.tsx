@@ -1,0 +1,15 @@
+import { forwardRef } from 'react';
+import { Button, type ButtonProps } from 'react-bootstrap';
+import { useDropdownContrast, useDropdownElementRef } from './useDropdownContrast';
+
+const TEXT_STATES = [
+    ['--bs-btn-color', '--bs-btn-bg'],
+    ['--bs-btn-hover-color', '--bs-btn-hover-bg'],
+    ['--bs-btn-active-color', '--bs-btn-active-bg'],
+] as const;
+
+export const ReadableDropdownToggle = forwardRef<HTMLButtonElement, ButtonProps>(function ReadableDropdownToggle(props, forwardedRef) {
+    const {element, ref} = useDropdownElementRef(forwardedRef);
+    useDropdownContrast(element, true, TEXT_STATES);
+    return <Button data-editor-contrast-owned="true" {...props} className={`editor-readable-dropdown-toggle ${props.className ?? ''}`} ref={ref} />;
+});

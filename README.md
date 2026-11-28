@@ -1,0 +1,128 @@
+# @signalsafe/content-editor-react
+
+Reusable React Bootstrap content composition, extracted from lesson authoring. It owns
+component definitions, Bootstrap rendering, the controlled Puck canvas, the component
+outline and picker, property and responsive-layout controls, compound starter content,
+selection/expansion state, subtree insertion/copy/removal/reordering helpers, and rich text.
+It has no dependency on the lesson editor, simulator packages, application APIs or an
+editor-shell package.
+
+## Embed and configure
+
+Use `createComponentPolicy` from `componentPolicy` to select the supported component types
+and optionally replace the editable property definitions for a type. Its palette groups,
+containment checks and definitions reflect that selection. Use `ComponentPicker`,
+`ContentOutline`, `BootstrapProperties`, `LayoutPropertyFields`, `useContentSelection`,
+`bootstrapFamilies`, and `authoringActions` within the host's existing authoring layout.
+All imports use their direct owning module; there are no forwarding exports.
+
+`ContentEditor` accepts a typed Puck configuration and document, selected ID, callbacks,
+and a rejection revision. The host owns document projection, validation, history and
+persistence. Empty selection chooses the root; null represents a selection outside the
+content canvas. External changes synchronize without another history entry. Increment
+`rejectionRevision` when rejecting a canvas edit to restore the authoritative projection.
+
+`BootstrapProperties` uses the canonical generated component validators by default.
+Hosts can supply `acceptsValue` to enforce their domain's property rules, a narrowed
+`properties` list, and their permitted `actions`. Its default actions manipulate content;
+slide navigation is enabled explicitly by the lesson host. `ContentInteractionProvider`
+owns local component state and delegates host actions to `onAction`; `canExecute` controls
+availability. `ContentRuntimeProvider` supports hosts with their own interaction session.
+
+The current component data shapes are generated from the canonical Pydantic contract
+closure. Generated names preserve existing saved-format compatibility, including legacy
+`Slide*` names. Do not edit `src/contracts` by hand. DeliveryPlus's
+`yarn lesson-editor:contracts` regenerates both package closures and
+`yarn lesson-editor:check` detects drift. These are component schemas, not lesson workflow
+or simulator schemas. Embedding domains remain responsible for full-document semantics.
+
+## Rich text and styles
+
+`MarkdownEditor`, `InlineCanvasEditor` and `BootstrapInlineCanvasEditor` provide rich text.
+`BootstrapInlineText` owns safe rendering/sanitization and `inlineMarkup` owns authored
+markup/URL checks. Plain text stays literal, executable content is rejected and initial
+normalization does not emit an authored edit. Import `styles.css` for the shared text
+styles; the embedding application supplies Bootstrap CSS and its surrounding layout.
+
+## Lesson integration
+
+DeliveryPlus uses the lesson editor for slide authoring. The lesson editor selects its
+palette through `slideContentPolicy`, adds its core slide components, adapts navigation
+and playback to content interactions, and retains slide validation, narration, timing,
+transitions, simulator integration, publication and recovery. The saved slide format is
+unchanged. Other existing generic text fields may use their owning text primitives;
+there is no parallel slide editor in DeliveryPlus.
+
+Run `yarn install --frozen-lockfile`, `yarn typecheck`, `yarn lint`, `yarn test:coverage`
+and `yarn build`. `npm pack --ignore-scripts` produces portable ESM, declarations, CSS
+and a source fingerprint manifest. Local candidate archives are not published releases.
+
+## Sandstone showcase
+
+The editable [component showcase](showcase/README.md) uses the official Bootswatch
+Sandstone theme and the built package. Explore nested components, edit properties,
+try interactions, change canvas width, and inspect/import/export JSON. Save draft
+captures an explicit checkpoint; confirmed Cancel restores it separately from
+automatic recovery drafts.
+The Pages workflow is ready for a manual deployment after GitHub Pages is enabled;
+adding the showcase does not publish it automatically.
+
+## Shared editing contract
+
+`contentEditingCommands` owns component navigation and safe history shortcut
+routing. `useContentHistory` owns bounded snapshots and typing groups; hosts can
+retain a captured history state across navigation. `contentInsertion` orders
+structural families. `contentTreeValidation` owns common relationships, action
+references, bounds, media and rich-text safety. `useContentReorderTarget` supplies
+the same insertion feedback to native canvas surfaces and the shared outline.
+Both the gallery and lesson editor use these owners. The lesson stylesheet imports
+the shared editing guides. See [the parity matrix](showcase/EDITING_PARITY.md).
+
+JsonTextEditor and JsonEditor.css own the shared raw JSON surface used by lesson authoring and the standalone content editor. Hosts supply the JSONEditor global; the standalone showcase bundles the pinned runtime locally. Incomplete drafts and the fallback textarea retain exact source text.
+
+Shared editor chrome is rendered by `EditorPanel`, `EditorTabs`, `EditorCollectionRow` and `EditorCanvasToolbar`. Both page and lesson editors consume these components; document policy, workflow actions, content and persistence remain host-owned. Visual regression scenarios in DeliveryPlus exercise both real showcases. Successful local draft saves are silent; recovery failures retain their actions.
+
+## Shared editor layout
+
+Both editors use a compact command bar, Layout → Theme/Variant and Panels menus,
+Canvas/Settings/Source tabs, and a page-level status bar containing selection
+breadcrumbs and keyboard help. Canvas theme, light/dark variant and Bootstrap
+width are Settings fields, independent of site appearance. The content Elements
+panel lists root children; page properties live in Settings without a page list row.
+
+The picker groups icon tiles under family headings in Layout, Content, Forms and
+Components tabs; lessons add their own Lesson tab. Outline and breadcrumb labels
+share picker icons and omit redundant parent-family prefixes. Grid import and
+saved-document migration recognize Row/Column classes while preserving responsive
+values and ordinary Group wrappers. Inline formatting, including code, remains
+editable in the surrounding text. Disclosure selection, authoring guides, overlays,
+focus, internal scrollbars and theme-aware controls are shared with lessons.
+
+See [the shared behavior contract](showcase/EDITING_PARITY.md) for ownership and
+intentional host differences.
+
+## Registry release
+
+Version 0.1.1 owns the reusable read-only `JsonViewer` (including expand/collapse controls) and `useValidationFocus`, alongside the existing content editing modules.
+
+## 0.1.2
+
+Empty containers and columns use one native insertion guide. Guide actions retain their Puck event boundary, while cycle-safe `layoutSelectionPath` centralizes outline and insertion ancestry. Control observers share one event registration list. Coverage includes the real portable build, scoped theme generation, pointer/keyboard controls, rich-text formatting, and contrast cleanup; the existing thresholds are unchanged.
+
+## GitHub maintenance and verified releases
+
+The maintained source is [SignalSafeSoftware/content-editor-react](https://github.com/SignalSafeSoftware/content-editor-react).
+Dependabot checks npm dependencies and GitHub Actions weekly, groups related
+updates, and preserves the React 18 peer contract.
+
+Pushes to `main`, pull requests and manual runs enforce strict types, lint, the
+unchanged coverage thresholds, the package build, showcase assets and reference
+fixtures. A `v<VERSION>` tag runs the same checks and packs one archive. The release
+job verifies its SHA-256, package identity and version against the tag, then publishes
+that exact archive using npm OIDC trusted publishing and provenance. No long-lived
+npm publishing token is needed. The npm trusted publisher is bound to this
+repository and `.github/workflows/release.yml`.
+
+Version `0.1.2` was published before this repository existed. Its npm artifact remains
+unchanged; provenance applies to future versions released by this workflow. Bump the
+package version and commit the change before creating a new matching release tag.

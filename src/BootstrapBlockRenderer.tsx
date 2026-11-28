@@ -1,0 +1,506 @@
+import { ContentImage } from "./ContentImage";
+import { BootstrapNavigationBlock, isNavigationBlock } from "./BootstrapNavigationBlocks";
+import {
+    responsiveContainerClassName,
+    stackLayoutStyle, rowLayoutClassName, rowLayoutStyle, columnLayoutStyle,
+} from "./responsiveLayout";
+import { useContentRuntime } from "./ContentRuntime";
+import {
+    InteractiveBootstrapBlock,
+    isInteractiveBlock,
+} from "./InteractiveBootstrapBlocks";
+import { slideAppearance, spacingStyles } from "./slideAppearance";
+import { createElement, type HTMLAttributes, type ReactNode } from "react";
+import {
+    Alert, Row, Col, Spinner, CloseButton, Placeholder,
+    Stack,
+    Badge,
+    Card,
+    CardGroup,
+    Container,
+    Figure,
+    ListGroup,
+    Table,
+} from "react-bootstrap";
+import { BootstrapInlineText, safeBootstrapUrl } from "./BootstrapInlineText";
+import type { BootstrapBlock } from "./bootstrapRegistry";
+
+export type BootstrapBlockRendererProps = Readonly<{
+    block: BootstrapBlock;
+    children?: ReactNode;
+    surfaceProps?: HTMLAttributes<HTMLElement>;
+    elementRef?: (node: HTMLElement | null) => void;
+}>;
+/** Bootstrap owns presentation; the host supplies editable child slots and root interaction props. */
+export function BootstrapBlockRenderer({
+    block,
+    children,
+    surfaceProps,
+    elementRef,
+}: BootstrapBlockRendererProps) {
+    const runtime = useContentRuntime();
+    if (block.type === "Image") return <ContentImage {...block.props} surfaceProps={{...surfaceProps, id: `${runtime.scopeId}-${block.props.id}`}} elementRef={elementRef} />;
+    if (block.type === "Row" || block.type === "Column") {
+        const shared = {
+            ...surfaceProps, id: `${runtime.scopeId}-${block.props.id}`,
+            "aria-label": block.props.ariaLabel ?? surfaceProps?.["aria-label"],
+            "data-bs-theme": block.props.colorMode ?? undefined,
+            ref: elementRef,
+            className: [block.type === "Row" ? rowLayoutClassName(block.props) : "lesson-layout-column", slideAppearance(block.props), block.props.cssClasses, surfaceProps?.className].filter(Boolean).join(" "),
+            style: { ...surfaceProps?.style, ...spacingStyles(block.props), ...(block.type === "Row" ? rowLayoutStyle(block.props) : columnLayoutStyle(block.props)) },
+        };
+        return block.type === "Row" ? <Row {...shared}>{children}</Row> : <Col {...shared}>{children}</Col>;
+    }
+    const data = block.props;
+    const className = [
+        slideAppearance(data),
+        data.cssClasses,
+        data.alignment ? `text-${data.alignment}` : "",
+        data.spacing
+            ? { compact: "p-1", normal: "p-3", relaxed: "p-5" }[data.spacing]
+            : "",
+        data.background ? `bg-${data.background}` : "",
+        surfaceProps?.className ?? "",
+    ]
+        .filter(Boolean)
+        .join(" ");
+    const shared = {
+        ...surfaceProps,
+        id: `${runtime.scopeId}-${data.id}`,
+        "aria-label": data.ariaLabel ?? surfaceProps?.["aria-label"],
+        className,
+        "data-bs-theme": data.colorMode ?? undefined,
+        ref: elementRef,
+        style: { ...surfaceProps?.style, ...spacingStyles(data) },
+    };
+    if (isNavigationBlock(block)) return <BootstrapNavigationBlock block={block} shared={shared}>{children}</BootstrapNavigationBlock>;
+    if (isInteractiveBlock(block))
+        return (
+            <InteractiveBootstrapBlock block={block} shared={shared}>
+                {children}
+            </InteractiveBootstrapBlock>
+        );
+    switch (block.type) {
+        case "CloseButton":
+            return <CloseButton {...shared} aria-label={block.props.ariaLabel ?? block.props.label} disabled={block.props.disabled} onClick={() => { if (!runtime.authoring && block.props.parentId) runtime.update(block.props.parentId, {open: false}); }} />;
+        case "Placeholder":
+            return <div {...shared} data-content-edit-guide-root={runtime.authoring || undefined} className={[className, block.props.animation ? `placeholder-${block.props.animation}` : ""].filter(Boolean).join(" ")}><Placeholder data-content-edit-guide={runtime.authoring || undefined} data-content-edit-static={runtime.authoring || undefined} aria-hidden="true" xs={block.props.xs} sm={block.props.sm ?? undefined} md={block.props.md ?? undefined} lg={block.props.lg ?? undefined} xl={block.props.xl ?? undefined} xxl={block.props.xxl ?? undefined} bg={block.props.variant} size={block.props.size ?? undefined}>&nbsp;</Placeholder></div>;
+        case "PlaceholderButton":
+            return <div {...shared} data-content-edit-guide-root={runtime.authoring || undefined} className={[className, block.props.animation ? `placeholder-${block.props.animation}` : ""].filter(Boolean).join(" ")}><Placeholder.Button data-content-edit-guide={runtime.authoring || undefined} data-content-edit-static={runtime.authoring || undefined} aria-hidden="true" tabIndex={-1} disabled xs={block.props.xs} sm={block.props.sm ?? undefined} md={block.props.md ?? undefined} lg={block.props.lg ?? undefined} xl={block.props.xl ?? undefined} xxl={block.props.xxl ?? undefined} variant={block.props.variant} size={block.props.size ?? undefined} /></div>;
+        case "Spinner":
+            return <Spinner {...shared} data-content-edit-static={runtime.authoring || undefined} animation={block.props.animation} variant={block.props.variant} size={block.props.size ?? undefined} role="status"><span className="visually-hidden">{block.props.label}</span></Spinner>;
+        case "Stack":
+        case "Divider":
+        case "Alert":
+        case "ContentList":
+        case "ContentListItem":
+        case "DescriptionList":
+        case "DescriptionTerm":
+        case "DescriptionDetails":
+            return renderContentBlock({ block, children, shared, className, runtime });
+        case "Container":
+        case "Text":
+        case "Figure":
+        case "Blockquote":
+        case "Figcaption":
+        case "Cite":
+            return renderLayoutBlock({ block, children, shared, className, authoring: runtime.authoring });
+        case "Table":
+        case "TableHead":
+        case "TableBody":
+        case "TableFoot":
+        case "TableRow":
+        case "TableHeader":
+        case "TableCell":
+        case "TableCaption":
+            return renderTableBlock({ block, children, shared, className });
+        case "Indicator":
+        case "Badge":
+        case "ListGroup":
+        case "ListGroupItem":
+            return renderIndicatorBlock({ block, children, shared, className });
+        case "Card":
+        case "CardHeader":
+        case "CardBody":
+        case "CardFooter":
+        case "CardTitle":
+        case "CardSubtitle":
+        case "CardText":
+        case "CardLink":
+        case "CardImage":
+        case "CardImageOverlay":
+        case "CardGroup":
+            return renderCardBlock({ block, children, shared, className, authoring: runtime.authoring });
+    }
+}
+type BlockSurface = HTMLAttributes<HTMLElement> & Readonly<{ ref?: (node: HTMLElement | null) => void }>;
+type TextSurfaceElement = Extract<BootstrapBlock, { type: "Text" }>["props"]["element"];
+function authoringTextSurface(shared: BlockSurface, element: TextSurfaceElement, authoring: boolean): BlockSurface {
+    if (!authoring) return shared;
+    const headingLevel = ["h1", "h2", "h3", "h4", "h5", "h6"].indexOf(element) + 1;
+    let typography = element === "p" || element === "lead" ? "lesson-bootstrap-paragraph" : "";
+    if (headingLevel > 0) typography = element;
+    return {
+        ...shared,
+        className: [shared.className, typography].filter(Boolean).join(" "),
+        role: headingLevel > 0 ? "heading" : shared.role,
+        "aria-level": headingLevel > 0 ? headingLevel : shared["aria-level"],
+    };
+}
+function renderContentBlock({ block, children, shared, className, runtime }: Readonly<{
+    block: Extract<BootstrapBlock, { type: "Stack" | "Divider" | "Alert" | "ContentList" | "ContentListItem" | "DescriptionList" | "DescriptionTerm" | "DescriptionDetails" }>;
+    children: ReactNode;
+    shared: BlockSurface;
+    className: string;
+    runtime: ReturnType<typeof useContentRuntime>;
+}>) {
+    switch (block.type) {
+        case "Stack":
+            return (
+                <Stack
+                    {...shared}
+                    direction={block.props.direction}
+                    gap={block.props.gap}
+                    style={{
+                        ...shared.style,
+                        ...stackLayoutStyle(block.props),
+                    }}
+                    className={`${className} lesson-responsive-stack justify-content-${block.props.justify} align-items-${block.props.align} ${block.props.wrap ? "flex-wrap" : "flex-nowrap"}`}
+                >
+                    {children}
+                </Stack>
+            );
+        case "Divider":
+            return block.props.direction === "vertical" ? (
+                <hr
+                    {...shared}
+                    className={`${className} vr`}
+                    style={{ border: 0, margin: 0, ...shared.style }}
+                    aria-orientation="vertical"
+                />
+            ) : (
+                <hr {...shared} />
+            );
+        case "Alert":
+            return (
+                <Alert
+                    {...shared}
+                    variant={block.props.variant}
+                    dismissible={!runtime.authoring && block.props.dismissible}
+                    show={
+                        runtime.authoring ||
+                        (runtime.state[block.props.id]?.open ?? true)
+                    }
+                    onClose={() =>
+                        runtime.update(block.props.id, { open: false })
+                    }
+                >
+                    {children}
+                </Alert>
+            );
+        case "ContentList":
+            return createElement(
+                block.props.ordered ? "ol" : "ul",
+                {
+                    ...shared,
+                    className: `${className} ${block.props.unstyled ? "list-unstyled" : ""} ${block.props.inline ? "list-inline" : ""}`,
+                },
+                children,
+            );
+        case "ContentListItem":
+            return <li {...shared}>{children}</li>;
+        case "DescriptionList":
+            return <dl {...shared}>{children}</dl>;
+        case "DescriptionTerm":
+            return <dt {...shared}>{children}</dt>;
+        case "DescriptionDetails":
+            return <dd {...shared}>{children}</dd>;
+
+    }
+}
+function renderLayoutBlock({ block, children, shared, className, authoring }: Readonly<{
+    block: Extract<BootstrapBlock, { type: "Container" | "Text" | "Figure" | "Blockquote" | "Figcaption" | "Cite" }>;
+    children: ReactNode;
+    shared: BlockSurface;
+    className: string;
+    authoring: boolean;
+}>) {
+    switch (block.type) {
+        case "Container":
+            return (
+                <Container
+                    {...shared}
+                    fluid={block.props.fluid}
+                    className={[
+                        className,
+                        responsiveContainerClassName(block.props.fluid),
+                        `p-${block.props.padding ?? 3}`,
+                    ]
+                        .filter(Boolean)
+                        .join(" ")}
+                >
+                    {children}
+                </Container>
+            );
+        case "Text": {
+            const element = block.props.element === "lead" ? "p" : block.props.element;
+            const textShared = authoringTextSurface(shared, block.props.element, authoring);
+            return createElement(
+                authoring ? "div" : element,
+                {
+                    ...textShared,
+                    className: [
+                        textShared.className,
+                        block.props.element === "lead" ? "lead" : "",
+                    ]
+                        .filter(Boolean)
+                        .join(" "),
+                },
+                children ?? (
+                    <BootstrapInlineText
+                        text={block.props.text}
+                        format={block.props.format}
+                    />
+                ),
+            );
+        }
+        case "Figure":
+            return <Figure {...shared}>{children}</Figure>;
+        case "Blockquote":
+            return (
+                <blockquote
+                    {...shared}
+                    className={[className, "blockquote"]
+                        .filter(Boolean)
+                        .join(" ")}
+                >
+                    {children}
+                </blockquote>
+            );
+        case "Figcaption":
+            return <Figure.Caption {...shared}>{children}</Figure.Caption>;
+        case "Cite":
+            return <cite {...shared}>{children}</cite>;
+
+    }
+}
+function renderTableBlock({ block, children, shared, className }: Readonly<{
+    block: Extract<BootstrapBlock, { type: "Table" | "TableHead" | "TableBody" | "TableFoot" | "TableRow" | "TableHeader" | "TableCell" | "TableCaption" }>;
+    children: ReactNode;
+    shared: BlockSurface;
+    className: string;
+}>) {
+    switch (block.type) {
+        case "Table":
+            return (
+                <Table
+                    {...shared}
+                    striped={
+                        block.props.stripedColumns
+                            ? "columns"
+                            : block.props.striped
+                    }
+                    size={block.props.compact ? "sm" : undefined}
+                    borderless={block.props.borderless ?? undefined}
+                    variant={block.props.variant ?? undefined}
+                    className={`${className} ${block.props.captionTop ? "caption-top" : ""}`}
+                    bordered={block.props.bordered}
+                    hover={block.props.hover}
+                    responsive={
+                        block.props.responsive
+                            ? (block.props.responsiveBreakpoint ?? true)
+                            : false
+                    }
+                >
+                    {children}
+                </Table>
+            );
+        case "TableHead":
+            return <thead {...shared}>{children}</thead>;
+        case "TableBody":
+            return <tbody {...shared}>{children}</tbody>;
+        case "TableFoot":
+            return <tfoot {...shared}>{children}</tfoot>;
+        case "TableRow":
+            return <tr {...shared}>{children}</tr>;
+        case "TableHeader":
+            return (
+                <th
+                    {...shared}
+                    scope={block.props.scope}
+                    colSpan={block.props.colSpan}
+                    rowSpan={block.props.rowSpan}
+                >
+                    {children}
+                </th>
+            );
+        case "TableCell":
+            return (
+                <td
+                    {...shared}
+                    colSpan={block.props.colSpan}
+                    rowSpan={block.props.rowSpan}
+                >
+                    {children}
+                </td>
+            );
+        case "TableCaption":
+            return <caption {...shared}>{children}</caption>;
+
+    }
+}
+function renderIndicatorBlock({ block, children, shared }: Readonly<{
+    block: Extract<BootstrapBlock, { type: "Indicator" | "Badge" | "ListGroup" | "ListGroupItem" }>;
+    children: ReactNode;
+    shared: BlockSurface;
+    className: string;
+}>) {
+    switch (block.type) {
+        case "Indicator":
+            return (
+                <Badge
+                    {...shared}
+                    role="status"
+                    as={block.props.element}
+                    bg={block.props.variant}
+                    pill={block.props.pill}
+                >
+                    {block.props.text}
+                </Badge>
+            );
+        case "Badge":
+            return (
+                <Badge
+                    {...shared}
+                    as={block.props.element}
+                    bg={block.props.variant}
+                    pill={block.props.pill}
+                >
+                    {block.props.text}
+                </Badge>
+            );
+        case "ListGroup":
+            return (
+                <ListGroup
+                    {...shared}
+                    horizontal={
+                        block.props.horizontalBreakpoint ??
+                        block.props.horizontal
+                    }
+                    numbered={block.props.numbered}
+                    as={block.props.numbered ? "ol" : "ul"}
+                    onSelect={undefined}
+                    variant={block.props.flush ? "flush" : undefined}
+                >
+                    {children}
+                </ListGroup>
+            );
+        case "ListGroupItem":
+            return (
+                <ListGroup.Item
+                    as="li"
+                    {...shared}
+                    variant={block.props.variant ?? undefined}
+                    active={block.props.active}
+                    disabled={block.props.disabled}
+                >
+                    {children}
+                </ListGroup.Item>
+            );
+
+    }
+}
+function renderCardBlock({ block, children, shared, className, authoring }: Readonly<{
+    block: Extract<BootstrapBlock, { type: "Card" | "CardHeader" | "CardBody" | "CardFooter" | "CardTitle" | "CardSubtitle" | "CardText" | "CardLink" | "CardImage" | "CardImageOverlay" | "CardGroup" }>;
+    children: ReactNode;
+    shared: BlockSurface;
+    className: string;
+    authoring: boolean;
+}>) {
+    switch (block.type) {
+        case "Card":
+            return <Card {...shared}>{children}</Card>;
+        case "CardHeader":
+            return <Card.Header {...shared}>{children}</Card.Header>;
+        case "CardBody":
+            return <Card.Body {...shared}>{children}</Card.Body>;
+        case "CardFooter":
+            return <Card.Footer {...shared}>{children}</Card.Footer>;
+        case "CardTitle":
+            return (
+                <Card.Title {...authoringTextSurface(shared, block.props.element ?? "h5", authoring)} as={authoring ? "div" : block.props.element}>
+                    {children ?? (
+                        <BootstrapInlineText
+                            text={block.props.text}
+                            format={block.props.format}
+                        />
+                    )}
+                </Card.Title>
+            );
+        case "CardSubtitle":
+            return (
+                <Card.Subtitle {...authoringTextSurface(shared, block.props.element ?? "h6", authoring)} as={authoring ? "div" : block.props.element}>
+                    {children ?? (
+                        <BootstrapInlineText
+                            text={block.props.text}
+                            format={block.props.format}
+                        />
+                    )}
+                </Card.Subtitle>
+            );
+        case "CardText":
+            return (
+                <Card.Text {...shared} as={authoring ? "div" : "p"}>
+                    {children ?? (
+                        <BootstrapInlineText
+                            text={block.props.text}
+                            format={block.props.format}
+                        />
+                    )}
+                </Card.Text>
+            );
+        case "CardLink":
+            return (
+                <Card.Link
+                    {...shared}
+                    href={safeBootstrapUrl(block.props.href)}
+                >
+                    {block.props.text}
+                </Card.Link>
+            );
+        case "CardImage":
+            return (
+                <Card.Img
+                    {...shared}
+                    src={
+                        block.props.src.startsWith("#")
+                            ? undefined
+                            : safeBootstrapUrl(block.props.src, false)
+                    }
+                    alt={block.props.alt}
+                    className={`${className} ${block.props.thumbnail ? "img-thumbnail" : ""} ${imageFitClass(block.props.objectFit)}`}
+                    style={
+                        block.props.aspectRatio
+                            ? {
+                                  ...spacingStyles(block.props),
+                                  aspectRatio: block.props.aspectRatio.replace(
+                                      "x",
+                                      " / ",
+                                  ),
+                                  objectFit: block.props.objectFit ?? "cover",
+                              }
+                            : spacingStyles(block.props)
+                    }
+                    variant={block.props.position}
+                />
+            );
+        case "CardImageOverlay":
+            return <Card.ImgOverlay {...shared}>{children}</Card.ImgOverlay>;
+        case "CardGroup":
+            return <CardGroup {...shared}>{children}</CardGroup>;
+    }
+}
+
+function imageFitClass(fit: Extract<BootstrapBlock, { type: "CardImage" }>['props']['objectFit']): string {
+    return fit ? `object-fit-${fit}` : "";
+}

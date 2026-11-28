@@ -1,0 +1,44 @@
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
+
+/** Reveal selection inside the canvas scroller without moving focus or the document. */
+export function useCanvasSelectionScroll(canvas: RefObject<HTMLElement | null>, selectedId: string) {
+    const frame = useRef<number>();
+    const reveal = useCallback((id: string) => {
+        if (frame.current !== undefined) cancelAnimationFrame(frame.current);
+        frame.current = requestAnimationFrame(() => {
+            frame.current = undefined;
+            const root = canvas.current;
+            const target = Array.from(root?.querySelectorAll<HTMLElement>('[data-block-id]') ?? [])
+                .find(element => element.dataset.blockId === id);
+            const scroller = root?.closest<HTMLElement>('.editor-canvas-scroll, .preview-scroll, .lesson-canvas-scroll');
+            if (target && scroller) revealInViewport(target, scroller);
+            const row = Array.from(root?.closest('.content-editor-shell')?.querySelectorAll<HTMLElement>('[data-outline-block]') ?? [])
+                .find(element => element.dataset.outlineBlock === id);
+            const panel = row?.closest<HTMLElement>('.editor-tree-list, .slide-tree-list');
+            if (row && panel) revealInViewport(row, panel);
+        });
+    }, [canvas]);
+    useEffect(() => {
+        reveal(selectedId);
+        return () => { if (frame.current !== undefined) cancelAnimationFrame(frame.current); };
+    }, [selectedId, reveal]);
+    return reveal;
+}
+
+function revealInViewport(target: HTMLElement, scroller: HTMLElement) {
+    const bounds = target.getBoundingClientRect(), viewport = scroller.getBoundingClientRect();
+    const top = viewport.top + scroller.clientTop;
+    const left = viewport.left + scroller.clientLeft;
+    const bottom = top + (scroller.clientHeight || viewport.height);
+    const right = left + (scroller.clientWidth || viewport.width);
+    if (!(bounds.top < top && bounds.bottom > bottom)) {
+        if (bounds.top < top) scroller.scrollTop += bounds.top - top;
+        else if (bounds.bottom > bottom) scroller.scrollTop += bounds.bottom - bottom;
+    }
+    // A wide selected container must not move its already-visible leading edge offscreen.
+    const leadingEdgeVisible = bounds.left >= left && bounds.left < right;
+    const spansViewport = bounds.left < left && bounds.right > right;
+    if (spansViewport || (bounds.width >= right - left && leadingEdgeVisible)) return;
+    if (bounds.left < left) scroller.scrollLeft += bounds.left - left;
+    else if (bounds.right > right) scroller.scrollLeft += bounds.right - right;
+}

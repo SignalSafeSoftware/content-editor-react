@@ -1,0 +1,40 @@
+/* Theme adapters for custom editor surfaces; Bootstrap controls keep their theme rules. */
+:root, :where(.content-text-editor, .json-text-editor) {
+    --editor-ui-text: var(--bs-body-color);
+    --editor-ui-border: var(--bs-border-color);
+    --editor-ui-surface-subtle: var(--bs-body-bg);
+    --editor-ui-surface: var(--bs-body-bg);
+    --editor-ui-surface-hover: var(--bs-body-bg);
+    --editor-ui-primary-text: var(--bs-primary-text-emphasis);
+    --editor-ui-success-text: var(--bs-success-text-emphasis);
+    --editor-ui-info-text: var(--bs-info-text-emphasis);
+    --editor-ui-warning-text: var(--bs-warning-text-emphasis);
+    --editor-ui-danger-text: var(--bs-danger-text-emphasis);
+}
+/* JSON syntax colors need to remain legible on a dark custom source surface. */
+[data-editor-color-scheme='dark'] .json-text-editor {
+    --editor-ui-primary-text: color-mix(in srgb, var(--bs-primary) 20%, var(--bs-body-color));
+    --editor-ui-success-text: color-mix(in srgb, var(--bs-success) 20%, var(--bs-body-color));
+    --editor-ui-info-text: color-mix(in srgb, var(--bs-info) 20%, var(--bs-body-color));
+    --editor-ui-warning-text: color-mix(in srgb, var(--bs-warning) 20%, var(--bs-body-color));
+    --editor-ui-danger-text: color-mix(in srgb, var(--bs-danger) 20%, var(--bs-body-color));
+}
+
+:is(.content-editor-toolbar, .lesson-toolbar, .editor-panel, .editor-selection-toolbar, .component-picker, .showcase-header, .lesson-showcase-header, .modal-content:has(.component-picker), .center-playback-footer) :is(button, input, select, textarea):focus-visible:not(.content-authoring-canvas *) {
+    outline: 2px solid var(--editor-focus-color, var(--bs-body-color));
+    outline-offset: 2px;
+}
+:is(.content-editor-shell, .component-picker) .editor-tabs .nav-link:focus-visible,
+.content-editor-shell .editor-panel > summary:focus-visible {
+    outline: 2px solid var(--editor-focus-color, var(--bs-body-color));
+    outline-offset: -3px;
+}
+
+/* These custom headers use Bootstrap's light tertiary surface and its emphasis text. */
+:is(.showcase-header, .lesson-showcase-header) {
+    color: var(--bs-emphasis-color);
+    --editor-focus-color: var(--bs-emphasis-color);
+}
+.content-editor-shell .editor-panel > summary:focus-visible {
+    outline-color: currentColor;
+}

@@ -1,0 +1,54 @@
+name: Content editor
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+    workflow_call:
+permissions:
+    contents: read
+jobs:
+    verify:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: yarn
+            - run: corepack enable
+            - run: corepack prepare yarn@1.22.22 --activate
+            - run: yarn install --frozen-lockfile --ignore-scripts
+            - run: yarn typecheck
+            - run: yarn lint
+            - run: yarn test:coverage
+            - run: yarn build
+            - run: yarn showcase:build
+            - run: yarn reference:check
+            - name: Pack verified release
+              run: |
+                  npm pack --ignore-scripts --json > "$RUNNER_TEMP/packed.json"
+                  node --input-type=module <<'NODE'
+                  import assert from 'node:assert/strict';
+                  import { readFileSync, writeFileSync } from 'node:fs';
+                  import { createHash } from 'node:crypto';
+                  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+                  const [packed] = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/packed.json`, 'utf8'));
+                  assert.equal(packed.name, '@signalsafe/content-editor-react');
+                  assert.equal(packed.version, pkg.version);
+                  assert.equal(packed.filename, `signalsafe-content-editor-react-${pkg.version}.tgz`);
+                  assert.equal(pkg.repository.url, 'git+https://github.com/SignalSafeSoftware/content-editor-react.git');
+                  assert.equal(pkg.publishConfig.access, 'public');
+                  if (process.env.GITHUB_REF_TYPE === 'tag') assert.equal(process.env.GITHUB_REF_NAME, `v${pkg.version}`);
+                  const digest = createHash('sha256').update(readFileSync(packed.filename)).digest('hex');
+                  writeFileSync('release.sha256', `${digest}  ${packed.filename}\n`);
+                  NODE
+            - uses: actions/upload-artifact@v7
+              if: github.ref_type == 'tag'
+              with:
+                  name: npm-release
+                  path: |
+                      signalsafe-content-editor-react-*.tgz
+                      release.sha256
+                  if-no-files-found: error
+                  retention-days: 7

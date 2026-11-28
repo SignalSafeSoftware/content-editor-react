@@ -1,0 +1,49 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, it } from 'vitest';
+import { CanvasThemeProvider, useCanvasTheme } from '../src/CanvasTheme';
+import { EditorCanvasSettings } from '../src/EditorCanvasSettings';
+import { EditorIssuesPanel } from '../src/EditorIssuesPanel';
+
+afterEach(() => { cleanup(); localStorage.clear(); });
+function CurrentPreferences() {
+    const state = useCanvasTheme();
+    return <output aria-label="Saved canvas">{JSON.stringify({theme:state?.theme, mode:state?.colorMode,width:state?.width})}</output>;
+}
+it.each(['content', 'lesson'] as const)('restores independent %s canvas fields after reopening', editor => {
+    document.documentElement.dataset.bsTheme = 'light';
+    const view = () => <CanvasThemeProvider editor={editor}><EditorCanvasSettings /><CurrentPreferences /></CanvasThemeProvider>;
+    const first = render(view());
+    fireEvent.change(screen.getByRole('combobox', {name:'Canvas theme'}), {target:{value:'Darkly'}});
+    fireEvent.change(screen.getByRole('combobox', {name:'Canvas variant'}), {target:{value:'dark'}});
+    fireEvent.change(screen.getByRole('combobox', {name:'Canvas width'}), {target:{value:'1200'}});
+    expect(screen.getByLabelText('Saved canvas')).toHaveTextContent('"width":1200');
+    expect(document.documentElement.dataset.bsTheme).toBe('light');
+    first.unmount(); render(view());
+    expect(screen.getByRole('combobox', {name:'Canvas theme'})).toHaveValue('Darkly');
+    expect(screen.getByRole('combobox', {name:'Canvas variant'})).toHaveValue('dark');
+    expect(screen.getByRole('combobox', {name:'Canvas width'})).toHaveValue('1200');
+    fireEvent.change(screen.getByRole('combobox', {name:'Canvas width'}), {target:{value:'fluid'}});
+    expect(screen.getByLabelText('Saved canvas')).toHaveTextContent('"width":null');
+});
+it('retains custom widths and the standalone host width field', () => {
+    function CustomWidth() {
+        const state = useCanvasTheme();
+        return <button onClick={() => state?.setWidth(1030)}>Custom width</button>;
+    }
+    const view = render(<CanvasThemeProvider><CustomWidth /><EditorCanvasSettings /></CanvasThemeProvider>);
+    fireEvent.click(screen.getByRole('button', {name:'Custom width'}));
+    expect(screen.getByRole('option', {name:'Custom (1030px)'})).toBeInTheDocument();
+    view.unmount();
+    render(<EditorCanvasSettings fallbackWidth={<select aria-label="Host width"><option>Available</option></select>} />);
+    expect(screen.getByRole('combobox', {name:'Host width'})).toBeVisible();
+});
+it('uses one Issues disclosure for empty and populated results', () => {
+    const view = render(<EditorIssuesPanel count={0} />);
+    expect(screen.getByLabelText('Issues')).toHaveAttribute('open');
+    expect(screen.getByText('Issues (0)')).toBeVisible();
+    expect(screen.getByText('No issues')).toBeVisible();
+    view.rerender(<EditorIssuesPanel count={1}><button>Fix heading</button></EditorIssuesPanel>);
+    expect(screen.getByText('Issues (1)')).toBeVisible();
+    expect(screen.getByRole('button', {name:'Fix heading'})).toBeVisible();
+    expect(screen.queryByText('No issues')).not.toBeInTheDocument();
+});

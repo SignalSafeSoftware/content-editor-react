@@ -1,0 +1,584 @@
+@import './themes/canvas-themes.css';
+@import './content-layout.css';
+@import './editor-ui-colors.css';
+.content-text-editor {
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    color: var(--bs-body-color);
+    background: var(--bs-body-bg);
+}
+
+.content-text-content {
+    min-height: 5rem;
+    padding: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+.content-text-editor [role='toolbar'] {
+    flex-wrap: wrap;
+}
+
+.content-text-toolbar > div {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.content-text-toolbar button[role='combobox'] {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.content-text-toolbar button[role='combobox'] > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.content-inline-editor {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+}
+.content-inline-editor .content-text-field {
+    margin-bottom: 0 !important;
+}
+/* Inline editing inherits the authored surface instead of adding a second card. */
+.content-inline-editor .content-text-editor {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+}
+.content-inline-editor .content-text-content {
+    min-height: 1.5em;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+}
+.content-inline-editor .content-text-content:focus {
+    outline: none;
+}
+.content-inline-editor .content-text-toolbar {
+    gap: 0.125rem;
+    padding: 0.25rem;
+    margin-bottom: 0.375rem;
+    min-height: 0;
+    background: var(--bs-body-bg);
+    color: var(--editor-ui-text);
+    border: 1px solid var(--editor-ui-border);
+    border-radius: var(--bs-border-radius-sm);
+}
+.content-inline-editor .content-text-toolbar button[data-state='on'] {
+    background: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+}
+.content-inline-editor .content-text-toolbar button:focus-visible {
+    outline: 2px solid var(--editor-ui-text);
+    outline-offset: 2px;
+}
+.content-inline-editor[data-block-type='Heading']
+    .content-text-content
+    :is(p, h1, h2, h3, h4, h5, h6) {
+    font-size: var(--content-inline-heading-size, 2rem);
+    font-weight: 500;
+    line-height: 1.2;
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+.content-inline-editor[data-heading-level='1'] {
+    --content-inline-heading-size: 2.5rem;
+}
+.content-inline-editor[data-heading-level='3'] {
+    --content-inline-heading-size: 1.75rem;
+}
+.content-inline-editor[data-heading-level='4'] {
+    --content-inline-heading-size: 1.5rem;
+}
+.content-inline-editor[data-heading-level='5'] {
+    --content-inline-heading-size: 1.25rem;
+}
+.content-inline-editor[data-heading-level='6'] {
+    --content-inline-heading-size: 1rem;
+}
+
+/* Guides follow authored surfaces; layout wrappers and dedicated insertion slots have one owner. */
+.content-authoring-canvas[data-editing='true'] :is([data-block-id], [data-content-edit-guide]):where(:not([data-content-edit-guide-root])) {
+    outline: 1px dashed var(--bs-secondary-color, #6c757d);
+    outline-offset: 0;
+}
+.content-authoring-canvas[data-editing='true'] [data-block-id]:where(:not([data-content-edit-guide])):is(:has([data-block-id]), :has(.content-empty-component), :has(> .content-empty-text)) {
+    outline: none;
+}
+.content-authoring-canvas[data-editing='true'] [data-block-id]:where(:not([data-content-edit-guide-root])):where(:not(:has(.content-empty-component), :has(> .content-empty-text))):hover:not(:has([data-block-id]:hover)):not([data-selected='true']):where(:not(:focus-visible, :has(:focus-visible))) {
+    outline: 1px dashed var(--bs-secondary-color, #6c757d);
+    outline-offset: 0;
+}
+.content-authoring-canvas[data-editing='true'] :is([data-block-id], [data-content-edit-guide]):where(:not([data-content-edit-guide-root])):focus-visible,
+.content-authoring-canvas[data-editing='true'] [data-content-edit-guide]:has(:focus-visible),
+.content-authoring-canvas[data-editing='true'] :where(.btn-check):focus-visible + [data-block-id],
+.content-authoring-canvas[data-editing='true'] [data-content-edit-guide-root]:focus-visible > [data-content-edit-guide] {
+    outline: 2px solid var(--bs-body-color);
+    outline-offset: 0;
+}
+.content-authoring-canvas[data-editing='true'] [data-block-id][data-selected='true']:where(:not([data-content-edit-guide-root])),
+.content-authoring-canvas[data-editing='true'] [data-content-edit-guide-root][data-selected='true'] > [data-content-edit-guide] {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 0;
+}
+/* A multi-progress track has one guide; its segments retain individual selection and focus. */
+.content-authoring-canvas[data-editing='true'] .progress[data-content-edit-guide] > .progress-bar[data-block-id]:not([data-selected='true']):not(:focus-visible) {
+    outline: none;
+}
+/* Loading widgets stay visible and their guides stay still while authoring. */
+.content-authoring-canvas[data-editing='true'] [data-content-edit-static]:is([data-block-id], [data-content-edit-guide]) {
+    animation: none;
+}
+.content-authoring-canvas[data-editing='true'] .spinner-grow[data-content-edit-static] {
+    opacity: 1;
+}
+/* Native Preview clipping must not trim authoring title/caption guides. */
+.content-authoring-canvas[data-editing='true'] .carousel-inner { overflow: visible; }
+/* Every carousel item is editable; native slide floats must not stack their guides on one another. */
+.content-authoring-canvas[data-editing='true'] .carousel .carousel-item[data-block-id] {
+    float: none;
+    margin-inline-end: 0;
+    animation: none;
+}
+.content-empty-text, .content-empty-component {
+    display: block;
+    min-height: 2.5rem;
+    padding: .5rem;
+    border: 1px dashed var(--bs-secondary-color, #6c757d);
+    border-radius: var(--bs-border-radius, .375rem);
+    color: var(--bs-secondary-color, #6c757d);
+    cursor: text;
+}
+.content-empty-component { width: 100%; font: inherit; font-size: 1rem; text-align: center; background: transparent; cursor: pointer; }
+
+.content-outline .content-outline-selector { color: inherit; font-size: inherit; }
+
+/* Shared authoring chrome, used by page and lesson editors. */
+.content-editor-shell .editor-panel > summary {
+    padding: 0.5rem 0.75rem;
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-emphasis-color);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+.content-editor-shell .editor-panel > summary::-webkit-details-marker {
+    display: none;
+}
+.content-editor-shell .editor-panel[open] > summary {
+    border-bottom: 1px solid var(--bs-border-color);
+}
+.content-editor-shell .editor-icon-action {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0.25rem;
+    border-radius: var(--bs-border-radius-sm);
+    line-height: 1;
+}
+.content-editor-shell .editor-icon-action:disabled {
+    opacity: var(--bs-btn-disabled-opacity, .65);
+}
+.content-editor-shell .editor-panel .editor-icon-action:is([aria-label='Delete block'], [aria-label='Remove slide'], [aria-label^='Delete page']) {
+    color: var(--bs-danger);
+}
+.content-editor-shell .editor-list-row:last-child {
+    border-bottom: 0;
+}
+.content-editor-shell .editor-list-row:has([aria-pressed='true']) {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-emphasis-color);
+}
+.content-editor-shell .editor-list-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--bs-border-color);
+    flex-wrap: nowrap;
+}
+.content-editor-shell .editor-list-row.selection-ancestor {
+    box-shadow: inset 3px 0 var(--bs-border-color);
+}
+
+.content-editor-shell { min-width: 0; container-type: inline-size; }
+.content-editor-shell .content-editor-columns {
+    display: grid;
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, 3fr) minmax(14rem, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+.content-editor-shell:where([data-preview='true']) .content-editor-columns { grid-template-columns: minmax(16rem, 1fr) minmax(0, 3fr); }
+.content-editor-columns > * { min-width: 0; }
+.content-editor-shell .editor-panel-fields { display: grid; gap: .75rem; padding: .75rem; }
+.content-editor-shell .editor-panel-fields label { display: block; margin: 0; }
+.content-editor-shell .editor-panel-fields label > :is(input, select) { margin-top: .25rem; }
+.content-editor-shell .editor-tabs { display: flex; margin: 0; padding: 0; background: transparent; }
+:is(.content-editor-shell, .component-picker) .editor-tabs {
+    --bs-nav-tabs-border-color: var(--bs-border-color);
+    --bs-nav-tabs-link-active-color: color-mix(in srgb, var(--bs-body-color) 75%, #000);
+    --bs-nav-tabs-link-active-bg: var(--bs-body-bg);
+    --bs-nav-tabs-link-active-border-color: var(--bs-border-color) var(--bs-border-color) var(--bs-body-bg);
+}
+/* Named dark palettes can retain light-slot emphasis colors; pair ink with the visible site mode. */
+[data-editor-color-scheme='dark'] :is(.content-editor-shell, .component-picker) .editor-tabs {
+    --bs-nav-tabs-link-active-color: color-mix(in srgb, var(--bs-body-color) 75%, #fff);
+}
+:is(.content-editor-shell, .component-picker) .editor-tabs .nav-link { font-size: .875rem; }
+:is(.content-editor-shell, .component-picker) .editor-tabs .nav-link.active { color: var(--bs-nav-tabs-link-active-color); background-color: var(--bs-nav-tabs-link-active-bg); }
+.content-editor-shell .editor-tab-content { border: 1px solid var(--bs-border-color); border-top: 0; border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius); }
+.content-editor-shell .editor-selection-toolbar { position: relative; z-index: 5; flex: 0 0 auto; background: var(--bs-body-bg); display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .25rem .5rem; border-top: 1px solid var(--bs-border-color); font-size: .875rem; }
+.content-editor-shell .editor-selection-toolbar .editor-viewport { margin-left: auto; }
+.content-editor-shell .editor-collection-row { display: flex; flex-wrap: wrap; align-items: center; padding: 0; border-bottom: 1px solid var(--bs-border-color); }
+.content-editor-shell .editor-collection-row.selected { background: var(--bs-tertiary-bg); color: var(--bs-emphasis-color); }
+.content-editor-shell .editor-collection-select { flex: 1 1 0; min-width: 0; padding: .5rem; border: 0; background: transparent; color: inherit; text-align: left; font-weight: 600; }
+.content-editor-shell .editor-collection-actions { display: flex; flex-shrink: 0; flex-wrap: wrap; max-width: 100%; margin-left: auto; }
+.content-editor-shell .editor-tree-list { max-block-size: min(60vh, 36rem); overflow-y: scroll; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.content-editor-toolbar { position: sticky; top: var(--editor-toolbar-top, 0px); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .25rem 0; margin-bottom: .5rem; background: var(--bs-body-bg); border-bottom: 1px solid var(--bs-border-color); }
+.content-editor-toolbar > .content-editor-title { margin: 0 auto 0 0; font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.content-editor-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: .5rem; margin-left: auto; max-width: 100%; }
+@container (max-width: 65rem) {
+    .content-editor-shell:not([data-preview='true']) .content-editor-columns { grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr) minmax(12rem, 1fr); }
+}
+@container (max-width: 45rem) {
+    .content-editor-shell .content-editor-columns,
+    .content-editor-shell:not([data-preview='true']) .content-editor-columns { grid-template-columns: minmax(0, 1fr); }
+    .content-editor-columns > .content-editor-inspector { grid-column: 1; }
+}
+
+.content-editor-shell .lesson-reorder-handle { cursor: grab; touch-action: none; flex-shrink: 0; }
+.content-editor-shell .lesson-reorder-handle:active { cursor: grabbing; }
+.content-editor-shell .editor-icon-action:focus-visible { outline: 2px solid var(--editor-ui-text); outline-offset: -2px; }
+
+.content-editor-shell .editor-panel {
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    overflow: hidden;
+    background: var(--bs-body-bg);
+}
+.content-editor-shell .content-outline {
+    border: 0;
+}
+.content-editor-shell .list-row-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding-right: 0.75rem;
+    flex-wrap: nowrap;
+    margin-left: auto;
+    max-width: 100%;
+}
+.content-editor-shell .editor-list-item {
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    padding: 0.5rem 1rem 0.5rem 3rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    flex: 1 1 0;
+    font-weight: 400;
+}
+.content-editor-shell .editor-list-row.selected {
+    background: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+    box-shadow: inset 3px 0 var(--bs-primary);
+}
+
+.content-editor-shell .editor-panel-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.content-editor-shell .editor-panel-title::after { content: '\25B2'; margin-left: .4rem; color: var(--bs-secondary-color); font-size: .8em; }
+.content-editor-shell .editor-panel:not([open]) .editor-panel-title::after { content: '\25BC'; }
+.content-editor-shell .panel-header-actions { display: inline-flex; align-items: center; gap: .25rem; }
+.content-editor-shell .editor-collection-row { width: 100%; }
+.content-editor-shell .editor-viewport { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; min-width: 0; max-width: 100%; }
+
+.content-editor-shell .editor-selection-toolbar .btn {
+    text-transform: none;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* Use a contrasting neutral pair: theme text and surface tokens can belong to different color modes. */
+:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar { width: 14px; height: 14px; }
+:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar-track { background: #f8f9fa; }
+:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar-thumb { background: #6c757d; border: 3px solid #f8f9fa; border-radius: 7px; }
+:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar-thumb:hover { background: #495057; }
+
+.content-editor-shell .editor-selection-path { flex: 1; align-self: stretch; display: flex; align-items: center; gap: .35rem; min-width: 0; max-width: 100%; }
+.content-editor-shell .editor-path-item { display: flex; align-items: center; gap: .35rem; min-width: 0; }
+.content-editor-shell .editor-path-link { border: 0; padding: 0; background: none; color: var(--bs-link-color); font: inherit; text-transform: none; white-space: nowrap; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
+.content-editor-shell .editor-path-link:hover { text-decoration: underline; }
+.content-editor-shell .editor-path-link[aria-current] { color: var(--bs-body-color); font-weight: 600; }
+.content-editor-shell .editor-path-ancestors { position: relative; align-self: stretch; display: flex; align-items: center; }
+.content-editor-shell .editor-path-ancestors > summary { list-style: none; cursor: pointer; color: var(--bs-link-color); }
+.content-editor-shell .editor-path-ancestors > summary::-webkit-details-marker { display: none; }
+.content-editor-shell .editor-path-menu { position: absolute; inset-block-end: calc(100% + .25rem); z-index: 10; max-height: min(20rem, 70dvh); overflow: auto; display: grid; gap: .5rem; padding: .5rem; background: var(--bs-body-bg); box-shadow: var(--bs-box-shadow, 0 .25rem .75rem #0003); }
+
+
+/* Shared chrome must not depend on a host's global button/font reset. */
+.content-editor-shell :is(.editor-list-item, .editor-collection-select, .editor-icon-action) { font-family: inherit; font-size: 1rem; line-height: var(--bs-body-line-height, 1.5); text-transform: none; }
+.content-editor-shell .editor-viewport-select { margin: 0; }
+.content-editor-shell .editor-container-fields { display: grid; gap: .75rem; min-width: 0; }
+.content-editor-shell .editor-canvas-scroll { block-size: clamp(18rem, calc(100dvh - 15rem), 65rem); overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; max-width: 100%; min-width: 0; }
+.content-editor-shell .editor-selection-toolbar { background: var(--bs-body-bg); }
+
+.content-editor-shell .editor-collection-add { color: var(--bs-primary); padding: .25rem; line-height: 1; }
+
+/* A grid label's box includes row gutters; paint its guide inside those gutters. */
+.content-authoring-canvas[data-editing='true'] .row > label.col-form-label[data-block-id],
+.content-authoring-canvas[data-editing='true'] .row > label.col-form-label[data-block-id]:hover:not([data-selected='true']) {
+    position: relative;
+    outline: none;
+}
+.content-authoring-canvas[data-editing='true'] .row > label.col-form-label[data-block-id]::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(var(--bs-gutter-x, 1.5rem) * .5);
+    box-sizing: border-box;
+    border: 1px dashed var(--bs-secondary-color, #6c757d);
+    pointer-events: none;
+}
+.content-authoring-canvas[data-editing='true'] .row > label.col-form-label[data-block-id][data-selected='true']::after {
+    border: 2px solid var(--bs-primary);
+}
+
+.content-editor-shell .editor-list-row > .editor-icon-action { flex-shrink: 0; }
+
+.content-editor-shell [data-outline-block]:focus-visible { outline: 2px solid var(--editor-ui-text); outline-offset: -3px; }
+.content-editor-shell [data-puck-overlay-portal]:focus-visible { outline: 2px solid var(--editor-ui-text); }
+
+.content-editor-shell .lesson-reorder-handle:focus-visible { outline: 2px solid var(--editor-ui-text); outline-offset: -2px; }
+
+/* Inspector headings remain outside each bounded, internally scrolling body. */
+.content-editor-shell .content-editor-inspector {
+    max-block-size: clamp(18rem, calc(100dvh - 15rem), 65rem);
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    min-block-size: 0;
+}
+.content-editor-shell .content-editor-inspector > .slide-block-properties {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    max-block-size: inherit;
+    min-block-size: 0;
+}
+.content-editor-shell .content-editor-inspector .editor-panel {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+}
+.content-editor-shell .content-editor-inspector .editor-panel > summary { flex: none; }
+.content-editor-shell .content-editor-inspector .editor-panel::details-content {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+}
+.content-editor-shell .content-editor-inspector .editor-panel-content {
+    min-block-size: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+}
+
+/* MDXEditor mounts its menus in a body portal; both roots share this class. */
+.content-text-editor.mdxeditor,
+.content-text-editor.mdxeditor-popup-container {
+    color: var(--bs-body-color);
+    font-family: var(--bs-body-font-family);
+    --font-body: var(--bs-body-font-family);
+    --font-mono: var(--bs-font-monospace);
+    --basePageBg: var(--bs-body-bg);
+    --baseBase: var(--bs-body-bg);
+    --baseBgSubtle: var(--editor-ui-surface-subtle);
+    --baseBg: var(--editor-ui-surface);
+    --baseBgHover: var(--editor-ui-surface-hover);
+    --baseBgActive: var(--bs-primary-bg-subtle);
+    --baseLine: var(--bs-border-color);
+    --baseBorder: var(--bs-border-color);
+    --baseBorderHover: var(--bs-secondary-color);
+    --baseSolid: var(--bs-secondary);
+    --baseSolidHover: var(--bs-secondary-color);
+    --baseText: var(--bs-secondary-color);
+    --baseTextContrast: var(--bs-body-color);
+    --accentBase: var(--bs-primary-bg-subtle);
+    --accentBgSubtle: var(--bs-primary-bg-subtle);
+    --accentBg: var(--bs-primary-bg-subtle);
+    --accentBgHover: var(--bs-primary-bg-subtle);
+    --accentBgActive: var(--bs-primary-bg-subtle);
+    --accentLine: var(--bs-primary-border-subtle);
+    --accentBorder: var(--bs-primary-border-subtle);
+    --accentBorderHover: var(--bs-primary);
+    --accentSolid: var(--bs-primary);
+    --accentSolidHover: var(--bs-primary-text-emphasis);
+    --accentText: var(--bs-link-color);
+    --accentTextContrast: var(--bs-primary-text-emphasis);
+    --error-color: var(--bs-danger);
+    --radius-medium: var(--bs-border-radius);
+}
+
+/* Themes may resize list-group containers; shared outline rows have one owner. */
+.content-editor-shell .editor-tree-list {
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.editor-theme-select { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; font-size: .875rem; }
+.editor-theme-select select { width: auto; }
+
+.component-picker .editor-tabs { gap: .125rem; }
+.component-picker-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.component-picker-body > :not(.component-picker) { flex-shrink: 0; }
+.component-picker { display: flex; flex-direction: column; min-height: 0; }
+.component-picker > .editor-tabs { flex-shrink: 0; }
+.component-picker-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); align-content: start; align-items: start; gap: 1rem; min-height: 0; max-height: min(50vh, 28rem); overflow-y: scroll; scrollbar-gutter: stable; overscroll-behavior: contain; padding: .75rem 0 .25rem; }
+.component-picker-panel[hidden] { display: none; }
+.component-picker-family { min-width: 0; }
+.component-picker-family-wide { grid-column: 1 / -1; }
+.component-picker-heading { margin: 0 0 .5rem; font-size: 1rem; font-weight: 600; }
+.component-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr)); gap: .5rem; }
+.component-picker .component-picker-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; min-height: 6rem; padding: .75rem .5rem; text-transform: none; white-space: normal; overflow-wrap: anywhere; font-size: .875rem; }
+.component-picker-item svg { flex-shrink: 0; }
+
+@media (max-width: 575px) {
+    .component-picker .editor-tabs { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+    .component-picker .editor-tabs .nav-link { flex-shrink: 0; }
+}
+
+/* Puck and native columns share the same empty-slot geometry and theme tokens. */
+.content-authoring-canvas .content-column-content[data-empty='true'] {
+    --puck-slot-min-empty-height: 3rem;
+    min-height: 3rem;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+}
+.content-authoring-canvas .content-column-content[data-empty='true'] > .content-column-placeholder {
+    opacity: 1;
+    pointer-events: auto;
+    box-sizing: border-box;
+    min-height: 3rem;
+    margin: 0;
+    padding: 0.5rem;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    background: var(--bs-tertiary-bg);
+}
+
+/* A fixed-width canvas starts at the scroll origin, never at a centered negative edge. */
+.content-editor-shell .editor-canvas-scroll {
+    display: block;
+    overflow-anchor: none;
+    scroll-behavior: auto;
+    scrollbar-width: auto;
+}
+.content-editor-shell .editor-canvas-scroll[data-horizontal-overflow='true'] { overflow-x: scroll; }
+.content-editor-shell .editor-canvas-scroll > .content-authoring-canvas {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: none;
+    margin-inline: 0;
+}
+
+.content-editor-shell .editor-canvas-viewport {
+    display: flex;
+    flex-direction: column;
+    block-size: clamp(18rem, calc(100dvh - 15rem), 65rem);
+    min-width: 0;
+}
+.content-editor-shell .editor-canvas-viewport > .editor-canvas-scroll { block-size: auto; flex: 1; min-height: 0; }
+.content-editor-shell .editor-canvas-scroll[data-custom-scrollbar='true']::-webkit-scrollbar:horizontal { height: 0; }
+.content-editor-shell .editor-canvas-horizontal-scrollbar {
+    position: relative;
+    flex: 0 0 14px;
+    height: 14px;
+    background: #f8f9fa;
+    touch-action: none;
+    cursor: default;
+}
+.content-editor-shell .editor-canvas-horizontal-thumb {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border: 3px solid #f8f9fa;
+    border-radius: 7px;
+    background: #6c757d;
+}
+.content-editor-shell .editor-canvas-horizontal-scrollbar:focus-visible { outline: 2px solid var(--editor-ui-text); outline-offset: -2px; }
+.content-editor-shell .editor-canvas-horizontal-scrollbar:hover .editor-canvas-horizontal-thumb { background: #495057; }
+
+/* Picker and outline share icon artwork; compact outline rows retain one-line labels. */
+.content-editor-shell .content-outline .editor-list-item { display: flex; align-items: center; gap: 0.5rem; }
+.content-editor-shell .content-outline-icon { display: inline-flex; flex: 0 0 1rem; }
+.content-editor-shell .content-outline-icon > svg { display: block; width: 1rem; height: 1rem; }
+.content-editor-shell .content-outline-selector { min-width: 0; }
+
+.content-editor-shell .editor-path-link { display: inline-flex; align-items: center; gap: 0.35rem; }
+.content-editor-shell .editor-path-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Fieldset canvases must measure the same viewport as div canvases. */
+.content-editor-shell fieldset.content-authoring-canvas {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+}
+
+/* Popper keeps portaled overlays mounted while their trigger is outside the
+ * canvas scrollport. Do not leave a detached hint floating over other controls. */
+.content-canvas-overlay[data-popper-reference-hidden='true'] {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Sidebar disclosure is shared by both host layouts; hidden panels retain their state. */
+.editor-sidebar-controls { display: inline-flex; align-items: center; gap: .5rem; }
+.content-editor-columns[data-left-collapsed='true'] > :is(.component-outline, aside[aria-label='Slides tree']),
+.content-editor-columns[data-right-collapsed='true'] > .content-editor-inspector { display: none; }
+@container (min-width: 768px) {
+    .content-editor-shell .content-editor-columns[data-left-collapsed='true'] { grid-template-columns: minmax(0, 3fr) minmax(12rem, 1fr); }
+    .content-editor-shell .content-editor-columns[data-right-collapsed='true'] { grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); }
+    .content-editor-shell .content-editor-columns[data-left-collapsed='true'][data-right-collapsed='true'] { grid-template-columns: minmax(0, 1fr); }
+}
+
+.editor-menu-check { display: inline-flex; inline-size: 1rem; block-size: 1rem; align-items: center; flex: none; }
+.editor-choice-menu { max-block-size: min(70vh, 32rem); overflow-y: auto; overscroll-behavior: contain; }
+
+.editor-submenu > .dropdown-toggle { inline-size: 100%; text-align: start; }
+
+/* Some Bootswatch button rules hardcode ink instead of honoring the Bootstrap state tokens. */
+.editor-readable-dropdown-toggle.btn:not(:disabled) { color: var(--bs-btn-color); }
+.editor-readable-dropdown-toggle.btn:is(:hover, :focus-visible):not(:disabled) { color: var(--bs-btn-hover-color); }
+.editor-readable-dropdown-toggle.btn:is(:active, .active, .show):not(:disabled) { color: var(--bs-btn-active-color); }
+
+/* Commands remain buttons; menu links and history icons share a compact, theme-native surface. */
+.content-editor-toolbar .btn:is(.editor-command-link, .editor-command-icon) { text-decoration: none; text-transform: none; }
+.content-editor-toolbar .btn.editor-command-icon { color: var(--bs-body-color); display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2rem; }
+.content-editor-toolbar .editor-command-link { --bs-btn-color: var(--bs-body-color); --bs-btn-hover-color: var(--bs-body-color); --bs-btn-active-color: var(--bs-body-color); --bs-btn-hover-bg: transparent; --bs-btn-active-bg: transparent; }
+.content-editor-toolbar .editor-command-link:hover { text-decoration: underline; }
+.content-editor-shell .editor-canvas-statusbar > .btn:last-child { margin-left: auto; }
+
+/* The selection footer belongs to the editor page, outside every scrolling column. */
+.content-editor-shell .editor-page-statusbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; background: var(--bs-body-bg); }
+.content-editor-shell .editor-page-statusbar:empty { display: none; }
+
+/* Some themes set button ink directly; let corrected state variables remain authoritative. */
+.editor-readable-button.btn { color: var(--bs-btn-color); }
+.editor-readable-button.btn:is(:hover, :focus-visible):not(:disabled, .disabled) { color: var(--bs-btn-hover-color); }
+.editor-readable-button.btn:is(:active, .active, .show):not(:disabled, .disabled) { color: var(--bs-btn-active-color); }
+.editor-readable-button.btn:is(:disabled, .disabled) { color: var(--bs-btn-disabled-color); }
+
+[data-editor-placeholder-adjusted='true']::placeholder { color: var(--editor-placeholder-color); opacity: 1; }
+[data-editor-file-button-adjusted='true']::file-selector-button { color: var(--editor-file-button-color); opacity: 1; }

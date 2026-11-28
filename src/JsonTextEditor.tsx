@@ -1,0 +1,126 @@
+import { useEffect, useRef, useState } from 'react';
+import './JsonEditor.css';
+interface JsonTextInstance {
+    getText: () => string;
+    setText: (text: string) => void;
+    destroy: () => void;
+    resize?: () => void;
+}
+interface JsonTextOptions {
+    mode: 'code' | 'view';
+    modes?: readonly string[];
+    search: boolean;
+    history: boolean;
+    onEditable?: () => boolean;
+    onChange: () => void;
+    onModeChange: () => void;
+}
+type JsonTextConstructor = new (
+    container: HTMLElement,
+    options: JsonTextOptions
+) => JsonTextInstance;
+export interface JsonTextEditorProps {
+    value: string;
+    onChange: (text: string) => void;
+    disabled?: boolean;
+    ariaLabel?: string;
+    describedBy?: string;
+    invalid?: boolean;
+}
+/** The existing JSONEditor library, with raw text preserved for incomplete drafts and array roots. */
+export default function JsonTextEditor({
+    value,
+    onChange,
+    disabled = false,
+    ariaLabel = 'JSON editor',
+    describedBy,
+    invalid = false,
+}: Readonly<JsonTextEditorProps>) {
+    const container = useRef<HTMLDivElement>(null);
+    const editor = useRef<JsonTextInstance | null>(null);
+    const latest = useRef({ value, onChange });
+    const [fallback, setFallback] = useState(false);
+    useEffect(() => {
+        latest.current = { value, onChange };
+    }, [value, onChange]);
+    useEffect(() => {
+        const host = container.current;
+        const runtime = globalThis as typeof globalThis & { JSONEditor?: JsonTextConstructor };
+        if (!host || !runtime.JSONEditor) {
+            setFallback(true);
+            return;
+        }
+        const labelInputs = () =>
+            host
+                .querySelectorAll('textarea')
+                .forEach((input) => input.setAttribute('aria-label', ariaLabel));
+        let instance: JsonTextInstance | undefined;
+        let observer: ResizeObserver | undefined;
+        let destroyed = false;
+        try {
+            instance = new runtime.JSONEditor(host, {
+                mode: disabled ? 'view' : 'code',
+                modes: disabled ? undefined : ['code', 'tree', 'text'],
+                search: true,
+                history: !disabled,
+                onEditable: disabled ? () => false : undefined,
+                onModeChange: labelInputs,
+                onChange: () => {
+                    if (!disabled && editor.current)
+                        latest.current.onChange(editor.current.getText());
+                },
+            });
+            instance.setText(latest.current.value);
+            editor.current = instance;
+            labelInputs();
+            setFallback(false);
+            if (typeof ResizeObserver === 'function') {
+                observer = new ResizeObserver(() => {
+                    if (!destroyed) instance?.resize?.();
+                });
+                observer.observe(host);
+            }
+        } catch {
+            instance?.destroy();
+            instance = undefined;
+            editor.current = null;
+            host.replaceChildren();
+            setFallback(true);
+        }
+        return () => {
+            destroyed = true;
+            observer?.disconnect();
+            instance?.destroy();
+            editor.current = null;
+        };
+    }, [disabled, ariaLabel]);
+    useEffect(() => {
+        if (editor.current && editor.current.getText() !== value) editor.current.setText(value);
+    }, [value]);
+    return (
+        <div className="json-text-editor">
+            <div
+                ref={container}
+                hidden={fallback}
+                role="application"
+                aria-label={fallback ? undefined : ariaLabel}
+                aria-invalid={invalid}
+                aria-describedby={describedBy}
+                style={{ height: '36rem', maxWidth: '100%', minWidth: 0 }}
+            />
+            {fallback && (
+                <textarea
+                    className="form-control font-monospace"
+                    aria-label={ariaLabel}
+                    aria-invalid={invalid}
+                    aria-describedby={describedBy}
+                    rows={24}
+                    maxLength={4000000}
+                    value={value}
+                    onChange={(event) => onChange(event.target.value)}
+                    disabled={disabled}
+                />
+            )}
+        </div>
+    );
+}

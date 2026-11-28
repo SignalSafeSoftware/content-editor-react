@@ -1,0 +1,43 @@
+name: Content editor Pages
+on:
+    pull_request:
+    workflow_dispatch:
+permissions:
+    contents: read
+concurrency:
+    group: sandstone-pages-${{ github.ref }}
+    cancel-in-progress: true
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+            - run: corepack enable
+            - run: corepack prepare yarn@1.22.22 --activate
+            - run: yarn install --frozen-lockfile --ignore-scripts
+            - run: yarn build
+            - run: yarn lint
+            - run: yarn test
+            - run: node node_modules/typescript/bin/tsc -p showcase/tsconfig.json
+            - run: node node_modules/vite/bin/vite.js build --config showcase/vite.config.ts
+            - run: node showcase/check-build.mjs
+            - uses: actions/upload-pages-artifact@v4
+              with:
+                  path: showcase/dist
+    deploy:
+        if: github.event_name == 'workflow_dispatch'
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - name: Deploy showcase
+              id: deployment
+              uses: actions/deploy-pages@v4

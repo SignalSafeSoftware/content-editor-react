@@ -1,0 +1,163 @@
+@import './editor-ui-colors.css';
+/**
+ * JSONEditor defaults use blue (#3883fa) outer borders. When embedded in a Bootstrap-framed
+ * panel (e.g. graph editor Markup tab), match --bs-border-color and drop the top edge so the pane
+ * meets the tab strip without a double line.
+ */
+.json-editor-embedded-in-panel .jsoneditor {
+    border: none !important;
+    border-top: none !important;
+}
+
+.json-editor-embedded-in-panel .jsoneditor-menu {
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--bs-border-color) !important;
+}
+
+.json-editor-embedded-in-panel .jsoneditor-navigation-bar {
+    border-top: none !important;
+    border-bottom-color: var(--bs-border-color) !important;
+}
+
+.json-editor-embedded-in-panel .jsoneditor-statusbar {
+    border-top-color: var(--bs-border-color) !important;
+}
+
+.json-editor-embedded-in-panel .jsoneditor-outer {
+    border: none !important;
+}
+
+.json-editor-embedded-in-panel .jsoneditor-tree table.jsoneditor-tree td.jsoneditor-separator {
+    border-color: var(--bs-border-color) !important;
+}
+
+.json-editor-embedded-in-panel .jsoneditor-search .jsoneditor-frame {
+    border-color: var(--bs-border-color) !important;
+}
+
+/* The source surface follows the same Bootstrap theme as either authoring host. */
+.json-text-editor .jsoneditor,
+.json-text-editor .jsoneditor-tree,
+.json-text-editor textarea.jsoneditor-text,
+.json-text-editor .ace_editor,
+.json-text-editor .ace_editor .ace_scroller {
+    background: var(--bs-body-bg);
+    color: var(--editor-json-text);
+    border-color: var(--bs-border-color);
+}
+/* JSONEditor's outer wrapper overlaps its floated menu through a negative margin.
+ * Keep it transparent so the content surface cannot paint over the toolbar. */
+.json-text-editor .jsoneditor-outer { background: transparent; }
+.json-text-editor {
+    --editor-json-text: var(--bs-body-color);
+    --editor-json-icon-filter: brightness(0);
+}
+[data-editor-color-scheme='dark'] .json-text-editor {
+    --editor-json-icon-filter: brightness(0) invert(1);
+}
+.json-text-editor div.jsoneditor { display: flex; flex-direction: column; }
+.json-text-editor div.jsoneditor > div.jsoneditor-menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    flex: none;
+    height: auto;
+    min-height: 35px;
+    background: var(--editor-ui-surface-subtle);
+    color: var(--editor-json-text);
+    border-color: var(--bs-border-color);
+}
+.json-text-editor div.jsoneditor > .jsoneditor-outer {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 0;
+}
+.json-text-editor .jsoneditor-navigation-bar,
+.json-text-editor .jsoneditor-statusbar { flex: none; }
+.json-text-editor div.jsoneditor > .jsoneditor-menu > button {
+    filter: var(--editor-json-icon-filter);
+    flex: none;
+}
+.json-text-editor .jsoneditor-search {
+    position: static;
+    margin-left: auto;
+    max-width: 100%;
+}
+.json-text-editor .jsoneditor-search .jsoneditor-frame,
+.json-text-editor .jsoneditor-search input {
+    background: var(--bs-body-bg);
+    color: var(--editor-json-text);
+}
+.json-text-editor .jsoneditor-search button,
+.json-text-editor .jsoneditor-contextmenu .jsoneditor-icon {
+    filter: brightness(0);
+}
+[data-editor-color-scheme='dark'] .json-text-editor .jsoneditor-search button,
+[data-editor-color-scheme='dark'] .json-text-editor .jsoneditor-contextmenu .jsoneditor-icon {
+    filter: brightness(0) invert(1);
+}
+.json-text-editor .jsoneditor-results { color: var(--editor-json-text); }
+.json-text-editor div.jsoneditor > .jsoneditor-menu > .jsoneditor-modes > button,
+.json-text-editor div.jsoneditor > .jsoneditor-menu > a {
+    color: var(--editor-json-text);
+}
+.json-text-editor div.jsoneditor > .jsoneditor-menu > a.jsoneditor-poweredBy {
+    position: static;
+    margin-left: auto;
+}
+.json-text-editor .jsoneditor-menu button:focus-visible {
+    outline: 2px solid var(--editor-json-text);
+    outline-offset: -2px;
+}
+.json-text-editor .jsoneditor-contextmenu .jsoneditor-menu {
+    background: var(--bs-body-bg);
+    color: var(--editor-json-text);
+}
+.json-text-editor .jsoneditor-contextmenu .jsoneditor-menu button {
+    color: var(--editor-json-text);
+}
+.json-text-editor .jsoneditor-contextmenu .jsoneditor-menu button:hover,
+.json-text-editor .jsoneditor-contextmenu .jsoneditor-menu button:focus {
+    background-color: var(--editor-ui-surface-hover);
+}
+.json-text-editor .jsoneditor-navigation-bar,
+.json-text-editor .jsoneditor-statusbar,
+.json-text-editor .ace_editor .ace_gutter {
+    background: var(--editor-ui-surface-subtle);
+    color: var(--editor-json-text);
+    border-color: var(--bs-border-color);
+}
+.json-text-editor .ace_editor .ace_gutter-active-line,
+.json-text-editor .ace_editor .ace_marker-layer .ace_active-line {
+    background: var(--editor-ui-surface-subtle);
+}
+.json-text-editor .ace_editor .ace_marker-layer .ace_selection {
+    background: color-mix(in srgb, var(--bs-body-bg) 75%, var(--bs-primary));
+}
+.json-text-editor .ace_editor .ace_cursor,
+.json-text-editor .ace_editor .ace_punctuation,
+.json-text-editor .ace_editor .ace_paren { color: var(--editor-json-text); }
+.json-text-editor .ace_editor .ace_variable { color: var(--editor-ui-info-text); }
+.json-text-editor .ace_editor .ace_string { color: var(--editor-ui-success-text); }
+.json-text-editor .ace_editor .ace_constant.ace_numeric { color: var(--editor-ui-primary-text); }
+.json-text-editor .ace_editor .ace_constant.ace_language { color: var(--editor-ui-warning-text); }
+.json-text-editor .ace_editor .ace_invalid { color: var(--editor-ui-danger-text); background: var(--bs-danger-bg-subtle); }
+.json-text-editor .jsoneditor-tree .jsoneditor-field,
+.json-text-editor .jsoneditor-tree .jsoneditor-readonly,
+.json-text-editor .jsoneditor-tree .jsoneditor-value { color: var(--editor-json-text); }
+.json-text-editor .jsoneditor-tree .jsoneditor-value.jsoneditor-string { color: var(--editor-ui-success-text); }
+.json-text-editor .jsoneditor-tree .jsoneditor-value.jsoneditor-number { color: var(--editor-ui-primary-text); }
+.json-text-editor .jsoneditor-tree .jsoneditor-value.jsoneditor-boolean { color: var(--editor-ui-warning-text); }
+.json-text-editor .jsoneditor-tree .jsoneditor-value.jsoneditor-null { color: var(--editor-json-text); }
+.json-text-editor .jsoneditor-tree .jsoneditor-selected,
+.json-text-editor .jsoneditor-tree .jsoneditor-highlight { background: var(--bs-primary-bg-subtle); }
+:is([data-bs-theme='dark'], [data-editor-color-scheme='dark']) .json-text-editor .jsoneditor-tree button { filter: invert(1); }
+
+/* Menu sprites are filtered as a whole, including their focus outline. */
+.json-text-editor div.jsoneditor > .jsoneditor-menu > button:focus-visible {
+    outline-color: black;
+}
