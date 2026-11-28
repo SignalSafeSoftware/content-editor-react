@@ -63,7 +63,7 @@ it('adds a template without replacing the current page and previews it from Revi
     openEditor();fireEvent.click(screen.getByRole('button',{name:'Templates',exact:true}));
     fireEvent.click(screen.getByRole('menuitem',{name:'Two column',exact:true}));
     expect(screen.getByRole('tab',{name:'Canvas',exact:true})).toHaveAttribute('aria-selected','true');
-    settings();expect(screen.queryByRole('combobox',{name:'Current page',exact:true})).toBeNull();
+    settings();expect(screen.getByRole('combobox',{name:'Current page',exact:true})).toBeVisible();
     expect(screen.queryByRole('toolbar',{name:'Page actions',exact:true})).toBeNull();
     expect(screen.getByRole('textbox',{name:'Page name',exact:true})).toHaveValue('Two column');
     fireEvent.click(screen.getByRole('button',{name:'Review',exact:true}));
@@ -98,4 +98,21 @@ it('keeps an invalid recovery draft untouched even when a checkpoint and unappli
     expect(screen.getByRole('button',{name:'Cancel',exact:true})).toBeDisabled();
     act(()=>window.dispatchEvent(new Event('pagehide')));
     expect(localStorage.getItem(draftStorageKey(SANDSTONE_EXAMPLE.id))).toBe(raw);
+});
+
+it('switches directly between pages in editing mode and retains edits and selection scope', () => {
+    openEditor();
+    expect(screen.queryByRole('combobox', { name: 'Current page' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Two column' }));
+    const switcher = screen.getByRole('combobox', { name: 'Current page' });
+    const second = switcher.querySelectorAll('option')[1].value;
+    rename('Second page');
+    fireEvent.change(switcher, { target: { value: 'page-1' } });
+    expect(screen.getByLabelText('Page name')).toHaveValue('Page 1');
+    rename('First page');
+    fireEvent.change(switcher, { target: { value: second } });
+    expect(screen.getByLabelText('Page name')).toHaveValue('Second page');
+    expect(screen.getByRole('button', { name: 'Save draft' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Back to editing' })).toBeNull();
 });

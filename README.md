@@ -142,3 +142,17 @@ package version and commit the change before creating a new matching release tag
 Publishes the existing tested editor through the verified GitHub release workflow
 with npm trusted publishing and provenance. Runtime behavior, dependencies and
 coverage thresholds are unchanged.
+
+## Integrating staged edits and restricted palettes
+
+Wrap the inspector and its workflow buttons in one `InspectorDraftProvider` from
+`@signalsafe/content-editor-react/InspectorDrafts`. The standard Save and Review
+buttons commit valid staged properties before reading the host document and focus
+unresolved edits. Apply controls also remain available. Custom workflow handlers
+can use `useCommitInspectorDrafts` and read their current accepted document after
+a successful commit.
+
+For a restricted palette, use `policy.createFamily(type, parent, imageFactory)`
+after `policy.canContain(parent?.type, type)`. This uses the same policy for the
+starter and all its descendants. The standalone family helper retains its full
+catalog defaults for callers without a policy.

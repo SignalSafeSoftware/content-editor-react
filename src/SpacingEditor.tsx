@@ -1,3 +1,4 @@
+import { useInspectorDraft } from './InspectorDrafts';
 import { useId, useState } from 'react';
 import { Form } from 'react-bootstrap';
 import type { BootstrapPropertyValue } from './bootstrapRegistry';
@@ -39,10 +40,13 @@ function SpacingField({
             setDraft(null);
         }
     };
+    const dirty = current !== null && current.text !== value;
+    const field = useInspectorDraft<HTMLInputElement>(dirty, !dirty || parseSpacing(current.text, kind).success, commit);
     return (
         <Form.Group controlId={id} className="mb-2">
             <Form.Label>{kind === 'margin' ? 'Margin' : 'Padding'}</Form.Label>
             <Form.Control
+                ref={field}
                 type="text"
                 value={current?.text ?? value}
                 placeholder="Default"
