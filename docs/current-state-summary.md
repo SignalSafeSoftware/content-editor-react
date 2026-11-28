@@ -40,3 +40,9 @@ showcase types/build and relative-asset/license checks, reference reproducibilit
 and npm pack inspection passed on November 28. The manifest and archive include
 MIT licensing and maintained docs. Pages is enabled for Actions; deployment is
 pending the verified source push. No npm release is part of this preparation.
+
+GitHub initially exposed a transition-end timer surviving jsdom teardown and a
+workflow test rendering the full reference unnecessarily. Test-only fixes drain
+transition timers and use a minimal valid workflow fixture. All 661 tests and
+coverage gates passed again locally; no assertions or coverage thresholds were
+removed. Subsequent hosted runs are the deployment authority.

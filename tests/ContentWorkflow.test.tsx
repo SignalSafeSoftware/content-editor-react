@@ -1,5 +1,5 @@
 import {act, cleanup, fireEvent, render, screen, within} from '@testing-library/react';
-import {afterEach, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {App} from '../showcase/App';
 import {createBootstrapBlock} from '../src/bootstrapRegistry';
 import {createContentDocument, contentDocumentSchema} from '../showcase/contentDocument';
@@ -7,6 +7,8 @@ import {draftStorageKey, loadContentCheckpoint, loadContentDraft, saveContentChe
 import {SANDSTONE_EXAMPLE} from '../showcase/sandstoneExample';
 import {createPageTemplate, PAGE_TEMPLATES} from '../showcase/pageTemplates';
 vi.mock('@signalsafe/content-editor-react/MarkdownEditor',()=>({MarkdownEditor:()=>null}));
+// Workflow storage guards need a valid document, not the full kitchen-sink render.
+beforeEach(()=>vi.spyOn(SANDSTONE_EXAMPLE,'create').mockImplementation(()=>[createBootstrapBlock('Text','example-text')]));
 afterEach(()=>{cleanup();localStorage.clear();vi.restoreAllMocks();});
 function openEditor() {
     saveContentDraft(SANDSTONE_EXAMPLE.id,createContentDocument([createBootstrapBlock('Text','authored')]),{activePageId:'page-1',selectedId:''});
