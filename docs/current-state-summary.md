@@ -38,8 +38,9 @@ this package's MIT license. No customer records or credentials belong in the dem
 Strict types, lint, 661 tests across 73 files, coverage gates, portable build,
 showcase types/build and relative-asset/license checks, reference reproducibility,
 and npm pack inspection passed on November 28. The manifest and archive include
-MIT licensing and maintained docs. Pages is enabled for Actions; deployment is
-pending the verified source push. No npm release is part of this preparation.
+MIT licensing and maintained docs. Pages is enabled for Actions. The first successful deployment is
+[run 46170619974](https://github.com/SignalSafeSoftware/content-editor-react/actions/runs/46170619974),
+and its public demo returned HTTP 200. No npm release is part of this preparation.
 
 GitHub initially exposed a transition-end timer surviving jsdom teardown and a
 workflow test rendering the full reference unnecessarily. Test-only fixes drain
