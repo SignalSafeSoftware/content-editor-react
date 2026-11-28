@@ -9,3 +9,11 @@ The reference uses its own `sandstone-reference-v3` draft key. Earlier example a
 Both editor showcases offer ten bundled themes: Sandstone, Bootstrap, Flatly, Darkly, Litera, Lux, Minty, Slate, Superhero and Cyborg. Their options come from the shared `editorThemes` module. Theme assets and JSONEditor are local; theme font imports retain their upstream behavior. Licenses accompany the styles and reference snapshot.
 
 Run `yarn showcase:build`, then `yarn showcase:preview`. The build verifies all theme assets and relative GitHub Pages URLs. DeliveryPlus browser tests cover the reference interactions, editing with undo, themes, responsive canvas widths, and toolbar/scrolling behavior in both editors.
+
+## GitHub Pages
+
+The repository Pages setting uses GitHub Actions. Main pushes and manual main
+workflow runs build and deploy the demo; pull requests only build an artifact.
+All asset URLs are project-relative. The demo needs no backend or login and uses
+only the synthetic/reference fixtures described above. See [release guidance](../RELEASING.md)
+and [current state](../docs/current-state-summary.md) for checks and deployment status.

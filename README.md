@@ -1,5 +1,15 @@
 # @signalsafe/content-editor-react
 
+[Documentation](docs/README.md) · [Current state](docs/current-state-summary.md) ·
+[Live demo](https://signalsafesoftware.github.io/content-editor-react/) ·
+[GitHub](https://github.com/SignalSafeSoftware/content-editor-react) · [MIT license](LICENSE)
+
+Install with `yarn add @signalsafe/content-editor-react` and provide the declared React, React DOM,
+React Bootstrap and Bootstrap peers. Node 24 is used for development and builds.
+The static demo uses synthetic example data and runs without a backend.
+Publication status and validation scope are recorded in the current-state summary.
+
+
 Reusable React Bootstrap content composition, extracted from lesson authoring. It owns
 component definitions, Bootstrap rendering, the controlled Puck canvas, the component
 outline and picker, property and responsive-layout controls, compound starter content,
@@ -64,8 +74,8 @@ Sandstone theme and the built package. Explore nested components, edit propertie
 try interactions, change canvas width, and inspect/import/export JSON. Save draft
 captures an explicit checkpoint; confirmed Cancel restores it separately from
 automatic recovery drafts.
-The Pages workflow is ready for a manual deployment after GitHub Pages is enabled;
-adding the showcase does not publish it automatically.
+The Pages workflow deploys checked demo assets on main pushes or manual main runs;
+pull requests build artifacts without deployment. See RELEASING.md.
 
 ## Shared editing contract
 
