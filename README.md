@@ -126,3 +126,9 @@ repository and `.github/workflows/release.yml`.
 Version `0.1.2` was published before this repository existed. Its npm artifact remains
 unchanged; provenance applies to future versions released by this workflow. Bump the
 package version and commit the change before creating a new matching release tag.
+
+## 0.1.3
+
+Publishes the existing tested editor through the verified GitHub release workflow
+with npm trusted publishing and provenance. Runtime behavior, dependencies and
+coverage thresholds are unchanged.
