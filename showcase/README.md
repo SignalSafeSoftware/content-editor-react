@@ -17,3 +17,7 @@ workflow runs build and deploy the demo; pull requests only build an artifact.
 All asset URLs are project-relative. The demo needs no backend or login and uses
 only the synthetic/reference fixtures described above. See [release guidance](../RELEASING.md)
 and [current state](../docs/current-state-summary.md) for checks and deployment status.
+
+The deployed artifact includes `EDITOR-LICENSE.txt` (the editor’s MIT notice),
+plus the bundled theme, icon and JSONEditor notices. Keep the editor notice equal
+to the root LICENSE when changing licensing.
