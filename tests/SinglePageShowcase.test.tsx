@@ -26,7 +26,10 @@ it('keeps prior authored drafts untouched while loading the clean reference docu
     expect(combined.some(block => 'text' in block.props && block.props.text === 'Retained authored text')).toBe(false);
     expect(loadContentDraft('buttons').kind).toBe('saved');
 });
-it('renders a single editor without example navigation or the saved-status banner', async () => {
+it('renders a single editor without example navigation or the saved-status banner', () => {
+    saveContentDraft(SANDSTONE_EXAMPLE.id, createContentDocument([
+        { type: 'Text', props: { id: 'chrome-toasts', text: 'Toasts', element: 'h2', format: 'plain' } },
+    ]), { activePageId: 'page-1', selectedId: '' });
     render(<App />);
     expect(screen.queryByRole('navigation', { name: 'Component examples' })).toBeNull();
     expect(screen.getByRole('navigation', { name: 'Elements tree' })).toBeVisible();
