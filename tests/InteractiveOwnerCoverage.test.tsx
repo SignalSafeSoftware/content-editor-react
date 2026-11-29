@@ -278,3 +278,32 @@ it('opens authored dropdown guides with Enter without leaking pointer selection'
     fireEvent.keyDown(toggle,{key:'Enter'});
     await waitFor(()=>expect(view.container.querySelector('.dropdown-menu')).toHaveClass('show'));
 });
+
+it('preserves authored native select options and their disabled state', () => {
+    const select = createBootstrapBlock('FormSelect', 'workflow-select');
+    select.props.ariaLabel = 'Workflow status';
+    select.props.defaultValue = 'ready';
+    select.props.options = [
+        { value: 'ready', label: 'Ready' },
+        { value: 'locked', label: 'Locked', disabled: true },
+    ];
+    render(<ContentInteractionProvider><InteractiveBootstrapBlock block={select} shared={{}} /></ContentInteractionProvider>);
+    expect(screen.getByRole('combobox', { name: 'Workflow status' })).toHaveValue('ready');
+    expect(screen.getByRole('option', { name: 'Ready' })).toBeEnabled();
+    expect(screen.getByRole('option', { name: 'Locked' })).toBeDisabled();
+});
+
+it('keeps button-style checks associated with a styled label and a native check input', () => {
+    const check = createBootstrapBlock('PracticeCheck', 'button-check');
+    check.props.label = 'Accept choice';
+    check.props.cssClasses = 'btn-check btn btn-primary';
+    render(<ContentInteractionProvider><InteractiveBootstrapBlock block={check} shared={{}} /></ContentInteractionProvider>);
+    const input = screen.getByRole('checkbox', { name: 'Accept choice' });
+    const label = screen.getByText('Accept choice');
+    expect(input).toHaveClass('btn-check');
+    expect(label).toHaveAttribute('for', input.id);
+    expect(label).toHaveClass('btn', 'btn-primary');
+    expect(label).not.toHaveClass('btn-check');
+    fireEvent.click(label);
+    expect(input).toBeChecked();
+});
