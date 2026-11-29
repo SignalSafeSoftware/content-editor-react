@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.5
+
+- Preserve editor focus, pending inspector updates, external subscriptions and media behavior under the React Hooks 7 rules.
+- Update Puck to 0.24.2, API Philosophy to 0.3.5 and the compatible dependency set.
+- Support TypeScript 6 CSS declarations and refresh strict build, lint, test and Pages tooling.
+
 ## 0.1.4
 
 - Adopt the ecosystem MIT license and explicit repository, issue and demo metadata.
