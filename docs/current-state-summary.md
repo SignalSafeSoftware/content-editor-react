@@ -2,7 +2,7 @@
 
 ## November 28, 2026 release and ownership update
 
-The published package is `@signalsafe/content-editor-react@0.1.4`. The repository aligns
+The current release is `@signalsafe/content-editor-react@0.1.5`. The repository aligns
 GitHub metadata, MIT licensing, published-file contents, documentation and a static
 Pages demo. It does not republish an existing npm version. Future runtime releases
 must use a new version and pass the package and consumer gates.
@@ -52,3 +52,7 @@ removed. Subsequent hosted runs are the deployment authority.
 The reusable slide owner is [slide-editor-react](https://github.com/SignalSafeSoftware/slide-editor-react); DeliveryPlus owns lesson contracts, persistence, validation and simulator adapters. Content remains independently reusable. No compatibility forwarding package is introduced.
 
 The 0.1.4 inspector-save, accessible feedback, restricted-starter, page-switching and JSON round-trip release passed 670 package tests. The subsequent full DeliveryPlus browser matrix passed 631/631 tests in one run with four workers and zero retries, failures or skips, including all 240 contrast cases. This documentation-only update does not republish 0.1.4.
+
+## 0.1.5 dependency and lifecycle release
+
+The merged dependency upgrades include Puck 0.24.2, API Philosophy 0.3.5, TypeScript 6 and React Hooks 7. All 673 package tests, strict types, lint, coverage gates, portable and showcase builds pass together. Focus, pending edits, media callbacks and external subscriptions retain their existing behavior. DeliveryPlus adoption and hosted browser verification are separate release gates.
