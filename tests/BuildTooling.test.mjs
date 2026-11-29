@@ -17,9 +17,10 @@ it('builds portable modules and scoped themes, removes stale output and fingerpr
             expect(createHash('sha256').update(await readFile(new URL(filename, root))).digest('hex'), filename).toBe(hash);
             if (filename.startsWith('src/')) {
                 const relative = filename.slice(4);
-                const emitted = relative.replace(/\.tsx?$/, '.js');
+                const emitted = relative.endsWith('.d.ts') ? relative : relative.replace(/\.tsx?$/, '.js');
                 await expect(access(new URL(`dist/${emitted}`, root))).resolves.toBeUndefined();
-                if (/\.tsx?$/.test(relative)) await expect(access(new URL(`dist/${relative.replace(/\.tsx?$/, '.d.ts')}`, root))).resolves.toBeUndefined();
+                if (relative.endsWith('.d.ts')) expect(await readFile(new URL(`dist/${emitted}`, root), 'utf8')).toBe(await readFile(new URL(filename, root), 'utf8'));
+                if (/\.tsx?$/.test(relative) && !relative.endsWith('.d.ts')) await expect(access(new URL(`dist/${relative.replace(/\.tsx?$/, '.d.ts')}`, root))).resolves.toBeUndefined();
             }
         }
         const themes = await readFile(new URL('dist/themes/canvas-themes.css', root), 'utf8');
