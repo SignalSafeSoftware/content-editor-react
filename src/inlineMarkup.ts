@@ -142,13 +142,12 @@ function acceptInlineTag(token: string, stack: string[]): boolean {
 export function validInlineMarkup(value: string): boolean {
     const stack: string[] = [];
     const tags = /<(?:[^>"']|"[^"]*"|'[^']*')*>/y;
-    let offset = 0;
     let opening = value.indexOf('<');
     while (opening !== -1) {
         tags.lastIndex = opening;
         const token = tags.exec(value);
         if (!token) return false;
-        offset = tags.lastIndex;
+        const offset = tags.lastIndex;
         if (!acceptInlineTag(token[0], stack)) return false;
         opening = value.indexOf('<', offset);
     }
