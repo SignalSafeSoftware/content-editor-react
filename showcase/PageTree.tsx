@@ -7,8 +7,8 @@ import { MAX_PAGE_COMPONENTS } from './contentDocument';
 import type { ShowcaseEditor } from './useShowcaseEditor';
 
 export function PageTree({ editor }: Readonly<{ editor: ShowcaseEditor }>) {
-    const { preview } = editor;
-    return <nav ref={editor.outlineRef} className="component-outline" aria-label="Elements tree">
+    const { preview, outlineRef } = editor;
+    return <nav ref={outlineRef} className="component-outline" aria-label="Elements tree">
         <EditorPanel title="Elements" fields={false} actions={<EditorCollectionAdd label="Add element" disabled={preview || editor.blocks.length >= MAX_PAGE_COMPONENTS} onAdd={() => editor.openAdd(editor.page.id)} />}>
             <div className="editor-tree-list">
                 <ContentOutline blocks={editor.blocks} orderedBlocks={editor.ordered} visibleBlocks={editor.visible} selected={editor.selected} selectionPath={editor.path} collapsedBlocks={editor.collapsed}

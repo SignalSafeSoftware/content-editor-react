@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createUsePuck, type Config, type Data } from '@puckeditor/core';
 import { Card } from 'react-bootstrap';
@@ -13,13 +14,19 @@ let clearEngineSelection: (() => void) | undefined;
 
 function EngineCard({ text }: Readonly<{ text: string }>) {
     const { dispatch, selectedItem, appState } = useEngine((state) => state);
-    clearEngineSelection = () => dispatch({ type: 'setUi', ui: { itemSelector: null }, recordHistory: false });
-    editEngine = () => dispatch({
-        type: 'replace',
-        destinationIndex: 0,
-        destinationZone: 'root:default-zone',
-        data: { type: 'Card', props: { id: 'card', text: 'Engine edit' } },
-    });
+    useLayoutEffect(() => {
+        const clear = () => dispatch({ type: 'setUi', ui: { itemSelector: null }, recordHistory: false });
+        const edit = () => dispatch({
+            type: 'replace', destinationIndex: 0, destinationZone: 'root:default-zone',
+            data: { type: 'Card', props: { id: 'card', text: 'Engine edit' } },
+        });
+        clearEngineSelection = clear;
+        editEngine = edit;
+        return () => {
+            if (clearEngineSelection === clear) clearEngineSelection = undefined;
+            if (editEngine === edit) editEngine = undefined;
+        };
+    }, [dispatch]);
     return (
         <Card>
             <Card.Body>{text}</Card.Body>

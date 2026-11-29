@@ -15,7 +15,7 @@ import { EDITOR_THEMES, isEditorTheme, themeColorMode, themeStylesheet } from '@
 import { EditorPanel } from '@signalsafe/content-editor-react/EditorPanel';
 import { EditorTabs } from '@signalsafe/content-editor-react/EditorTabs';
 import { EditorCanvasToolbar } from '@signalsafe/content-editor-react/EditorCanvasToolbar';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { BootstrapProperties } from '@signalsafe/content-editor-react/BootstrapProperties';
 import { ComponentPicker } from '@signalsafe/content-editor-react/ComponentPicker';
@@ -39,7 +39,7 @@ export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ examp
     const [sidebarControlsTarget, setSidebarControlsTarget] = useState<HTMLSpanElement | null>(null);
     const editor = useShowcaseEditor(example, sessions, () => setTab('Canvas'));
     const tabId = useId();
-    const { blocks, selected, selectedId, preview } = editor;
+    const { blocks, selected, selectedId, preview, inspectorRef } = editor;
     return <InspectorDraftProvider><section className="content-editor-shell" data-preview={preview} aria-label="Content authoring" onKeyDownCapture={editor.shortcut}>
         <output className="visually-hidden" aria-live="polite">{editor.announcement}</output>
         <Modal show={editor.addOpen && !preview} onHide={() => editor.setAddOpen(false)} restoreFocus={false}
@@ -81,7 +81,7 @@ export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ examp
                     <ShowcaseJsonPanel key={editor.cancelRevision} editor={editor} active={tab === 'Source'} onDraftChange={setPendingSource} />
                 </div>
             </section>
-            <aside hidden={preview} ref={editor.inspectorRef} className="component-inspector content-editor-inspector" aria-label="Component inspector">
+            <aside hidden={preview} ref={inspectorRef} className="component-inspector content-editor-inspector" aria-label="Component inspector">
                 <EditorPanel fields={false} title="Properties"><div className="editor-panel-fields">
                 {editor.error && !editor.addOpen && <p role="alert" className="text-danger">{editor.error}</p>}
                 {selected && <fieldset disabled={preview}>
@@ -94,7 +94,7 @@ export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ examp
     </section></InspectorDraftProvider>;
 }
 export function App() {
-    const sessions = useRef<ShowcaseSessions>(new Map());
+    const [sessions] = useState<ShowcaseSessions>(() => new Map());
     const [theme, setTheme] = useState(loadEditorPreferences().theme);
     const [siteMode, setSiteMode] = useSiteColorMode('signalsafe.content-editor.site-color-mode');
     useSiteThemeStyles(theme, loadSiteTheme, themeColorMode(theme), siteMode);
@@ -106,7 +106,7 @@ export function App() {
     return <>
         <a className="visually-hidden-focusable skip-link" href="#showcase-main">Skip to content editor</a>
         <main id="showcase-main" className="showcase-main" tabIndex={-1}>
-            <CanvasThemeProvider editor="content"><ExampleEditor example={SANDSTONE_EXAMPLE} sessions={sessions.current} siteTheme={{themes: EDITOR_THEMES, theme, onThemeChange: value => { if (isEditorTheme(value)) setTheme(value); }, mode: siteMode, onModeChange: setSiteMode}} /></CanvasThemeProvider>
+            <CanvasThemeProvider editor="content"><ExampleEditor example={SANDSTONE_EXAMPLE} sessions={sessions} siteTheme={{themes: EDITOR_THEMES, theme, onThemeChange: value => { if (isEditorTheme(value)) setTheme(value); }, mode: siteMode, onModeChange: setSiteMode}} /></CanvasThemeProvider>
         </main>
     </>;
 }

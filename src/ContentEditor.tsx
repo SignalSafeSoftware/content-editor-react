@@ -1,5 +1,5 @@
 import { Puck, createUsePuck, type Config, type Data, type UserGenerics } from '@puckeditor/core';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const useContentPuck = createUsePuck();
 
@@ -26,7 +26,7 @@ function CanvasStateBridge<C extends Config>({
     const api = useContentPuck((state) => state);
     const { dispatch, selectedItem } = api;
     const latest = useRef({ api, onSelect, selectedId });
-    latest.current = { api, onSelect, selectedId };
+    useLayoutEffect(() => { latest.current = { api, onSelect, selectedId }; }, [api, onSelect, selectedId]);
     const engineId = selectedItem?.props.id ?? '';
     const previousSelection = useRef(engineId);
     const pendingSelection = useRef<string | undefined>(undefined);

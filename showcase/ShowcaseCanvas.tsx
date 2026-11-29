@@ -56,7 +56,8 @@ function targetBlock(target: EventTarget | null): string | undefined {
 }
 export function ShowcaseCanvas({ editor, status }: Readonly<{ editor: ShowcaseEditor; status?: ReactNode }>) {
     const themeAttributes = useCanvasThemeAttributes();
-    return <EditorCanvasScroll status={status} viewport={editor.viewport} className="preview-scroll" role="region" aria-label="Page canvas"><div {...themeAttributes} ref={editor.canvasRef} className="preview-surface content-authoring-canvas" data-editing={!editor.preview} data-viewport={editor.viewport}
+    const { canvasRef } = editor;
+    return <EditorCanvasScroll status={status} viewport={editor.viewport} className="preview-scroll" role="region" aria-label="Page canvas"><div {...themeAttributes} ref={canvasRef} className="preview-surface content-authoring-canvas" data-editing={!editor.preview} data-viewport={editor.viewport}
         style={{ width: editor.viewport === 'fluid' ? '100%' : `${editor.viewport}px` }}
         onClickCapture={event => {
             if (editor.preview || !(event.target instanceof Element) || event.target.closest('.content-inline-editor, .content-empty-component')) return;

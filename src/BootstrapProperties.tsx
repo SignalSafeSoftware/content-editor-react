@@ -235,7 +235,8 @@ function DraftTextProperty({ value, nullable, accepts, onCommit }: Readonly<{
 }>) {
     const [draft, setDraft] = useState(value);
     const [invalid, setInvalid] = useState(false);
-    useEffect(() => { setDraft(value); setInvalid(false); }, [value]);
+    const [previousValue, setPreviousValue] = useState(value);
+    if (previousValue !== value) { setPreviousValue(value); setDraft(value); setInvalid(false); }
     const commit = () => {
         const candidate = draft === "" && nullable ? null : draft;
         if (!accepts(candidate)) { setInvalid(true); return; }
@@ -315,12 +316,12 @@ function PracticeOptionsEditor({
     onChange: (options: PracticeOption[]) => void;
 }>) {
     const id = useId();
-    const nextRowId = useRef(0);
+    const nextRowId = useRef(options.length);
     const createRow = useCallback((option: PracticeOption): PracticeOptionRow => ({
         key: `${id}-choice-${nextRowId.current++}`,
         option,
     }), [id]);
-    const [rows, setRows] = useState(() => options.map((option) => createRow(option)));
+    const [rows, setRows] = useState(() => options.map((option, index) => ({ key: `${id}-choice-${index}`, option })));
     const accepted = useRef(options);
     useEffect(() => {
         if (!sameOptions(accepted.current, options))
@@ -461,19 +462,18 @@ function ActionEditor({
     const [targetKey, setTargetKey] = useState(block.props.targetKey ?? "");
     const [href, setHref] = useState(block.props.href ?? "");
     const [newWindow, setNewWindow] = useState(block.props.newWindow ?? false);
-    useEffect(() => {
+    const actionProps = { action: block.props.action, targetId: block.props.targetId, targetKey: block.props.targetKey, href: block.props.href, newWindow: block.props.newWindow };
+    const [acceptedProps, setAcceptedProps] = useState(actionProps);
+    if (acceptedProps.action !== block.props.action || acceptedProps.targetId !== block.props.targetId ||
+        acceptedProps.targetKey !== block.props.targetKey || acceptedProps.href !== block.props.href ||
+        acceptedProps.newWindow !== block.props.newWindow) {
+        setAcceptedProps(actionProps);
         setAction(block.props.action ?? "none");
         setTargetId(block.props.targetId ?? "");
         setTargetKey(block.props.targetKey ?? "");
         setHref(block.props.href ?? "");
         setNewWindow(block.props.newWindow ?? false);
-    }, [
-        block.props.action,
-        block.props.targetId,
-        block.props.targetKey,
-        block.props.href,
-        block.props.newWindow,
-    ]);
+    }
     const targets = blocks.filter((candidate) =>
         action === "select-tab"
             ? candidate.type === "Tabs"
