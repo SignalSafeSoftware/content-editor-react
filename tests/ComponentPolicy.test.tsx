@@ -60,3 +60,16 @@ it('uses documentation categories and keeps every component in one family locati
         expect(positions).toEqual(Array.from({length: family.length}, (_, index) => (positions[0] ?? -1) + index));
     }
 });
+
+it('constructs restricted starters without excluded descendants or orphaned grandchildren', () => {
+    const policy = createComponentPolicy({ types: ['Card', 'CardBody', 'CardText', 'Table', 'TableRow', 'Ratio'] as const });
+    const image = vi.fn((): never => { throw new Error('Excluded image factory called'); });
+    const card = policy.createFamily('Card', undefined, image);
+    expect(card.additions.map(block => block.type)).toEqual(['Card', 'CardBody', 'CardText']);
+    expect(card.additions[2].props.parentId).toBe(card.additions[1].props.id);
+    expect(policy.createFamily('Table', undefined, image).additions).toHaveLength(1);
+    expect(policy.createFamily('Ratio', undefined, image).additions).toHaveLength(1);
+    expect(() => policy.createFamily('CardBody', undefined, image)).toThrow(/Cannot insert CardBody/);
+    expect(() => policy.createFamily('Button', undefined, image)).toThrow(/component policy/);
+    expect(image).not.toHaveBeenCalled();
+});

@@ -1,0 +1,40 @@
+# Releases and demo publication
+
+## Verify locally
+
+Use Node 24 and Yarn 1.22.22. From this repository:
+
+```sh
+yarn install --frozen-lockfile --ignore-scripts
+yarn typecheck
+yarn lint
+yarn test:coverage
+yarn build
+yarn showcase:build
+yarn showcase:check
+npm pack --ignore-scripts --dry-run
+```
+
+Inspect the pack for ESM, declarations, CSS, README, MIT LICENSE, changelog and
+maintained docs. Keep strict coverage and source-fingerprint checks. Test packed
+consumers as well as source when changing runtime exports. Do not modify generated
+contracts by hand or publish an existing version again.
+
+## Publish the demo
+
+Repository Settings → Pages must use GitHub Actions. The Pages workflow builds and
+checks the complete static demo on pull requests and pushes to main. Deployment
+runs only on a main push or a manually dispatched main workflow, using the
+`github-pages` environment, Pages write and OIDC permissions. No npm token, API
+credentials, backend or customer data is required. Project-relative asset URLs and
+bundled theme/JSONEditor licenses must pass the build checker before deployment.
+Confirm the Actions deployment and visit the returned Pages URL; a README link
+alone does not establish publication. Keep repository visibility unchanged.
+
+## npm release
+
+A demo deployment is separate from registry publication. Bump the package version
+only for an authorized release, update the lockfile and dependent editor pin when
+needed, run the checks above and the host adoption gates, then use the repository's
+reviewed release procedure. Never put local file dependencies or private credentials
+in a published manifest. Release tags and npm publication require their own scope.

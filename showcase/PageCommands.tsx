@@ -1,3 +1,4 @@
+import { useCommitInspectorDrafts } from '@signalsafe/content-editor-react/InspectorDrafts';
 import { useId, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { EditorTemplateMenu } from '@signalsafe/content-editor-react/EditorTemplateMenu';
@@ -6,6 +7,20 @@ import { ComponentPickerIcon } from '@signalsafe/content-editor-react/ComponentP
 import { contentDocumentSchema, MAX_PAGES } from './contentDocument';
 import { createPageTemplate, PAGE_TEMPLATES } from './pageTemplates';
 import type { ShowcaseEditor } from './useShowcaseEditor';
+
+export function PageSwitcher({ editor }: Readonly<{ editor: ShowcaseEditor }>) {
+    const commit = useCommitInspectorDrafts();
+    if (editor.document.pages.length < 2) return null;
+    return <label className="d-inline-flex align-items-center gap-2">Current page
+        <select className="form-select form-select-sm" value={editor.activePageId}
+            onChange={event => {
+                const id = event.currentTarget.value;
+                if (commit()) editor.selectPage(id);
+            }}>
+            {editor.document.pages.map((page, index) => <option key={page.id} value={page.id}>{page.title || `Page ${index + 1}`}</option>)}
+        </select>
+    </label>;
+}
 
 export function PageTemplateMenu({editor, onCanvas}: Readonly<{editor: ShowcaseEditor; onCanvas: () => void}>) {
     return !editor.preview && <EditorTemplateMenu items={PAGE_TEMPLATES.map(template => ({
