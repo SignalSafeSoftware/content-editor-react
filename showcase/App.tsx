@@ -1,5 +1,6 @@
 import { EditorCommandBar } from '@signalsafe/content-editor-react/EditorCommandBar';
-import { PageTemplateMenu, PageWorkflowActions } from './PageCommands';
+import { InspectorDraftProvider } from '@signalsafe/content-editor-react/InspectorDrafts';
+import { PageSwitcher, PageTemplateMenu, PageWorkflowActions } from './PageCommands';
 import { EditorHistoryControls } from '@signalsafe/content-editor-react/EditorHistoryControls';
 import { EditorCanvasSettings } from '@signalsafe/content-editor-react/EditorCanvasSettings';
 import type { EditorSiteTheme } from '@signalsafe/content-editor-react/EditorLayoutMenu';
@@ -39,7 +40,7 @@ export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ examp
     const editor = useShowcaseEditor(example, sessions, () => setTab('Canvas'));
     const tabId = useId();
     const { blocks, selected, selectedId, preview } = editor;
-    return <section className="content-editor-shell" data-preview={preview} aria-label="Content authoring" onKeyDownCapture={editor.shortcut}>
+    return <InspectorDraftProvider><section className="content-editor-shell" data-preview={preview} aria-label="Content authoring" onKeyDownCapture={editor.shortcut}>
         <output className="visually-hidden" aria-live="polite">{editor.announcement}</output>
         <Modal show={editor.addOpen && !preview} onHide={() => editor.setAddOpen(false)} restoreFocus={false}
             onExited={editor.restoreOutlineFocus} aria-labelledby="add-component-title" centered size="lg" scrollable>
@@ -53,6 +54,7 @@ export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ examp
             <Modal.Footer><button className="btn btn-secondary" type="button" onClick={() => editor.setAddOpen(false)}>Cancel</button></Modal.Footer>
         </Modal>
         <EditorCommandBar title="Content Editor" label="Content actions">
+                <PageSwitcher editor={editor} />
                 <span ref={setSidebarControlsTarget} />
                 <EditorPreviewToggle preview={preview} onChange={editor.setMode} />
                 <PageTemplateMenu editor={editor} onCanvas={() => setTab('Canvas')} />
@@ -89,7 +91,7 @@ export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ examp
                 </div></EditorPanel>
             </aside>
         </EditorSidebarLayout>
-    </section>;
+    </section></InspectorDraftProvider>;
 }
 export function App() {
     const sessions = useRef<ShowcaseSessions>(new Map());

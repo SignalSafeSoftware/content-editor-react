@@ -1,10 +1,16 @@
 import type { ReactNode } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { BootstrapBlockRenderer } from '../src/BootstrapBlockRenderer';
 import { ContentInteractionProvider } from '../src/ContentInteractionProvider';
 import type { BootstrapBlock } from '../src/bootstrapRegistry';
-afterEach(cleanup);
+beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+afterEach(async () => {
+    cleanup();
+    // Bootstrap's transition-end fallback must finish before jsdom is torn down.
+    await act(() => vi.runOnlyPendingTimersAsync());
+    vi.useRealTimers();
+});
 function Tree({ blocks, selectedId }: Readonly<{ blocks: readonly BootstrapBlock[]; selectedId?: string }>) {
     const children = (parentId?: string): ReactNode => blocks.filter(block => block.props.parentId === parentId).map(block =>
         <BootstrapBlockRenderer key={block.props.id} block={block}>{blocks.some(child => child.props.parentId === block.props.id) ? children(block.props.id) : undefined}</BootstrapBlockRenderer>);

@@ -39,6 +39,9 @@ jobs:
                   assert.equal(packed.filename, `signalsafe-content-editor-react-${pkg.version}.tgz`);
                   assert.equal(pkg.repository.url, 'git+https://github.com/SignalSafeSoftware/content-editor-react.git');
                   assert.equal(pkg.publishConfig.access, 'public');
+                  assert.equal(pkg.license, 'MIT');
+                  const paths = new Set(packed.files.map(file => file.path));
+                  for (const required of ['LICENSE', 'README.md', 'CHANGELOG.md', 'RELEASING.md', 'docs/current-state-summary.md']) assert.ok(paths.has(required), `Missing package documentation: ${required}`);
                   if (process.env.GITHUB_REF_TYPE === 'tag') assert.equal(process.env.GITHUB_REF_NAME, `v${pkg.version}`);
                   const digest = createHash('sha256').update(readFileSync(packed.filename)).digest('hex');
                   writeFileSync('release.sha256', `${digest}  ${packed.filename}\n`);

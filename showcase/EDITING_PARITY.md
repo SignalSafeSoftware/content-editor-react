@@ -161,5 +161,5 @@ selected and disabled states, overlays during scroll/resize, edit guides and
 Preview, page-level status bars, and both editors' shared controls. The corrected
 dropdown-selection test respects menus revealed by selection; the content root
 property test opens Settings. Neither fix relaxes an assertion or changes runtime
-behavior. See the [checkpoint summary](../../../docs/development/content-lesson-editor-summary-2026-11-28.md)
+behavior. See the [checkpoint summary](../docs/current-state-summary.md)
 for local runtime and hosted CI scope.

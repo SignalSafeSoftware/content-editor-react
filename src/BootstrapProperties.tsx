@@ -1,3 +1,4 @@
+import { useInspectorDraft } from './InspectorDrafts';
 import { componentPropertyAccepted } from './componentValidation';
 type Action = NonNullable<Extract<ContentBlock, { type: 'Button' }>['props']['action']>;
 const DEFAULT_ACTIONS: readonly Action[] = ['none', 'link', 'toggle', 'show', 'hide', 'select-tab'];
@@ -241,8 +242,10 @@ function DraftTextProperty({ value, nullable, accepts, onCommit }: Readonly<{
         setInvalid(false);
         if (draft !== value) onCommit(candidate);
     };
+    const field = useInspectorDraft<HTMLInputElement>(draft !== value, draft === value || accepts(draft === "" && nullable ? null : draft), commit);
     return <>
         <Form.Control
+            ref={field}
             value={draft}
             isInvalid={invalid}
             aria-invalid={invalid || undefined}
@@ -297,6 +300,13 @@ function takeMatchingOptionRow(
     return available.splice(index, 1)[0];
 }
 
+function sameOptions(left: readonly PracticeOption[], right: readonly PracticeOption[]) {
+    return left.length === right.length && left.every((option, index) => {
+        const other = right[index];
+        return option.label === other.label && option.value === other.value && Boolean(option.disabled) === Boolean(other.disabled);
+    });
+}
+
 function PracticeOptionsEditor({
     options,
     onChange,
@@ -311,8 +321,11 @@ function PracticeOptionsEditor({
         option,
     }), [id]);
     const [rows, setRows] = useState(() => options.map((option) => createRow(option)));
+    const accepted = useRef(options);
     useEffect(() => {
-        setRows((previous) => reconcileOptionRows(previous, options, createRow));
+        if (!sameOptions(accepted.current, options))
+            setRows(previous => reconcileOptionRows(previous, options, createRow));
+        accepted.current = options;
     }, [options, createRow]);
     const draft = rows.map((row) => row.option);
     const valid =
@@ -320,8 +333,11 @@ function PracticeOptionsEditor({
         new Set(draft.map((option) => option.value)).size === draft.length;
     const changeOptions = (next: readonly PracticeOption[]) =>
         setRows((previous) => reconcileOptionRows(previous, next, createRow));
+    const apply = () => onChange([...draft]);
+    const dirty = !sameOptions(draft, options);
+    const field = useInspectorDraft<HTMLFieldSetElement>(dirty, valid, apply);
     return (
-        <fieldset className="mb-3">
+        <fieldset ref={field} tabIndex={-1} aria-invalid={!valid || undefined} className="mb-3">
             <legend className="h6">Choices</legend>
             {rows.map(({ option, key }, index) => (
                 <div key={key} className="border rounded p-2 mb-2">
@@ -400,7 +416,7 @@ function PracticeOptionsEditor({
                 type="button"
                 className="btn btn-primary btn-sm me-2"
                 disabled={!valid}
-                onClick={() => onChange([...draft])}
+                onClick={apply}
             >
                 Apply choices
             </button>
@@ -471,8 +487,20 @@ function ActionEditor({
     const needsTarget = ["toggle", "show", "hide", "select-tab"].includes(
         action,
     );
+    const valid = (!needsTarget || targets.some(target => target.props.id === targetId))
+        && (action !== 'select-tab' || tabs.some(tab => tab.props.eventKey === targetKey))
+        && (action !== 'link' || Boolean(safeBootstrapUrl(href)));
+    const patch = {
+        action, targetId: needsTarget ? targetId : null, targetKey: action === 'select-tab' ? targetKey : null,
+        href: action === 'link' ? href : null, newWindow: action === 'link' && newWindow,
+    };
+    const dirty = action !== (block.props.action ?? 'none') || patch.targetId !== (block.props.targetId ?? null)
+        || patch.targetKey !== (block.props.targetKey ?? null) || patch.href !== (block.props.href ?? null)
+        || patch.newWindow !== Boolean(block.props.newWindow);
+    const apply = () => onChange(patch);
+    const field = useInspectorDraft<HTMLFieldSetElement>(dirty, valid, apply);
     return (
-        <fieldset className="border rounded p-2 mb-3">
+        <fieldset ref={field} tabIndex={-1} aria-invalid={!valid || undefined} className="border rounded p-2 mb-3">
             <legend className="h6">Button action</legend>
             <Form.Group controlId={`${id}-action`}>
                 <Form.Label>Action</Form.Label>
@@ -554,26 +582,8 @@ function ActionEditor({
             <button
                 type="button"
                 className="btn btn-primary btn-sm mt-2"
-                disabled={
-                    (needsTarget &&
-                        !targets.some(
-                            (target) => target.props.id === targetId,
-                        )) ||
-                    (action === "select-tab" &&
-                        !tabs.some(
-                            (tab) => tab.props.eventKey === targetKey,
-                        )) ||
-                    (action === "link" && !safeBootstrapUrl(href))
-                }
-                onClick={() =>
-                    onChange({
-                        action,
-                        targetId: needsTarget ? targetId : null,
-                        targetKey: action === "select-tab" ? targetKey : null,
-                        href: action === "link" ? href : null,
-                        newWindow: action === "link" && newWindow,
-                    })
-                }
+                disabled={!valid}
+                onClick={apply}
             >
                 Apply action
             </button>

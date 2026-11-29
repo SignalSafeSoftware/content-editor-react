@@ -4,7 +4,6 @@ import { insertContentFamily } from '@signalsafe/content-editor-react/contentIns
 import { blockFamily, repairContentReferences } from '@signalsafe/content-editor-react/authoringActions';
 import { createBootstrapBlock, BOOTSTRAP_BLOCK_TYPES, isBootstrapBlock, type BootstrapBlock, type BootstrapBlockType } from '@signalsafe/content-editor-react/bootstrapRegistry';
 import { createComponentPolicy } from '@signalsafe/content-editor-react/componentPolicy';
-import { createBootstrapFamily } from '@signalsafe/content-editor-react/bootstrapFamilies';
 import { layoutAncestorIds } from '@signalsafe/content-editor-react/layout';
 import type { ContentBlock } from '@signalsafe/content-editor-react/contentModel';
 import { validTree } from './catalog';
@@ -32,7 +31,7 @@ export function canInsert(blocks: readonly BootstrapBlock[], selectedId: string,
 export function addComponent(blocks: readonly BootstrapBlock[], selectedId: string, type: BootstrapBlockType) {
     if (!canInsert(blocks, selectedId, type)) return undefined;
     const owner = insertionParent(blocks, selectedId, type);
-    const family = createBootstrapFamily(type, owner, (id, parentId) => createBootstrapBlock('Image', id, parentId));
+    const family = showcasePolicy.createFamily(type, owner, (id, parentId) => createBootstrapBlock('Image', id, parentId));
     const next = canonicalBlocks(insertContentFamily<ContentBlock>(blocks, family.additions, owner, type));
     return next ? { blocks: next, selectedId: family.block.props.id } : undefined;
 }
