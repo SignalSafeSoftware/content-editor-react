@@ -28,8 +28,7 @@ GitHub repository: https://github.com/SignalSafeSoftware/content-editor-react
 
 Expected demo URL: https://signalsafesoftware.github.io/content-editor-react/
 
-A configured URL is not deployment evidence. GitHub Pages must use Actions and
-its deployment job must succeed. The repository's visibility is preserved.
+Pages uses GitHub Actions; the successful deployments below are the deployment evidence. The repository's visibility is preserved.
 Third-party theme, icon, JSONEditor and reference licenses remain separate from
 this package's MIT license. No customer records or credentials belong in the demo.
 
@@ -40,7 +39,7 @@ showcase types/build and relative-asset/license checks, reference reproducibilit
 and npm pack inspection passed on November 28. The manifest and archive include
 MIT licensing and maintained docs. Pages is enabled for Actions. The first successful deployment is
 [run 46170619974](https://github.com/SignalSafeSoftware/content-editor-react/actions/runs/46170619974),
-and its public demo returned HTTP 200. No npm release is part of this preparation.
+and its public demo returned HTTP 200. The later 0.1.4 npm release is published; this ownership update changes documentation only.
 
 GitHub initially exposed a transition-end timer surviving jsdom teardown and a
 workflow test rendering the full reference unnecessarily. Test-only fixes drain
