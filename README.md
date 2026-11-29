@@ -54,9 +54,12 @@ markup/URL checks. Plain text stays literal, executable content is rejected and 
 normalization does not emit an authored edit. Import `styles.css` for the shared text
 styles; the embedding application supplies Bootstrap CSS and its surrounding layout.
 
-## Lesson integration
+## Slide and lesson integration
 
-DeliveryPlus uses the lesson editor for slide authoring. The lesson editor selects its
+The reusable [slide-editor-react](https://github.com/SignalSafeSoftware/slide-editor-react)
+package owns deck editing, playback and narration. Its
+[live demo](https://signalsafesoftware.github.io/slide-editor-react/) exercises generic slides.
+DeliveryPlus owns its lesson editor for lesson-specific authoring. The lesson editor selects its
 palette through `slideContentPolicy`, adds its core slide components, adapts navigation
 and playback to content interactions, and retains slide validation, narration, timing,
 transitions, simulator integration, publication and recovery. The saved slide format is

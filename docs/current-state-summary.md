@@ -1,8 +1,8 @@
 # content-editor-react current state
 
-## November 28, 2026 preparation
+## November 28, 2026 release and ownership update
 
-The local manifest is `@signalsafe/content-editor-react@0.1.3`. This preparation aligns
+The published package is `@signalsafe/content-editor-react@0.1.4`. The repository aligns
 GitHub metadata, MIT licensing, published-file contents, documentation and a static
 Pages demo. It does not republish an existing npm version. Future runtime releases
 must use a new version and pass the package and consumer gates.
@@ -47,3 +47,9 @@ workflow test rendering the full reference unnecessarily. Test-only fixes drain
 transition timers and use a minimal valid workflow fixture. All 661 tests and
 coverage gates passed again locally; no assertions or coverage thresholds were
 removed. Subsequent hosted runs are the deployment authority.
+
+## Editor migration verification
+
+The reusable slide owner is [slide-editor-react](https://github.com/SignalSafeSoftware/slide-editor-react); DeliveryPlus owns lesson contracts, persistence, validation and simulator adapters. Content remains independently reusable. No compatibility forwarding package is introduced.
+
+The 0.1.4 inspector-save, accessible feedback, restricted-starter, page-switching and JSON round-trip release passed 670 package tests. The subsequent full DeliveryPlus browser matrix passed 631/631 tests in one run with four workers and zero retries, failures or skips, including all 240 contrast cases. This documentation-only update does not republish 0.1.4.
