@@ -61,7 +61,7 @@ await mapFiles(entries, async ({ input, relative, directory }) => {
         await mkdir(destination, { recursive: true });
     } else {
         await mkdir(path.dirname(destination), { recursive: true });
-        if (/\.tsx?$/.test(relative)) {
+        if (/\.tsx?$/.test(relative) && !relative.endsWith(".d.ts")) {
             const source = await readFile(input, "utf8");
             const result = ts.transpileModule(source, {
                 fileName: input,
