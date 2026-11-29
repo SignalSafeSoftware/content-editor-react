@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { createContentDocument } from '../showcase/contentDocument';
+import { createBootstrapBlock } from '../src/bootstrapRegistry';
+import { createContentDocument, contentDocumentSchema } from '../showcase/contentDocument';
 import { exportDocument, MAX_IMPORT_BYTES, readImportFile } from '../showcase/contentFiles';
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -23,4 +24,28 @@ it('reads JSON text and rejects oversized files before allocating a reader', asy
     const file = new File(['x'], 'too-large.json');
     Object.defineProperty(file, 'size', { value: MAX_IMPORT_BYTES + 1 });
     await expect(readImportFile(file)).rejects.toThrow('4 MB');
+});
+
+it('round-trips a valid document at the import byte limit, including multibyte text', async () => {
+    const page = createContentDocument().pages[0];
+    const blocks = Array.from({length: 128}, (_, i) => createBootstrapBlock('Text', String(i)));
+    const document = { version: 1 as const, pages: [{ ...page, blocks }] };
+    for (const block of blocks) block.props.text = '';
+    const available = MAX_IMPORT_BYTES - new Blob([JSON.stringify(document)]).size;
+    blocks.forEach((block, i) => {
+        const bytes = Math.floor(available / blocks.length) + Number(i < available % blocks.length);
+        block.props.text = 'é'.repeat(Math.floor(bytes / 2)) + 'x'.repeat(bytes % 2);
+    });
+    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:boundary');
+    const BrowserURL = URL;
+    vi.stubGlobal('URL', class extends BrowserURL { static createObjectURL = createObjectURL; static revokeObjectURL = vi.fn(); });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    expect(contentDocumentSchema.safeParse(document).success).toBe(true);
+    exportDocument(document, 'boundary');
+    const blob = createObjectURL.mock.calls[0][0];
+    expect(blob.size).toBe(MAX_IMPORT_BYTES);
+    expect(JSON.parse(await readImportFile(new File([blob], 'boundary.json')))).toEqual(document);
+    blocks[0].props.text += 'a';
+    expect(() => exportDocument(document, 'oversize')).toThrow('4 MB');
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
 });

@@ -1,7 +1,7 @@
 import type { ContentBlock } from './contentModel';
 import { createBootstrapBlock, type BootstrapBlock, type BootstrapBlockType } from './bootstrapRegistry';
 import { authoringUuid } from './authoringUuid';
-type ImageFactory = (id: string, parentId: string) => Extract<ContentBlock, { type: 'Image' }>;
+export type ImageFactory = (id: string, parentId: string) => Extract<ContentBlock, { type: 'Image' }>;
 type BootstrapChildFactory = <Type extends BootstrapBlockType>(
     kind: Type,
     owner: ContentBlock,
@@ -42,8 +42,7 @@ const TEXT_CONTAINER_TYPES: ReadonlySet<BootstrapBlockType> = new Set([
 function appendBootstrapChildren(
     block: BootstrapBlock,
     child: BootstrapChildFactory,
-    additions: ContentBlock[],
-    image: ImageFactory,
+    addImage: () => void,
 ): void {
     switch (block.type) {
         case 'Navbar': {
@@ -82,10 +81,7 @@ function appendBootstrapChildren(
             child('BreadcrumbItem', block);
             return;
         case 'Ratio':
-            additions.push({
-                type: 'Image',
-                props: { ...image(authoringUuid(), block.props.id).props },
-            });
+            addImage();
             return;
         case 'Table': {
             const headRow = child('TableRow', child('TableHead', block));
@@ -116,7 +112,7 @@ function appendBootstrapChildren(
             child('Text', child('ListGroupItem', block));
             return;
         case 'Figure':
-            additions.push(image(authoringUuid(), block.props.id));
+            addImage();
             child('Text', child('Figcaption', block));
             return;
         case 'Cite':
@@ -126,15 +122,24 @@ function appendBootstrapChildren(
             if (TEXT_CONTAINER_TYPES.has(block.type)) child('Text', block);
     }
 }
-export function createBootstrapFamily(type: BootstrapBlockType, parent: ContentBlock | undefined, image: ImageFactory) {
+export function createBootstrapFamily(type: BootstrapBlockType, parent: ContentBlock | undefined, image: ImageFactory,
+    policy?: Readonly<{ canContain: (parent: string | undefined, child: string) => boolean }>) {
+    if (policy && !policy.canContain(parent?.type, type))
+        throw new Error(`Cannot insert ${type} into ${parent?.type ?? 'the root'} with this component policy.`);
     const block = createBootstrapBlock(type, authoringUuid(), parent?.props.id);
     if (block.type === 'Text' && parent?.type === 'Cite') block.props.element = 'span';
     const additions: ContentBlock[] = [block];
+    const included = new Set([block.props.id]);
     const child: BootstrapChildFactory = (kind, owner) => {
         const item = createBootstrapBlock(kind, authoringUuid(), owner.props.id);
-        additions.push(item);
+        if (included.has(owner.props.id) && (!policy || policy.canContain(owner.type, kind))) {
+            additions.push(item);
+            included.add(item.props.id);
+        }
         return item;
     };
-    appendBootstrapChildren(block, child, additions, image);
+    appendBootstrapChildren(block, child, () => {
+        if (!policy || policy.canContain(type, 'Image')) additions.push(image(authoringUuid(), block.props.id));
+    });
     return { block, additions };
 }

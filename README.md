@@ -1,5 +1,15 @@
 # @signalsafe/content-editor-react
 
+[Documentation](docs/README.md) · [Current state](docs/current-state-summary.md) ·
+[Live demo](https://signalsafesoftware.github.io/content-editor-react/) ·
+[GitHub](https://github.com/SignalSafeSoftware/content-editor-react) · [MIT license](LICENSE)
+
+Install with `yarn add @signalsafe/content-editor-react` and provide the declared React, React DOM,
+React Bootstrap and Bootstrap peers. Node 24 is used for development and builds.
+The static demo uses synthetic example data and runs without a backend.
+Publication status and validation scope are recorded in the current-state summary.
+
+
 Reusable React Bootstrap content composition, extracted from lesson authoring. It owns
 component definitions, Bootstrap rendering, the controlled Puck canvas, the component
 outline and picker, property and responsive-layout controls, compound starter content,
@@ -44,9 +54,12 @@ markup/URL checks. Plain text stays literal, executable content is rejected and 
 normalization does not emit an authored edit. Import `styles.css` for the shared text
 styles; the embedding application supplies Bootstrap CSS and its surrounding layout.
 
-## Lesson integration
+## Slide and lesson integration
 
-DeliveryPlus uses the lesson editor for slide authoring. The lesson editor selects its
+The reusable [slide-editor-react](https://github.com/SignalSafeSoftware/slide-editor-react)
+package owns deck editing, playback and narration. Its
+[live demo](https://signalsafesoftware.github.io/slide-editor-react/) exercises generic slides.
+DeliveryPlus owns its lesson editor for lesson-specific authoring. The lesson editor selects its
 palette through `slideContentPolicy`, adds its core slide components, adapts navigation
 and playback to content interactions, and retains slide validation, narration, timing,
 transitions, simulator integration, publication and recovery. The saved slide format is
@@ -64,8 +77,8 @@ Sandstone theme and the built package. Explore nested components, edit propertie
 try interactions, change canvas width, and inspect/import/export JSON. Save draft
 captures an explicit checkpoint; confirmed Cancel restores it separately from
 automatic recovery drafts.
-The Pages workflow is ready for a manual deployment after GitHub Pages is enabled;
-adding the showcase does not publish it automatically.
+The Pages workflow deploys checked demo assets on main pushes or manual main runs;
+pull requests build artifacts without deployment. See RELEASING.md.
 
 ## Shared editing contract
 
@@ -126,3 +139,23 @@ repository and `.github/workflows/release.yml`.
 Version `0.1.2` was published before this repository existed. Its npm artifact remains
 unchanged; provenance applies to future versions released by this workflow. Bump the
 package version and commit the change before creating a new matching release tag.
+
+## 0.1.3
+
+Publishes the existing tested editor through the verified GitHub release workflow
+with npm trusted publishing and provenance. Runtime behavior, dependencies and
+coverage thresholds are unchanged.
+
+## Integrating staged edits and restricted palettes
+
+Wrap the inspector and its workflow buttons in one `InspectorDraftProvider` from
+`@signalsafe/content-editor-react/InspectorDrafts`. The standard Save and Review
+buttons commit valid staged properties before reading the host document and focus
+unresolved edits. Apply controls also remain available. Custom workflow handlers
+can use `useCommitInspectorDrafts` and read their current accepted document after
+a successful commit.
+
+For a restricted palette, use `policy.createFamily(type, parent, imageFactory)`
+after `policy.canContain(parent?.type, type)`. This uses the same policy for the
+starter and all its descendants. The standalone family helper retains its full
+catalog defaults for callers without a policy.

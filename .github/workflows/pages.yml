@@ -1,5 +1,7 @@
 name: Content editor Pages
 on:
+    push:
+        branches: [main]
     pull_request:
     workflow_dispatch:
 permissions:
@@ -24,11 +26,13 @@ jobs:
             - run: node node_modules/typescript/bin/tsc -p showcase/tsconfig.json
             - run: node node_modules/vite/bin/vite.js build --config showcase/vite.config.ts
             - run: node showcase/check-build.mjs
+            - uses: actions/configure-pages@v5
+              if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
             - uses: actions/upload-pages-artifact@v4
               with:
                   path: showcase/dist
     deploy:
-        if: github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         needs: build
         runs-on: ubuntu-latest
         permissions:
