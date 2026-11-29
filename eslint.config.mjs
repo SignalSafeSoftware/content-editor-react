@@ -24,7 +24,7 @@ export default tseslint.config(
         extends: [
             js.configs.recommended,
             tseslint.configs.recommended,
-            reactHooks.configs["recommended-latest"],
+            reactHooks.configs.flat["recommended-latest"],
             jsxA11y.flatConfigs.recommended,
         ],
         languageOptions: { globals: globals.browser },

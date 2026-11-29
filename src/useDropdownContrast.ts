@@ -2,6 +2,7 @@ import { correctControlBackgroundIcon } from './controlBackgroundIconContrast';
 import {
     useCallback,
     useLayoutEffect,
+    useImperativeHandle,
     useRef,
     type ForwardedRef,
     type RefObject,
@@ -16,14 +17,8 @@ export function useDropdownElementRef<T extends HTMLElement>(
     forwardedRef: ForwardedRef<T>,
 ) {
     const element = useRef<T | null>(null);
-    const ref = useCallback(
-        (node: T | null) => {
-            element.current = node;
-            if (typeof forwardedRef === 'function') forwardedRef(node);
-            else if (forwardedRef) forwardedRef.current = node;
-        },
-        [forwardedRef],
-    );
+    useImperativeHandle<T | null, T | null>(forwardedRef, () => element.current);
+    const ref = useCallback((node: T | null) => { element.current = node; }, []);
     return { element, ref };
 }
 

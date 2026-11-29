@@ -1,3 +1,4 @@
+import { createExternalSnapshot } from './externalSnapshot';
 import { ReadableDropdownToggle } from './ReadableDropdownToggle';
 import { ReadableDropdownSurface } from './ReadableDropdownSurface';
 import { BootstrapProgressBlock } from "./BootstrapProgressGroup";
@@ -12,6 +13,7 @@ import {
     useId,
     useRef,
     useState,
+    useSyncExternalStore,
     type HTMLAttributes,
     type ReactNode,
 } from "react";
@@ -152,7 +154,8 @@ function CompoundBlock({
             runtime.blockOrder.indexOf(right.id),
     ), [registeredItems, runtime.blockOrder]);
     const [paused, setPaused] = useState(false);
-    useEffect(() => setPaused(false), [runtime.revision]);
+    const [previousRevision, setPreviousRevision] = useState(runtime.revision);
+    if (!Object.is(previousRevision, runtime.revision)) { setPreviousRevision(runtime.revision); setPaused(false); }
     const reducedMotion = useReducedMotion();
     const register = useCallback((item: Item) => {
         setRegisteredItems((current) => appendUniqueItem(current, item));
@@ -349,20 +352,21 @@ function useOverlayPalette(enabled: boolean) {
     const colorScheme = attributes['data-editor-color-scheme'];
     const colorMode = attributes['data-bs-theme'];
     const scoped = enabled && Boolean(theme);
-    const [container, setContainer] = useState<HTMLDivElement | null>(null);
+    const [portal] = useState(() => createExternalSnapshot<HTMLDivElement | null>(null));
+    const container = useSyncExternalStore(portal.subscribe, portal.getSnapshot, portal.getSnapshot);
     useEffect(() => {
         if (!scoped) return;
         const element = document.createElement('div');
         document.body.appendChild(element);
-        setContainer(element);
-        return () => { element.remove(); };
-    }, [scoped]);
+        portal.set(element);
+        return () => { element.remove(); portal.set(null); };
+    }, [scoped, portal]);
     useEffect(() => {
         if (!container || !theme) return;
-        container.className = `content-canvas-portal canvas-palette-${theme}`;
-        container.dataset.canvasTheme = theme;
-        container.dataset.bsTheme = colorMode ?? 'light';
-        container.dataset.editorColorScheme = colorScheme;
+        container.setAttribute('class', `content-canvas-portal canvas-palette-${theme}`);
+        container.setAttribute('data-canvas-theme', theme);
+        container.setAttribute('data-bs-theme', colorMode ?? 'light');
+        container.setAttribute('data-editor-color-scheme', String(colorScheme));
     }, [container, theme, colorScheme, colorMode]);
     return { ...attributes, className: 'content-canvas-overlay', container };
 }
@@ -380,6 +384,7 @@ export function InteractiveBootstrapBlock({
     const controlId = useId();
     const data = block.props;
     const media = useRef<HTMLMediaElement | null>(null);
+    const attachMedia = useCallback((node: HTMLMediaElement | null) => { media.current = node; }, []);
     const autoPlay = "autoPlay" in data && data.autoPlay === true;
     useEffect(() => {
         const element = media.current;
@@ -428,7 +433,7 @@ export function InteractiveBootstrapBlock({
         case "Video":
         case "Audio":
         case "Embed":
-            return renderContentBlock({ block, children, shared, runtime, media });
+            return <ContentBlock block={block} shared={shared} runtime={runtime} attachMedia={attachMedia}>{children}</ContentBlock>;
     }
 }
 
@@ -441,10 +446,12 @@ function AccordionStructure({ block, children, shared }: Readonly<{
     const runtime = useContentRuntime();
     const [active, setActive] = useState<string | string[] | null | undefined>(() => block.props.alwaysOpen && block.props.defaultActiveKey ? [block.props.defaultActiveKey] : block.props.defaultActiveKey);
     const revealed = runtime.authoring ? runtime.state[block.props.id]?.selected : undefined;
-    useEffect(() => {
-        if (revealed === undefined) return;
-        setActive(current => block.props.alwaysOpen ? [...new Set([...(Array.isArray(current) ? current : current ? [current] : []), revealed])] : revealed);
-    }, [revealed, block.props.alwaysOpen]);
+    const [previousReveal, setPreviousReveal] = useState<{ revealed: string | undefined; alwaysOpen: boolean | undefined }>({ revealed: undefined, alwaysOpen: block.props.alwaysOpen });
+    if (previousReveal.revealed !== revealed || previousReveal.alwaysOpen !== block.props.alwaysOpen) {
+        setPreviousReveal({ revealed, alwaysOpen: block.props.alwaysOpen });
+        if (revealed !== undefined)
+            setActive(current => block.props.alwaysOpen ? [...new Set([...(Array.isArray(current) ? current : current ? [current] : []), revealed])] : revealed);
+    }
     return <Accordion {...shared} alwaysOpen={block.props.alwaysOpen} flush={block.props.flush} activeKey={active}
         onSelect={key => setActive(key)}>{children}</Accordion>;
 }
@@ -838,12 +845,12 @@ function renderPracticeBlock({ block, shared, runtime, controlId }: Readonly<{
 
     }
 }
-function renderContentBlock({ block, children, shared, runtime, media }: Readonly<{
+function ContentBlock({ block, children, shared, runtime, attachMedia }: Readonly<{
     block: Extract<InteractiveBlock, { type: "Breadcrumb" | "BreadcrumbItem" | "Video" | "Audio" | "Embed" }>;
     children: ReactNode;
     shared: BlockSurface;
     runtime: InteractiveRuntime;
-    media: { current: HTMLMediaElement | null };
+    attachMedia: (node: HTMLMediaElement | null) => void;
 }>) {
     switch (block.type) {
         case "Breadcrumb":
@@ -871,7 +878,7 @@ function renderContentBlock({ block, children, shared, runtime, media }: Readonl
                     {...shared}
                     className={`${shared.className ?? ""} lesson-slide-${MediaElement}`}
                     ref={(node) => {
-                        media.current = node;
+                        attachMedia(node);
                         shared.ref?.(node);
                     }}
                     src={safeBootstrapUrl(block.props.src ?? "", false)}

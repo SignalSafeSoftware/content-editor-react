@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { createExternalSnapshot } from './externalSnapshot';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import './JsonEditor.css';
 interface JsonTextInstance {
     getText: () => string;
@@ -37,9 +38,10 @@ export default function JsonTextEditor({
     invalid = false,
 }: Readonly<JsonTextEditorProps>) {
     const container = useRef<HTMLDivElement>(null);
-    const editor = useRef<JsonTextInstance | null>(null);
+    const [editor] = useState(() => createExternalSnapshot<JsonTextInstance | null | undefined>(undefined));
     const latest = useRef({ value, onChange });
-    const [fallback, setFallback] = useState(false);
+    const instance = useSyncExternalStore(editor.subscribe, editor.getSnapshot, editor.getSnapshot);
+    const fallback = instance === null;
     useEffect(() => {
         latest.current = { value, onChange };
     }, [value, onChange]);
@@ -47,7 +49,7 @@ export default function JsonTextEditor({
         const host = container.current;
         const runtime = globalThis as typeof globalThis & { JSONEditor?: JsonTextConstructor };
         if (!host || !runtime.JSONEditor) {
-            setFallback(true);
+            editor.set(null);
             return;
         }
         const labelInputs = () =>
@@ -66,14 +68,14 @@ export default function JsonTextEditor({
                 onEditable: disabled ? () => false : undefined,
                 onModeChange: labelInputs,
                 onChange: () => {
-                    if (!disabled && editor.current)
-                        latest.current.onChange(editor.current.getText());
+                    const active = editor.getSnapshot();
+                    if (!disabled && active) latest.current.onChange(active.getText());
                 },
             });
             instance.setText(latest.current.value);
-            editor.current = instance;
+            editor.set(instance);
             labelInputs();
-            setFallback(false);
+
             if (typeof ResizeObserver === 'function') {
                 observer = new ResizeObserver(() => {
                     if (!destroyed) instance?.resize?.();
@@ -83,20 +85,21 @@ export default function JsonTextEditor({
         } catch {
             instance?.destroy();
             instance = undefined;
-            editor.current = null;
+            editor.set(null);
             host.replaceChildren();
-            setFallback(true);
+            editor.set(null);
         }
         return () => {
             destroyed = true;
             observer?.disconnect();
             instance?.destroy();
-            editor.current = null;
+            editor.set(null);
         };
-    }, [disabled, ariaLabel]);
+    }, [disabled, ariaLabel, editor]);
     useEffect(() => {
-        if (editor.current && editor.current.getText() !== value) editor.current.setText(value);
-    }, [value]);
+        const active = editor.getSnapshot();
+        if (active && active.getText() !== value) active.setText(value);
+    }, [value, editor]);
     return (
         <div className="json-text-editor">
             <div

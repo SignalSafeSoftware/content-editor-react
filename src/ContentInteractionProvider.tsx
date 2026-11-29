@@ -1,8 +1,6 @@
 import { ContentRuntimeProvider, type ContentAction } from './ContentRuntime';
 import {
     useState,
-    useEffect,
-    useRef,
     useId,
     useMemo,
     useCallback,
@@ -75,9 +73,10 @@ function InteractionSession({
             ),
         ),
     );
-    const previousReveal = useRef<string>();
-    useEffect(() => {
-        if (!authoring || !selectedId) { previousReveal.current = undefined; return; }
+    const [previousReveal, setPreviousReveal] = useState<string>();
+    if (!authoring || !selectedId) {
+        if (previousReveal !== undefined) setPreviousReveal(undefined);
+    } else {
         const ancestors: InteractionBlock[] = [];
         const visited = new Set<string>();
         let item = blocks?.find(block => block.props.id === selectedId);
@@ -100,15 +99,15 @@ function InteractionSession({
         // Hosts may recreate their block array when native controls select a canvas node.
         // Reveal a selection once; rerenders must not reopen a menu the user just closed.
         const revealKey = JSON.stringify([resetKey, selectedId, patches]);
-        if (previousReveal.current === revealKey) return;
-        previousReveal.current = revealKey;
-        if (Object.keys(patches).length) setState(current => ({ ...current, ...patches }));
-    }, [authoring, selectedId, blocks, resetKey]);
+        if (previousReveal !== revealKey) {
+            setPreviousReveal(revealKey);
+            if (Object.keys(patches).length) setState(current => ({ ...current, ...patches }));
+        }
+    }
     const scopeId = useId();
-    const previousReset = useRef(resetKey);
-    useEffect(() => {
-        if (previousReset.current === resetKey) return;
-        previousReset.current = resetKey;
+    const [previousReset, setPreviousReset] = useState(resetKey);
+    if (!Object.is(previousReset, resetKey)) {
+        setPreviousReset(resetKey);
         setState(
             Object.fromEntries(
                 (blocks ?? []).flatMap((block) =>
@@ -119,7 +118,7 @@ function InteractionSession({
                 ),
             ),
         );
-    }, [resetKey, blocks]);
+    }
     const update = useCallback((id: string, patch: InteractionState) =>
         setState((current) => ({
             ...current,

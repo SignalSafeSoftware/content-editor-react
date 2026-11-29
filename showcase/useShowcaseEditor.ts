@@ -47,13 +47,16 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
     const [preview, setPreview] = useState(false);
     const [error, setError] = useState('');
     const [inlineId, setInlineId] = useState('');
-    const [pending, requestFocus] = useState<FocusTarget | null>(null);
+    const pendingFocus = useRef<FocusTarget | null>(null);
+    const [focusRevision, advanceFocus] = useState(0);
+    const requestFocus = (target: FocusTarget) => { pendingFocus.current = target; advanceFocus(value => value + 1); };
     const outlineRef = useRef<HTMLElement | null>(null);
     const canvasRef = useRef<HTMLDivElement | null>(null);
     const revealCanvasSelection = useCanvasSelectionScroll(canvasRef, selectedId);
     const inspectorRef = useRef<HTMLElement | null>(null);
     const pageRef = useRef<HTMLInputElement | null>(null);
     useLayoutEffect(() => {
+        const pending = pendingFocus.current;
         if (!pending || addOpen) return;
         const wantedId = pending.id ?? selectedId;
         let node: HTMLElement | undefined | null;
@@ -65,8 +68,8 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
             node = findOutlineElement(root, attribute, wantedId);
         }
         if (!node) node = outlineRef.current?.querySelector<HTMLButtonElement>('.editor-collection-add');
-        node?.focus(); requestFocus(null);
-    }, [pending, blocks, selectedId, inlineId, addOpen]);
+        node?.focus(); pendingFocus.current = null;
+    }, [focusRevision, blocks, selectedId, inlineId, addOpen]);
     const reveal = (id: string, content: readonly BootstrapBlock[] = blocks) => {
         const block = content.find(item => item.props.id === id);
         if (block) setCollapsed(current => new Set([...current].filter(parent => !layoutAncestorIds(block, content).includes(parent))));

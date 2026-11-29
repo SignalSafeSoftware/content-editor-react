@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 /** Selection and branch expansion belong to content composition; hosts choose when to reset. */
 export function useContentSelection(resetKey: string | number) {
     const [selectedId, setSelectedId] = useState('');
     const [inlineId, setInlineId] = useState('');
     const [collapsedBlocks, setCollapsedBlocks] = useState<ReadonlySet<string>>(new Set());
-    useEffect(() => {
+    const [previousKey, setPreviousKey] = useState(resetKey);
+    if (!Object.is(previousKey, resetKey)) {
+        setPreviousKey(resetKey);
         setSelectedId('');
         setInlineId('');
-    }, [resetKey]);
+    }
     const toggleBranch = (id: string) => {
         setCollapsedBlocks((previous) => {
             const next = new Set(previous);

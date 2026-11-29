@@ -11,11 +11,12 @@ export function EditorCanvasScroll({ viewport, status, children, className = '',
     const scroll = useRef<HTMLDivElement>(null);
     const [geometry, setGeometry] = useState<Geometry>({ viewport: 0, maximum: 0, nativeScrollbar: false });
     const [position, setPosition] = useState(0);
+    const [previousViewport, setPreviousViewport] = useState(viewport);
+    if (previousViewport !== viewport) { setPreviousViewport(viewport); setPosition(0); }
     const customScrollbar = geometry.maximum > 0 && !geometry.nativeScrollbar;
     useLayoutEffect(() => {
         const node = scroll.current;
         if (node) node.scrollLeft = 0;
-        setPosition(0);
     }, [viewport]);
     useLayoutEffect(() => {
         const node = scroll.current;
