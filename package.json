@@ -69,8 +69,8 @@
     },
     "dependencies": {
         "@mdxeditor/editor": "4.5.0",
-        "@puckeditor/core": "0.24.1",
-        "@signalsafe/api-philosophy": "0.3.4",
+        "@puckeditor/core": "0.24.2",
+        "@signalsafe/api-philosophy": "0.3.5",
         "zod": "4.6.7"
     },
     "publishConfig": {
