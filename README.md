@@ -54,9 +54,12 @@ markup/URL checks. Plain text stays literal, executable content is rejected and 
 normalization does not emit an authored edit. Import `styles.css` for the shared text
 styles; the embedding application supplies Bootstrap CSS and its surrounding layout.
 
-## Lesson integration
+## Slide and lesson integration
 
-DeliveryPlus uses the lesson editor for slide authoring. The lesson editor selects its
+The reusable [slide-editor-react](https://github.com/SignalSafeSoftware/slide-editor-react)
+package owns deck editing, playback and narration. Its
+[live demo](https://signalsafesoftware.github.io/slide-editor-react/) exercises generic slides.
+DeliveryPlus owns its lesson editor for lesson-specific authoring. The lesson editor selects its
 palette through `slideContentPolicy`, adds its core slide components, adapts navigation
 and playback to content interactions, and retains slide validation, narration, timing,
 transitions, simulator integration, publication and recovery. The saved slide format is
@@ -142,3 +145,17 @@ package version and commit the change before creating a new matching release tag
 Publishes the existing tested editor through the verified GitHub release workflow
 with npm trusted publishing and provenance. Runtime behavior, dependencies and
 coverage thresholds are unchanged.
+
+## Integrating staged edits and restricted palettes
+
+Wrap the inspector and its workflow buttons in one `InspectorDraftProvider` from
+`@signalsafe/content-editor-react/InspectorDrafts`. The standard Save and Review
+buttons commit valid staged properties before reading the host document and focus
+unresolved edits. Apply controls also remain available. Custom workflow handlers
+can use `useCommitInspectorDrafts` and read their current accepted document after
+a successful commit.
+
+For a restricted palette, use `policy.createFamily(type, parent, imageFactory)`
+after `policy.canContain(parent?.type, type)`. This uses the same policy for the
+starter and all its descendants. The standalone family helper retains its full
+catalog defaults for callers without a policy.

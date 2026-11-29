@@ -39,7 +39,7 @@ export function DocumentTransfer({ editor, exampleId }: Readonly<{ editor: Showc
             <Dropdown.Toggle as={ReadableDropdownToggle} size="sm" variant="link" className="editor-command-link">Data</Dropdown.Toggle>
             <Dropdown.Menu as={ReadableDropdownSurface} role="menu" aria-label="Data">
                 <Dropdown.Item as="button" role="menuitem" disabled={editor.preview || busy} onClick={() => input.current?.click()}>{busy ? 'Importing JSON…' : 'Import JSON'}</Dropdown.Item>
-                <Dropdown.Item as="button" role="menuitem" onClick={() => { setError(''); try { exportDocument(editor.document, exampleId); } catch { setError('Could not export this document. Copy its JSON from Source.'); } }}>Export JSON</Dropdown.Item>
+                <Dropdown.Item as="button" role="menuitem" onClick={() => { setError(''); try { exportDocument(editor.document, exampleId); } catch (error) { setError(error instanceof RangeError ? error.message : 'Could not export this document. Copy its JSON from Source.'); } }}>Export JSON</Dropdown.Item>
             </Dropdown.Menu>
         </Dropdown>
         {error && <p role="alert" className="transfer-error text-danger m-0">{error}</p>}
