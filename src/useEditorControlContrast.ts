@@ -43,7 +43,7 @@ function excluded(node: Element, portalClassName?: string) {
 }
 /** Cover host-supplied property fields without replacing native controls or their event handlers. */
 export function useEditorControlContrast(
-    root: RefObject<HTMLElement>,
+    root: RefObject<HTMLElement | null>,
     portalClassName?: string,
 ) {
     const owner = useId();

@@ -19,7 +19,7 @@ export function BootstrapNavigationBlock({ block, children, shared }: Readonly<{
         case 'TabContainer': return <Tab.Container activeKey={runtime.state[block.props.id]?.selected ?? block.props.defaultActiveKey} onSelect={key => { if (key !== null) runtime.update(block.props.id, { selected: key }); }}><div {...shared}>{children}</div></Tab.Container>;
         case 'TabContent': return <Tab.Content {...shared}>{children}</Tab.Content>;
         case 'TabPane': return <Tab.Pane {...shared} eventKey={block.props.eventKey}>{children}</Tab.Pane>;
-        case 'Navbar': return <Navbar {...shared} onSelect={undefined} expand={block.props.expand}><Container fluid>{children}</Container></Navbar>;
+        case 'Navbar': return <Navbar {...shared} onSelect={undefined} onToggle={undefined} expand={block.props.expand}><Container fluid>{children}</Container></Navbar>;
         case 'NavbarBrand': return <Navbar.Brand {...shared} href={safeBootstrapUrl(block.props.href ?? "#")}>{children ?? block.props.text}</Navbar.Brand>;
         case 'NavbarToggle': return <Navbar.Toggle {...shared} data-puck-overlay-portal={runtime.authoring || undefined} aria-label="Toggle navigation" />;
         case 'NavbarCollapse': return <Navbar.Collapse {...shared}>{children}</Navbar.Collapse>;

@@ -1,5 +1,7 @@
 # @signalsafe/content-editor-react
 
+Version 0.1.6: React 18.3.1 and 19.3.1 are qualified with actual owner tests, strict declarations and packed consumers. Defining module imports and host-owned state/events remain unchanged. The published 0.1.5 baseline stays immutable. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
+
 [Documentation](docs/README.md) · [Current state](docs/current-state-summary.md) ·
 [Live demo](https://signalsafesoftware.github.io/content-editor-react/) ·
 [GitHub](https://github.com/SignalSafeSoftware/content-editor-react) · [MIT license](LICENSE)
@@ -45,6 +47,46 @@ closure. Generated names preserve existing saved-format compatibility, including
 `yarn lesson-editor:contracts` regenerates both package closures and
 `yarn lesson-editor:check` detects drift. These are component schemas, not lesson workflow
 or simulator schemas. Embedding domains remain responsible for full-document semantics.
+
+## Composing an authoring workspace
+
+`ContentAuthoringWorkspace` owns the Canvas/Settings/optional Source tabs, component
+picker, outline and inspector portals, viewport controls, selection toolbar and
+validated editing commands. Supply controlled `data` and `onChange`, a component
+`policy`, parsing and validation callbacks, `maxBlocks`, and the canvas renderer.
+The host keeps its document envelope, history, persistence, permissions, providers
+and domain rules. `editing` controls authoring; `readOnly` identifies a learner-only
+surface separately from editor Preview. Source appears only when `jsonEditor` is
+provided. Genuine domain additions use the extension and rendering slots.
+
+For a custom shell, `useContentCanvasController` supplies the same selection,
+inline editing, outline navigation, subtree commands and focus restoration. Its
+change callback returns whether the host accepted a mutation. `ContentCanvasRendering`
+provides `ContentCanvasRenderingProvider` and editable/read-only block renderers;
+`bootstrapCanvasConfig` registers the portable Bootstrap canvas surfaces. These
+modules import directly from their owning package subpaths and share `styles.css`.
+
+`copyContentFamily(source, target, id, { maxBlocks })` from `contentCopy` returns a
+new combined content array, or `null` when the source, budget or resulting tree is
+invalid. It duplicates the complete subtree with new identities, remaps internal
+references and neutralizes references outside the copied family without mutating
+either input. Canonical factories and containment rules reconstruct required owners.
+Detached tab content receives a selected tab container and matching navigation;
+tab, accordion and carousel items receive an active owner, and navbar toggle/collapse
+parts receive their counterpart. Hosts must still parse and validate the resulting
+full document against their persisted contract before accepting it.
+
+`NumericDraftField` exports `projectNumericDraft`, `AuthoringNumbers` and
+`AuthoringNumberField`. Hosts provide numeric rules; projection supplies safe render
+values while `preserve(next)` restores unfinished numeric text after identity-aware
+reordering. The context connects fields to the raw draft. `MarkdownContent` renders
+GFM and sanitized embedded HTML (including underline); `headingMarkdown` maps
+Markdown headings to an authored heading level. `ColumnResizeHandle` reports the
+adjacent column IDs and proposed grid width through `onResize`; apply `resizeColumns`
+from the same module through the host's accepted-change callback.
+
+These composition APIs are local candidate changes until a separately verified
+release is published.
 
 ## Rich text and styles
 

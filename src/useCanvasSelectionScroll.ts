@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 /** Reveal selection inside the canvas scroller without moving focus or the document. */
 export function useCanvasSelectionScroll(canvas: RefObject<HTMLElement | null>, selectedId: string) {
-    const frame = useRef<number>();
+    const frame = useRef<number | undefined>(undefined);
     const reveal = useCallback((id: string) => {
         if (frame.current !== undefined) cancelAnimationFrame(frame.current);
         frame.current = requestAnimationFrame(() => {

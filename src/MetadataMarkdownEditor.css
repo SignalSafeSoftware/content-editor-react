@@ -1,0 +1,32 @@
+.content-metadata-editor {
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    color: var(--bs-body-color);
+    background: var(--bs-body-bg);
+}
+
+.content-metadata-content {
+    min-height: 5rem;
+    padding: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+.content-metadata-editor [role='toolbar'] {
+    flex-wrap: wrap;
+}
+
+.content-metadata-toolbar > div {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.content-metadata-toolbar button[role='combobox'] {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.content-metadata-toolbar button[role='combobox'] > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
