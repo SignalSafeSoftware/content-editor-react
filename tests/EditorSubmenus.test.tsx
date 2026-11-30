@@ -1,32 +1,33 @@
 import { ReadableDropdownToggle } from '../src/ReadableDropdownToggle';
 import { ReadableDropdownSurface } from '../src/ReadableDropdownSurface';
-import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { EditorLayoutMenu } from '../src/EditorLayoutMenu';
 afterEach(cleanup);
 it('keeps keyboard navigation in the active menu and closes sibling flyouts', async () => {
     render(<EditorLayoutMenu site={{themes: ['Sandstone', 'Flatly'], theme:"Sandstone", onThemeChange:vi.fn(), mode:"light", onModeChange:vi.fn()}} />);
     const site = screen.getByRole('button', {name: 'Layout', exact: true});
-    fireEvent.keyDown(site, {key: 'ArrowDown'});
+    await act(async () => { fireEvent.keyDown(site, {key: 'ArrowDown'}); });
     const root = await screen.findByRole('menu', {name: 'Layout', exact: true});
     const theme = within(root).getByRole('menuitem', {name: 'Theme', exact: true});
     await waitFor(() => expect(theme).toHaveFocus());
     expect(theme).not.toHaveClass('btn');
     expect(theme).toHaveAttribute('type', 'button');
-    fireEvent.keyDown(theme, {key: 'ArrowRight'});
+    await act(async () => { fireEvent.keyDown(theme, {key: 'ArrowRight'}); });
     const choices = await within(root).findByRole('menu', {name: 'Theme', exact: true});
     await waitFor(() => expect(within(choices).getByRole('menuitemradio', {name: 'Sandstone'})).toHaveFocus());
-    fireEvent.keyDown(document.activeElement ?? document.body, {key: 'ArrowLeft'});
+    await act(async () => { fireEvent.keyDown(document.activeElement ?? document.body, {key: 'ArrowLeft'}); });
     expect(theme).toHaveFocus();
-    fireEvent.keyDown(theme, {key: 'ArrowDown'});
+    await act(async () => { fireEvent.keyDown(theme, {key: 'ArrowDown'}); });
     const variant = within(root).getByRole('menuitem', {name: 'Variant', exact: true});
     expect(variant).toHaveFocus();
-    fireEvent.keyDown(variant, {key: 'ArrowRight'});
+    await act(async () => { fireEvent.keyDown(variant, {key: 'ArrowRight'}); });
     expect(within(root).getByRole('menu', {name: 'Variant', exact: true})).toBeVisible();
-    fireEvent.click(theme);
+    await act(async () => { fireEvent.click(theme); });
     expect(within(root).getByRole('menu', {name: 'Variant', exact: true})).not.toHaveClass('show');
     expect(within(root).getByRole('menu', {name: 'Theme', exact: true})).toBeVisible();
 });
+
 
 it('keeps Bootstrap menu metadata off the native menu surface', () => {
     render(<ReadableDropdownSurface role="menu" show close={vi.fn()} align="end">Menu choices</ReadableDropdownSurface>);

@@ -15,7 +15,7 @@ export function PracticeInputBlock({ block, shared, controlId, revision }: Reado
     const description = [helpId, feedbackId].filter(Boolean).join(' ');
     const control = <Form.Control
         {...(controlOnly ? shared : {})}
-        id={controlId} {...(props.type === 'textarea' ? {as: 'textarea' as const, rows: props.rows ?? 3} : {as: 'input' as const, type: props.type})}
+        id={controlOnly ? controlId : undefined} {...(props.type === 'textarea' ? {as: 'textarea' as const, rows: props.rows ?? 3} : {as: 'input' as const, type: props.type})}
         defaultValue={props.type === 'file' ? undefined : props.defaultValue}
         placeholder={props.placeholder} required={props.required} disabled={props.disabled}
         readOnly={props.readOnly ?? false} plaintext={props.plaintext ?? false} size={props.size ?? undefined}

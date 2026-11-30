@@ -89,7 +89,9 @@ it('honors column stripes, compact responsive tables and numbered horizontal lis
         borderless: true,
     });
     const list = createBootstrapBlock('ListGroup', 'list');
-    Object.assign(list.props, { numbered: true, flush: true, horizontalBreakpoint: 'lg' });
+    Object.assign(list.props, { numbered: true, horizontalBreakpoint: 'lg' });
+    const flush = createBootstrapBlock('ListGroup', 'flush-list');
+    flush.props.flush = true;
     render(
         <>
             <BootstrapBlockRenderer block={table}>
@@ -102,6 +104,7 @@ it('honors column stripes, compact responsive tables and numbered horizontal lis
             <BootstrapBlockRenderer block={list}>
                 <li>List value</li>
             </BootstrapBlockRenderer>
+            <BootstrapBlockRenderer block={flush}><li>Flush list value</li></BootstrapBlockRenderer>
         </>,
     );
     expect(screen.getByRole('table')).toHaveClass(
@@ -114,10 +117,10 @@ it('honors column stripes, compact responsive tables and numbered horizontal lis
     expect(screen.getByRole('table').parentElement).toHaveClass('table-responsive-md');
     expect(screen.getByText('List value').parentElement).toHaveClass(
         'list-group-numbered',
-        'list-group-flush',
         'list-group-horizontal-lg',
     );
     expect(screen.getByText('List value').parentElement?.tagName).toBe('OL');
+    expect(screen.getByText('Flush list value').parentElement).toHaveClass('list-group-flush');
 });
 
 it('keeps image placeholders inert and applies explicit aspect ratios without requiring an object-fit override', () => {
@@ -200,4 +203,16 @@ it('applies an explicitly authored image fitting class', () => {
     image.props.objectFit = 'contain';
     render(<BootstrapBlockRenderer block={image} />);
     expect(screen.getByRole('img', { name: 'Contained image' })).toHaveClass('object-fit-contain');
+});
+
+
+it.each([true, 'sm', 'lg'] as const)('gives authored horizontal layout %s precedence over flush without changing saved data', horizontal => {
+    const list = createBootstrapBlock('ListGroup', 'authored-list');
+    Object.assign(list.props, { flush: true, horizontal: horizontal === true, horizontalBreakpoint: horizontal === true ? null : horizontal });
+    const saved = JSON.stringify(list);
+    render(<BootstrapBlockRenderer block={list}><li>Horizontal item</li></BootstrapBlockRenderer>);
+    const surface = screen.getByText('Horizontal item').parentElement;
+    expect(surface).toHaveClass(horizontal === true ? 'list-group-horizontal' : `list-group-horizontal-${horizontal}`);
+    expect(surface).not.toHaveClass('list-group-flush');
+    expect(JSON.stringify(list)).toBe(saved);
 });

@@ -42,6 +42,7 @@ function palette(node: HTMLElement | null) {
 }
 it('corrects menu states, reacts to theme replacement and restores authored inline values on close', async () => {
     const view = render(<ReadableDropdownSurface ref={palette} role="menu" show>Choices</ReadableDropdownSurface>);
+    expect(HTMLCanvasElement.prototype.getContext).toHaveBeenCalledWith('2d', { willReadFrequently: true });
     const menu = screen.getByRole('menu');
     expect(dropdownTextContrast(rgb(menu.style.getPropertyValue('--bs-dropdown-link-color')), [255, 255, 255])).toBeGreaterThanOrEqual(4.5);
     expect(dropdownTextContrast(rgb(menu.style.getPropertyValue('--bs-dropdown-link-hover-color')), [243, 150, 154])).toBeGreaterThanOrEqual(4.5);

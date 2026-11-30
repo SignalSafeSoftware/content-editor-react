@@ -61,19 +61,20 @@ it('keeps sidebar state and fields mounted while portal menu choices collapse an
 it('applies site theme and variant choices through the native submenu controls', async () => {
     const theme = vi.fn(), mode = vi.fn();
     render(<EditorLayoutMenu site={{themes:['Sandstone','Flatly'],theme:'Sandstone',mode:'light',onThemeChange:theme,onModeChange:mode}} />);
-    fireEvent.click(screen.getByRole('button',{name:'Layout'}));
-    fireEvent.click(await screen.findByRole('menuitem',{name:'Theme',exact:true}));
-    fireEvent.click(screen.getByRole('menuitemradio',{name:'Flatly'}));
+    await act(async () => { fireEvent.click(screen.getByRole('button',{name:'Layout'})); });
+    await act(async () => { fireEvent.click(screen.getByRole('menuitem',{name:'Theme',exact:true})); });
+    await act(async () => { fireEvent.click(screen.getByRole('menuitemradio',{name:'Flatly'})); });
     expect(theme).toHaveBeenCalledWith('Flatly');
-    fireEvent.click(screen.getByRole('button',{name:'Layout'}));
-    fireEvent.click(await screen.findByRole('menuitem',{name:'Variant',exact:true}));
-    fireEvent.click(screen.getByRole('menuitemradio',{name:'Dark'}));
-    fireEvent.click(screen.getByRole('button',{name:'Layout'}));
-    fireEvent.click(await screen.findByRole('menuitem',{name:'Variant',exact:true}));
-    fireEvent.click(screen.getByRole('menuitemradio',{name:'Light'}));
+    await act(async () => { fireEvent.click(screen.getByRole('button',{name:'Layout'})); });
+    await act(async () => { fireEvent.click(screen.getByRole('menuitem',{name:'Variant',exact:true})); });
+    await act(async () => { fireEvent.click(screen.getByRole('menuitemradio',{name:'Dark'})); });
+    await act(async () => { fireEvent.click(screen.getByRole('button',{name:'Layout'})); });
+    await act(async () => { fireEvent.click(screen.getByRole('menuitem',{name:'Variant',exact:true})); });
+    await act(async () => { fireEvent.click(screen.getByRole('menuitemradio',{name:'Light'})); });
     expect(mode.mock.calls).toEqual([['dark'],['light']]);
     expect(themeStylesheet('Superhero')).toBe('superhero.min.css');
 });
+
 
 it('retains a working site palette when a subsequent theme chunk fails', async () => {
     const load = vi.fn<(theme:string)=>Promise<string>>().mockResolvedValueOnce(':root{color:red}').mockRejectedValueOnce(new Error('offline'));

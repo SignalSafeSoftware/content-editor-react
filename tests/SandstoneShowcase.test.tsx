@@ -605,7 +605,7 @@ it('imports toolbar JSON as one undoable document change and retains the current
     openSettings();
     expect(readPagesDocument().pages.some(page => page.title === 'Page 1')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Preview', exact: true }));
-    fireEvent.click(screen.getByRole('button', { name: 'Data', exact: true }));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Data', exact: true })); });
     expect(screen.getByRole('menuitem', { name: 'Import JSON', exact: true })).toHaveAttribute('aria-disabled', 'true');
 });
 it('rejects an asynchronous import if authored content changed while reading the file', async () => {

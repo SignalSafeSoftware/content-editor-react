@@ -33,6 +33,18 @@ and a rejection revision. The host owns document projection, validation, history
 persistence. Empty selection chooses the root; null represents a selection outside the
 content canvas. External changes synchronize without another history entry. Increment
 `rejectionRevision` when rejecting a canvas edit to restore the authoritative projection.
+Accepted engine changes are not echoed back into Puck. A single component edit uses
+`replace`; a root edit uses `replaceRoot` when its merge preserves every property.
+Structural changes, multiple-node edits and removed root properties use one full
+replacement through Puck's supported functional `setData` API. These replacements
+still walk the entire document; they preserve one authoritative transaction rather
+than dispatching partially applied documents. Every synchronization excludes Puck
+history, so the host remains its owner.
+
+Keep importing this package's `styles.css` for the content UI. Puck 0.24 loads its
+own base stylesheet at runtime; a separate `@puckeditor/core/puck.css` import is
+unnecessary. Puck shares that stylesheet across mounted editors and releases it
+when the last editor unmounts.
 
 Before Puck processes initial or controlled data, `ContentEditor` checks its component
 property mappings. Use nested objects with literal, nonnumeric keys and actual dense

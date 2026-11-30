@@ -100,11 +100,11 @@ it('keeps an invalid recovery draft untouched even when a checkpoint and unappli
     expect(localStorage.getItem(draftStorageKey(SANDSTONE_EXAMPLE.id))).toBe(raw);
 });
 
-it('switches directly between pages in editing mode and retains edits and selection scope', () => {
+it('switches directly between pages in editing mode and retains edits and selection scope', async () => {
     openEditor();
     expect(screen.queryByRole('combobox', { name: 'Current page' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Templates' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Two column' }));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Templates' })); });
+    await act(async () => { fireEvent.click(screen.getByRole('menuitem', { name: 'Two column' })); });
     const switcher = screen.getByRole('combobox', { name: 'Current page' });
     const second = switcher.querySelectorAll('option')[1].value;
     rename('Second page');

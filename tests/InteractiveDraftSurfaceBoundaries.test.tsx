@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import {
     InteractiveBootstrapBlock,
@@ -11,7 +11,7 @@ afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
 });
-it('renders authoring hints and overlays inline without learner-only dialogs', () => {
+it('renders authoring hints and overlays inline without learner-only dialogs', async () => {
     const blocks: InteractiveBlock[] = [
         { type: 'Tooltip', props: { id: 'tooltip', text: 'Tooltip explanation' } },
         {
@@ -23,7 +23,7 @@ it('renders authoring hints and overlays inline without learner-only dialogs', (
         { type: 'Dropdown', props: { id: 'dropdown', text: 'Dropdown authoring' } },
         { type: 'Toast', props: { id: 'toast', title: 'Toast authoring' } },
     ];
-    render(
+    await act(async () => { render(
         <ContentInteractionProvider authoring>
             {blocks.map((block) => (
                 <InteractiveBootstrapBlock key={block.props.id} block={block} shared={{}}>
@@ -31,7 +31,7 @@ it('renders authoring hints and overlays inline without learner-only dialogs', (
                 </InteractiveBootstrapBlock>
             ))}
         </ContentInteractionProvider>,
-    );
+    ); });
     expect(screen.getByText('Tooltip explanation')).toBeVisible();
     expect(screen.getByText('Popover explanation')).toBeVisible();
     for (const title of ['Modal authoring', 'Offcanvas authoring'])

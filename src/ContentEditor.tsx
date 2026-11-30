@@ -1,6 +1,7 @@
 import { Puck, createUsePuck, type Config, type Data, type UserGenerics } from '@puckeditor/core';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { assertContentEditorInput } from './contentEditorInput';
+import { contentEditorUpdate } from './contentEditorUpdate';
 
 const useContentPuck = createUsePuck();
 
@@ -39,8 +40,11 @@ function CanvasStateBridge<C extends Config>({
             return;
         previousRejection.current = rejectionRevision;
         previous.current = serialized;
+        const current = latest.current.api;
+        const action = contentEditorUpdate(current.appState.data, data, current.config, current.getSelectorForId);
+        if (!action) return;
         pendingSelection.current = selectedId ?? '';
-        dispatch({ type: 'setData', data, recordHistory: false });
+        dispatch(action);
     }, [serialized, data, dispatch, selectedId, rejectionRevision]);
     useEffect(() => {
         const current = latest.current.api;
