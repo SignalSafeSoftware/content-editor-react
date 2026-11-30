@@ -1,5 +1,6 @@
 import { Puck, createUsePuck, type Config, type Data, type UserGenerics } from '@puckeditor/core';
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { assertContentEditorInput } from './contentEditorInput';
 
 const useContentPuck = createUsePuck();
 
@@ -90,6 +91,7 @@ export function ContentEditor<C extends Config>({
     onChange,
     rejectionRevision,
 }: ContentEditorProps<C>) {
+    assertContentEditorInput(data, config);
     return (
         <Puck<C>
             config={config}

@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
-import { createUsePuck, type Config, type Data } from '@puckeditor/core';
+import { createUsePuck, type Config, type Data, type Slot } from '@puckeditor/core';
 import { Card } from 'react-bootstrap';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ContentEditor } from '../src/ContentEditor';
@@ -32,6 +32,7 @@ function EngineCard({ text }: Readonly<{ text: string }>) {
             <Card.Body>{text}</Card.Body>
             <output aria-label="Selected component">{selectedItem?.props.id ?? 'root'}</output>
             <output aria-label="Content owner">{appState.data.root.props?.owner}</output>
+            <output aria-label="Zone identifiers">{Object.keys(appState.data.zones ?? {}).join(', ')}</output>
         </Card>
     );
 }
@@ -89,4 +90,64 @@ it('keeps inline editor and portalled toolbar focus from replacing the authored 
         expect(select).not.toHaveBeenCalled();
         portal.remove(); view.unmount();
     }
+});
+
+it('preserves configured object fields and nested dense arrays through the real engine', async () => {
+    type NestedComponents = { List: { details: { label: string; rows: { text: string }[] } } };
+    const nestedConfig: Config<NestedComponents> = {
+        components: {
+            List: {
+                fields: {
+                    details: {
+                        type: 'object',
+                        objectFields: {
+                            label: { type: 'text' },
+                            rows: { type: 'array', arrayFields: { text: { type: 'text' } } },
+                        },
+                    },
+                },
+                render: ({ details }) => <div>{details.label}: {details.rows.map(row => row.text).join(', ')}</div>,
+            },
+        },
+    };
+    const data: Data<NestedComponents> = {
+        root: { props: {} },
+        content: [{ type: 'List', props: { id: 'list', details: { label: 'Rows', rows: [{ text: 'First' }, { text: 'Second' }] } } }],
+    };
+    const before = JSON.stringify(data);
+    const view = render(<ContentEditor config={nestedConfig} data={data} selectedId="list" onChange={vi.fn()} onSelect={vi.fn()} />);
+    await screen.findByText('Rows: First, Second');
+    view.rerender(<ContentEditor config={nestedConfig} data={{ ...data, content: [{ type: 'List', props: { id: 'list', details: { label: 'Rows', rows: [{ text: 'Restored' }] } } }] }} selectedId="list" onChange={vi.fn()} onSelect={vi.fn()} />);
+    await screen.findByText('Rows: Restored');
+    expect(JSON.stringify(data)).toBe(before);
+});
+
+
+it('preserves punctuation in opaque zone identifiers through the real engine', async () => {
+    const data: Data<Components, Root> = {
+        ...document(),
+        zones: { 'card.extra[2]:zone': [{ type: 'Card', props: { id: 'zone-child', text: 'Zone content' } }] },
+    };
+    render(<ContentEditor config={config} data={data} selectedId="card" onChange={vi.fn()} onSelect={vi.fn()} />);
+    await waitFor(() => expect(screen.getByLabelText('Zone identifiers')).toHaveTextContent('card.extra[2]:zone'));
+});
+
+
+it('preserves canonical numeric fields at root and configured slot-child property roots', async () => {
+    type SlotComponents = { Item: { '1': string } };
+    type SlotRoot = { '1': string; body: Slot<SlotComponents> };
+    const slotConfig: Config<SlotComponents, SlotRoot> = {
+        root: {
+            fields: { '1': { type: 'text' }, body: { type: 'slot' } },
+            render: ({ body: Body, ...props }) => <div>{props['1']}<Body /></div>,
+        },
+        components: { Item: { fields: { '1': { type: 'text' } }, render: props => <p>{props['1']}</p> } },
+    };
+    const data: Data<SlotComponents, SlotRoot> = {
+        root: { props: { '1': 'Root numeric field', body: [{ type: 'Item', props: { id: 'child', '1': 'Child numeric field' } }] } },
+        content: [],
+    };
+    render(<ContentEditor config={slotConfig} data={data} selectedId="child" onChange={vi.fn()} onSelect={vi.fn()} />);
+    await screen.findByText('Root numeric field');
+    await screen.findByText('Child numeric field');
 });

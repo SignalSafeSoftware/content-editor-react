@@ -1,5 +1,10 @@
 # Changes
 
+## 0.1.7
+
+- Validate component property mappings before mounting Puck or applying controlled document updates. Reject ambiguous nested numeric or dotted object keys, sparse arrays and circular mappings without rewriting data.
+- Preserve dense nested arrays, configured object fields, opaque zone identifiers and existing external history, rejection and selection behavior.
+
 ## 0.1.6 — authorized release (2026-11-29)
 
 Qualify React 18.3.1 and 19.3.1 without changing existing extraction behavior or coverage thresholds. Preserve the published 0.1.5 baseline and require the new content owner exports explicitly in the slide package.
