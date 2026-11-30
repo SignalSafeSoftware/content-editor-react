@@ -34,6 +34,16 @@ persistence. Empty selection chooses the root; null represents a selection outsi
 content canvas. External changes synchronize without another history entry. Increment
 `rejectionRevision` when rejecting a canvas edit to restore the authoritative projection.
 
+Before Puck processes initial or controlled data, `ContentEditor` checks its component
+property mappings. Use nested objects with literal, nonnumeric keys and actual dense
+arrays. Canonical numeric field names remain supported directly on component
+properties, including configured slot children. Nested numeric object keys,
+noncanonical numeric names, dotted object keys, sparse arrays and circular mappings
+throw a `TypeError` identifying the invalid path. This check preserves input data
+and does not replace host document validation. Zone identifiers and document metadata
+outside component properties remain opaque. Keep stored opaque maps outside the engine
+projection and restore them through the host adapter.
+
 `BootstrapProperties` uses the canonical generated component validators by default.
 Hosts can supply `acceptsValue` to enforce their domain's property rules, a narrowed
 `properties` list, and their permitted `actions`. Its default actions manipulate content;
