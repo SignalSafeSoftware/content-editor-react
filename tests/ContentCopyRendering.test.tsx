@@ -23,6 +23,10 @@ function copiedChild(source: ContentBlock[], type: ContentBlock['type']) {
 function show(blocks: ContentBlock[]) {
     return render(<ContentInteractionProvider blocks={blocks}><ContentCanvasRenderingProvider value={{ blocks, timeMs: 0, editing: false }}>{blocks.filter(block => !layoutParent(block)).map(block => <ReadOnlyContentBlock key={block.props.id} block={block} />)}</ContentCanvasRenderingProvider></ContentInteractionProvider>);
 }
+function finishTransition(node: Element | null) {
+    if (!node) throw new Error('Missing copied transition element');
+    fireEvent.transitionEnd(node);
+}
 it('copies TabPane with a functioning selected TabContainer and matching navigation without modifying the source', () => {
     const copied = copiedChild(family('TabContainer'), 'TabPane');
     const { container } = show(copied);
@@ -38,19 +42,24 @@ it('copies Tab with a selected and visible tab body', () => {
 });
 it('copies AccordionItem into an initially expanded owner and retains working collapse interaction', () => {
     const copied = copiedChild(family('Accordion'), 'AccordionItem');
-    show(copied);
+    const { container } = show(copied);
     const toggle = screen.getByRole('button');
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    finishTransition(container.querySelector('.accordion-collapse'));
+    expect(container.querySelector('.accordion-collapse')).toHaveClass('collapse');
+    expect(container.querySelector('.accordion-collapse')).not.toHaveClass('show');
 });
 it.each(['NavbarCollapse', 'NavbarToggle'] as const)('copies %s with a corresponding functional navbar counterpart', type => {
     const copied = copiedChild(family('Navbar'), type);
-    show(copied);
+    const { container } = show(copied);
     const toggle = screen.getByRole('button', { name: 'Toggle navigation' });
     expect(toggle).toHaveClass('collapsed');
     fireEvent.click(toggle);
     expect(toggle).not.toHaveClass('collapsed');
+    finishTransition(container.querySelector('.navbar-collapse'));
+    expect(container.querySelector('.navbar-collapse')).toHaveClass('collapse', 'show');
 });
 
 it('copies TabContent with working navigation for every copied pane', () => {
@@ -61,5 +70,7 @@ it('copies TabContent with working navigation for every copied pane', () => {
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(tabs[1]);
     expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
+    for (const pane of container.querySelectorAll('.tab-pane.fade')) finishTransition(pane);
     expect(container.querySelectorAll('.tab-pane.active')).toHaveLength(1);
+    expect(container.querySelectorAll('.tab-pane.active.show')).toHaveLength(1);
 });
