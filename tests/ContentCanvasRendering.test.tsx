@@ -1,3 +1,4 @@
+import { renderToString } from 'react-dom/server';
 import { createRef, type ReactNode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
@@ -13,7 +14,7 @@ function provider(children: ReactNode, blocks: readonly ContentBlock[] = [], edi
 const puck: PuckContext = { isEditing: true, dragRef: vi.fn(), metadata: {}, renderDropZone: () => null };
 const slot: SlotComponent = (input) => { if (!input) return null; const { as: Component = 'div', ...props } = input; return <Component {...props} />; }
 it('requires a provider and renders empty text hints only while editing', () => {
-    expect(() => render(<CanvasText id="text" text="" type="Paragraph">Content</CanvasText>)).toThrow(/Provider/);
+    expect(() => renderToString(<CanvasText id="text" text="" type="Paragraph">Content</CanvasText>)).toThrow(/Provider/);
     const { rerender } = render(provider(<CanvasText id="text" text="" type="Paragraph">Content</CanvasText>));
     expect(screen.getByText('Add paragraph text')).toBeVisible();
     rerender(provider(<CanvasText id="text" text="" type="Paragraph">Content</CanvasText>, [], false));

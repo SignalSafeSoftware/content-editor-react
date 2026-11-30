@@ -1,5 +1,5 @@
 import * as matchers from '@testing-library/jest-dom/matchers';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import MetadataMarkdownEditor from '../src/MetadataMarkdownEditor';
 
@@ -49,7 +49,7 @@ it('preserves the focused toolbar control when controlled editor props rerender'
     );
     const button = container.querySelector('.content-metadata-toolbar button:not(:disabled)');
     if (!(button instanceof HTMLButtonElement)) throw new Error('Enabled toolbar control missing');
-    button.focus();
+    await act(async () => { button.focus(); });
     rerender(
         <MetadataMarkdownEditor
             label="Description"

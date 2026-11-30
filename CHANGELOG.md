@@ -1,5 +1,14 @@
 # Changes
 
+## 0.1.8
+
+- Skip controlled native-edit echoes and synchronize a single component or root edit through supported atomic Puck actions without recording engine history. Keep structural, multi-node and property-removal restores as one intentional full-document transaction.
+- Request readback optimization for the dedicated contrast-sampling canvas without changing measured colors or presentation.
+- Let Puck own its runtime base stylesheet; retain the content package's styles and theme overrides.
+- Horizontal list-group layout, including breakpoint layouts, takes precedence over flush presentation without changing authored JSON.
+- Give grouped and floating practice inputs one ID owner while preserving standalone control IDs, labels and accessible help/feedback descriptions.
+- Remove test console suppression and await asynchronous menu updates so owner verification reports actual runtime warnings.
+
 ## 0.1.7
 
 - Validate component property mappings before mounting Puck or applying controlled document updates. Reject ambiguous nested numeric or dotted object keys, sparse arrays and circular mappings without rewriting data.

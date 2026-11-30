@@ -390,7 +390,7 @@ function renderIndicatorBlock({ block, children, shared }: Readonly<{
                     numbered={block.props.numbered}
                     as={block.props.numbered ? "ol" : "ul"}
                     onSelect={undefined}
-                    variant={block.props.flush ? "flush" : undefined}
+                    variant={block.props.flush && !block.props.horizontal && !block.props.horizontalBreakpoint ? "flush" : undefined}
                 >
                     {children}
                 </ListGroup>

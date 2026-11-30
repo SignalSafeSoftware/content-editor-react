@@ -2,7 +2,6 @@
 @import './content-layout.css';
 @import './editor-ui-colors.css';
 @import './content-workspace.css';
-@import '@puckeditor/core/puck.css';
 .content-text-editor {
     border: 1px solid var(--bs-border-color);
     border-radius: var(--bs-border-radius);

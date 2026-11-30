@@ -33,7 +33,7 @@ export function observeControlContrast(
     states: ControlContrastStates,
 ) {
     if (typeof CanvasRenderingContext2D === 'undefined') return;
-    const context = document.createElement('canvas').getContext('2d');
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     if (!context) return;
     const properties = [
         ...states.map(([property]) => property),
