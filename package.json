@@ -89,5 +89,8 @@
     "bugs": {
         "url": "https://github.com/SignalSafeSoftware/content-editor-react/issues"
     },
-    "packageManager": "yarn@1.22.22"
+    "packageManager": "yarn@1.22.22",
+    "engines": {
+        "node": ">=24"
+    }
 }
