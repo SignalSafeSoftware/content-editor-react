@@ -1,11 +1,8 @@
 /**
- * Vitest setup for frontend/shared tests (vitest.shared.config.ts).
+ * Shared test environment for the standalone content editor.
  */
 import { vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { installOffsetParentFixture } from './offsetParentFixture';
-
-if (typeof HTMLElement !== 'undefined') installOffsetParentFixture();
 
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -14,8 +11,6 @@ function shouldSuppressConsoleLine(msg: string): boolean {
     if (msg.includes('The current testing environment is not configured to support act'))
         return true;
     if (msg.includes('was not wrapped in act')) return true;
-    if (msg.includes('React Router Future Flag Warning')) return true;
-    if (msg.includes('⚠️ React Router')) return true;
     return false;
 }
 

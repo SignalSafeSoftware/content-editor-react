@@ -1,0 +1,65 @@
+import { render, screen, fireEvent } from '@testing-library/react';
+import { expect, it } from 'vitest';
+import { copyContentFamily } from '../src/contentCopy';
+import { createBootstrapFamily } from '../src/bootstrapFamilies';
+import { IMAGE_DEFAULT_PROPS } from '../src/ContentImage';
+import { ContentInteractionProvider } from '../src/ContentInteractionProvider';
+import { ContentCanvasRenderingProvider, ReadOnlyContentBlock } from '../src/ContentCanvasRendering';
+import { layoutParent } from '../src/layout';
+import type { BootstrapBlockType } from '../src/bootstrapRegistry';
+import type { ContentBlock } from '../src/contentModel';
+function family(type: BootstrapBlockType) {
+    return createBootstrapFamily(type, undefined, (id, parentId) => ({ type: 'Image', props: { ...IMAGE_DEFAULT_PROPS, id, parentId } })).additions;
+}
+function copiedChild(source: ContentBlock[], type: ContentBlock['type']) {
+    const child = source.find(block => block.type === type);
+    if (!child) throw new Error('Missing source child');
+    const before = structuredClone(source);
+    const result = copyContentFamily(source, [], child.props.id, { maxBlocks: 100 });
+    if (!result) throw new Error('Copy unexpectedly rejected');
+    expect(source).toEqual(before);
+    return result;
+}
+function show(blocks: ContentBlock[]) {
+    return render(<ContentInteractionProvider blocks={blocks}><ContentCanvasRenderingProvider value={{ blocks, timeMs: 0, editing: false }}>{blocks.filter(block => !layoutParent(block)).map(block => <ReadOnlyContentBlock key={block.props.id} block={block} />)}</ContentCanvasRenderingProvider></ContentInteractionProvider>);
+}
+it('copies TabPane with a functioning selected TabContainer and matching navigation without modifying the source', () => {
+    const copied = copiedChild(family('TabContainer'), 'TabPane');
+    const { container } = show(copied);
+    expect(screen.getByRole('tab')).toHaveAttribute('aria-selected', 'true');
+    expect(container.querySelector('.tab-pane')).toHaveClass('active');
+    expect(screen.getByRole('tabpanel')).not.toHaveAttribute('hidden');
+});
+it('copies Tab with a selected and visible tab body', () => {
+    const copied = copiedChild(family('Tabs'), 'Tab');
+    show(copied);
+    expect(screen.getByRole('tab')).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel')).not.toHaveAttribute('hidden');
+});
+it('copies AccordionItem into an initially expanded owner and retains working collapse interaction', () => {
+    const copied = copiedChild(family('Accordion'), 'AccordionItem');
+    show(copied);
+    const toggle = screen.getByRole('button');
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+it.each(['NavbarCollapse', 'NavbarToggle'] as const)('copies %s with a corresponding functional navbar counterpart', type => {
+    const copied = copiedChild(family('Navbar'), type);
+    show(copied);
+    const toggle = screen.getByRole('button', { name: 'Toggle navigation' });
+    expect(toggle).toHaveClass('collapsed');
+    fireEvent.click(toggle);
+    expect(toggle).not.toHaveClass('collapsed');
+});
+
+it('copies TabContent with working navigation for every copied pane', () => {
+    const copied = copiedChild(family('TabContainer'), 'TabContent');
+    const { container } = show(copied);
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(2);
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(tabs[1]);
+    expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
+    expect(container.querySelectorAll('.tab-pane.active')).toHaveLength(1);
+});

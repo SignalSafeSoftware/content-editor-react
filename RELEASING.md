@@ -38,3 +38,7 @@ only for an authorized release, update the lockfile and dependent editor pin whe
 needed, run the checks above and the host adoption gates, then use the repository's
 reviewed release procedure. Never put local file dependencies or private credentials
 in a published manifest. Release tags and npm publication require their own scope.
+
+## Authorized 2026-11-29 release without deployment
+
+The current package release is authorized; publication remains conditional on its existing verify/release workflow and registry prerequisites. Main merge commit subjects include `[skip deploy]`. The Pages deploy job alone honors this marker; gallery builds, tests and artifact upload still run. Tag workflows publish the verified npm archive and do not trigger Pages. Normal future main pushes and explicit manual Pages runs retain their existing deployment policy. This release does not authorize a Pages or application deployment.

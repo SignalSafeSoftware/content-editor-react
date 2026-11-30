@@ -5,10 +5,10 @@ import type { BootstrapProps } from "./contracts/types.gen";
 import type { BootstrapPropertyDefinition, BootstrapPropertyValue } from "./bootstrapRegistry";
 
 
-type ResponsiveAppearance = Partial<Record<`display${typeof SLIDE_BREAKPOINTS[number]['suffix']}`, string | null>>
-    & Partial<Record<`${'margin' | 'padding'}${Exclude<typeof SLIDE_BREAKPOINTS[number]['suffix'], ''>}`, string | null>>
-    & Partial<{ [Key in 'overflow' | 'overflowX' | 'overflowY' | 'textDecoration']: CSSProperties[Key] | null }>
-    & { objectPosition?: string | null; opacity?: number | null; minWidth?: string | null; maxWidth?: string | null; minHeight?: string | null; maxHeight?: string | null; flexGrow?: boolean | null; flexShrink?: boolean | null; alignSelf?: string | null; ariaLabel?: string | null };
+type ResponsiveAppearance = Partial<Record<`display${typeof SLIDE_BREAKPOINTS[number]['suffix']}`, string | null | undefined>>
+    & Partial<Record<`${'margin' | 'padding'}${Exclude<typeof SLIDE_BREAKPOINTS[number]['suffix'], ''>}`, string | null | undefined>>
+    & Partial<{ [Key in 'overflow' | 'overflowX' | 'overflowY' | 'textDecoration']: CSSProperties[Key] | null | undefined }>
+    & { objectPosition?: string | null | undefined; opacity?: number | null | undefined; minWidth?: string | null | undefined; maxWidth?: string | null | undefined; minHeight?: string | null | undefined; maxHeight?: string | null | undefined; flexGrow?: boolean | null | undefined; flexShrink?: boolean | null | undefined; alignSelf?: string | null | undefined; ariaLabel?: string | null | undefined };
 type AppearanceStyleValue = string | number | undefined;
 
 type AppearanceProps = Partial<Omit<BootstrapProps, 'alignment'>> & ResponsiveAppearance;

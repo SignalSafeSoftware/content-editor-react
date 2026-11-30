@@ -44,7 +44,7 @@ it('does not move focus to background validation while another dialog is active'
 it.each(['hidden', 'inert', 'aria-hidden'])('does not focus validation inside %s content', (attribute) => {
     function HiddenExample() {
         const { validationRef, requestValidationFocus } = useValidationFocus();
-        return <><div {...{[attribute]: attribute === 'hidden' ? true : attribute === 'aria-hidden' ? 'true' : ''}}><p ref={validationRef} tabIndex={-1}>Hidden error</p></div><button onClick={requestValidationFocus}>Validate</button></>;
+        return <><div ref={element => { if (attribute === 'inert') element?.setAttribute('inert', ''); }} hidden={attribute === 'hidden'} aria-hidden={attribute === 'aria-hidden' || undefined}><p ref={validationRef} tabIndex={-1}>Hidden error</p></div><button onClick={requestValidationFocus}>Validate</button></>;
     }
     render(<HiddenExample />);
     const action = screen.getByRole('button', {name: 'Validate'});

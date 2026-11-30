@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/content-editor-react",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "type": "module",
     "license": "MIT",
     "files": [
@@ -28,12 +28,12 @@
     },
     "peerDependencies": {
         "bootstrap": "^5.3.3",
-        "react": "^18.3.1",
+        "react": "^18.3.1 || ^19.3.1",
         "react-bootstrap": "^2.10.2",
-        "react-dom": "^18.3.1"
+        "react-dom": "^18.3.1 || ^19.3.1"
     },
     "devDependencies": {
-        "@eslint/js": "^10.0.1",
+        "@eslint/js": "9.39.5",
         "@testing-library/dom": "^10.4.0",
         "@testing-library/jest-dom": "^8.0.0",
         "@testing-library/react": "^16.0.1",
@@ -70,8 +70,12 @@
     "dependencies": {
         "@mdxeditor/editor": "4.5.0",
         "@puckeditor/core": "0.24.2",
-        "@signalsafe/api-philosophy": "0.3.5",
-        "zod": "4.6.7"
+        "@signalsafe/api-philosophy": "0.3.6",
+        "zod": "4.6.7",
+        "react-markdown": "10.1.0",
+        "remark-gfm": "4.0.1",
+        "rehype-raw": "7.0.0",
+        "rehype-sanitize": "6.0.0"
     },
     "publishConfig": {
         "access": "public",

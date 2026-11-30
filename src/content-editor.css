@@ -1,6 +1,8 @@
 @import './themes/canvas-themes.css';
 @import './content-layout.css';
 @import './editor-ui-colors.css';
+@import './content-workspace.css';
+@import '@puckeditor/core/puck.css';
 .content-text-editor {
     border: 1px solid var(--bs-border-color);
     border-radius: var(--bs-border-radius);
@@ -582,3 +584,46 @@
 
 [data-editor-placeholder-adjusted='true']::placeholder { color: var(--editor-placeholder-color); opacity: 1; }
 [data-editor-file-button-adjusted='true']::file-selector-button { color: var(--editor-file-button-color); opacity: 1; }
+
+/* Shared adjacent-column resizing. */
+.lesson-column-resizer {
+    position: absolute;
+    right: -0.5rem;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    width: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: col-resize;
+    touch-action: none;
+    z-index: 4;
+    border-radius: 0;
+    color: var(--bs-primary);
+    background: var(--bs-body-bg);
+    border-inline: 1px dashed var(--bs-primary);
+}
+.lesson-column-resizer span {
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-primary);
+    border-radius: 4px;
+}
+.lesson-column-resizer:hover,
+.lesson-column-resizer:focus-visible {
+    background: rgba(var(--bs-primary-rgb), 0.15);
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+[data-viewport='mobile'] .lesson-column-resizer {
+    display: none;
+}
+@media (max-width: 767.98px) {
+    .lesson-column-resizer {
+        display: none;
+    }
+}
+@container (max-width: 600px) {
+    .lesson-column-resizer {
+        display: none;
+    }
+}

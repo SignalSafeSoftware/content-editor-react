@@ -1,6 +1,10 @@
 # content-editor-react current state
 
-## November 28, 2026 release and ownership update
+## Version 0.1.6 — release authorized 2026-11-29
+
+The current source preserves the DeliveryPlus installed published runtime baseline and qualifies React 18.3.1 and 19.3.1. New lower dependencies use the already-consumed core 0.7.4, simulator theme 0.13.6 and editor theme 0.3.9 where applicable. The sealed archives identify the original review cohort. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included. Older dated release receipts below retain their original versions and publication context.
+
+## Historical November 28, 2026 release and ownership update
 
 The current release is `@signalsafe/content-editor-react@0.1.5`. The repository aligns
 GitHub metadata, MIT licensing, published-file contents, documentation and a static

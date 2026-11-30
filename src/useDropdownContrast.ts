@@ -187,7 +187,7 @@ export function observeControlContrast(
 
 /** Adjust insufficient ink contrast without replacing Bootstrap's surfaces or focus treatment. */
 export function useDropdownContrast(
-    element: RefObject<HTMLElement>,
+    element: RefObject<HTMLElement | null>,
     active: boolean,
     states: ControlContrastStates,
 ) {

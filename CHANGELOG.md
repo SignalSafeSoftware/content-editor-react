@@ -1,5 +1,10 @@
 # Changes
 
+## 0.1.6 — authorized release (2026-11-29)
+
+Qualify React 18.3.1 and 19.3.1 without changing existing extraction behavior or coverage thresholds. Preserve the published 0.1.5 baseline and require the new content owner exports explicitly in the slide package.
+
+
 ## 0.1.5
 
 - Preserve editor focus, pending inspector updates, external subscriptions and media behavior under the React Hooks 7 rules.

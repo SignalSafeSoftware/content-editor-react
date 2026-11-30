@@ -8,7 +8,7 @@ import {
 } from "react";
 
 type InteractionState = Readonly<{ open?: boolean; selected?: string }>;
-type InteractionBlock = Readonly<{ type?: string; props: Readonly<{ id: string; parentId?: string | null; eventKey?: string | null }> }>;
+type InteractionBlock = Readonly<{ type?: string; props: Readonly<{ id: string; parentId?: string | null | undefined; eventKey?: string | null | undefined }> }>;
 export function ContentInteractionProvider({
     children,
     authoring = false,
