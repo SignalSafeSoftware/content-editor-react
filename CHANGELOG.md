@@ -4,6 +4,7 @@
 
 - Align the standalone gallery with the shared authoring workspace: Canvas preferences live beside Canvas, Settings contains page properties, and Data uses an accessible outlined icon menu.
 - Keep command heights, icon alignment and border widths consistent across all supported site themes and light/dark variants, including enlarged text.
+- Focus Canvas preferences when opened, retain native select keys and tab navigation, and return focus to the trigger on Escape.
 - Reuse the existing inline text lifecycle for core heading and paragraph rendering, and retain authored callout selection without changing read-only playback timing.
 - Verify gallery behavior, viewport bounds and every supported theme/variant combination in browser CI.
 

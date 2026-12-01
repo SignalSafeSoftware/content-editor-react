@@ -96,3 +96,54 @@ test('Canvas preferences remain reachable inside the viewport at enlarged text',
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('.editor-canvas-menu-fields')).not.toBeVisible();
 });
+
+async function chooseNextCanvasTheme(page: Page) {
+    const theme = page.getByLabel('Canvas theme', { exact: true });
+    const nextTheme = await theme.locator('option').nth(1).textContent();
+    if (!nextTheme) throw new Error('Canvas theme requires a second native option');
+    await theme.evaluate(element => {
+        element.addEventListener('keydown', event => {
+            queueMicrotask(() => element.setAttribute('data-native-arrow-prevented', String(event.defaultPrevented)));
+        }, {once: true});
+    });
+    await page.keyboard.press('ArrowDown');
+    await expect(theme).toHaveAttribute('data-native-arrow-prevented', 'false');
+    // Native pickers differ in whether ArrowDown opens a popup; typeahead and Enter commit the choice.
+    await page.keyboard.press(nextTheme.charAt(0).toLowerCase());
+    await page.keyboard.press('Enter');
+    await expect(theme).toHaveValue(nextTheme);
+}
+
+for (const openKey of ['Enter', 'ArrowDown'] as const) {
+    test(`Canvas preferences support native form keyboard navigation after ${openKey} opening`, async ({ page }) => {
+        await page.goto('/');
+        const toggle = page.getByRole('button', { name: 'Canvas settings', exact: true });
+        await toggle.focus();
+        await page.keyboard.press(openKey);
+        const theme = page.getByLabel('Canvas theme', { exact: true });
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Canvas theme');
+        await expect(theme).toBeFocused();
+        await chooseNextCanvasTheme(page);
+        await page.keyboard.press('Tab');
+        await expect(page.getByLabel('Canvas variant', { exact: true })).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(toggle).toBeFocused();
+    });
+}
+
+test('Canvas preference selects keep native arrow and tab keys and restore focus on Escape', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: 'Canvas settings', exact: true });
+    await toggle.click();
+    const theme = page.getByLabel('Canvas theme', { exact: true });
+    await theme.focus();
+    await chooseNextCanvasTheme(page);
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel('Canvas variant', { exact: true })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+});
+
