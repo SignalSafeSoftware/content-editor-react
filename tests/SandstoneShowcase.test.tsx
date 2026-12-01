@@ -40,7 +40,7 @@ it('validates property edits and rejects invalid values, owners, cycles and dupl
     expect(patchBlocks(blocks, button.props.id, { parentId: button.props.id })).toBeUndefined();
     expect(validTree([...blocks, button])).toBe(false);
 });
-it('edits a real preview through the inspector, exposes JSON and undoes the authored change', () => {
+it('edits a real preview through the inspector, exposes JSON and undoes the authored change', async () => {
     render(<App />);
     const outline = screen.getByRole('navigation', { name: 'Elements tree' });
     fireEvent.click(within(outline).getByRole('button', { name: '2. Button' }));
@@ -51,8 +51,9 @@ it('edits a real preview through the inspector, exposes JSON and undoes the auth
     fireEvent.click(screen.getByRole('tab', { name: 'Source' }));
     expect(within(preview).getByRole('textbox', { name: 'Component JSON' })).toHaveTextContent('"variant": "danger"');
     fireEvent.click(screen.getByRole('tab', { name: 'Canvas' }));
-    fireEvent.click(screen.getByRole('button', {name:'Canvas settings'}));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Canvas width' }), { target: { value: '375' } });
+    await act(async () => { fireEvent.click(screen.getByRole('button', {name:'Canvas settings'})); });
+    await act(async () => { fireEvent.change(screen.getByRole('combobox', { name: 'Canvas width' }), { target: { value: '375' } }); });
+    await act(async () => { fireEvent.keyDown(screen.getByRole('combobox', { name: 'Canvas width' }), {key:'Escape'}); });
     expect(preview.querySelector('.preview-surface')).toHaveStyle({ width: '375px' });
     expect(screen.queryByRole('button', { name: 'Reset page' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Undo', exact: true }));

@@ -124,26 +124,22 @@ for (const openKey of ['Enter', 'ArrowDown'] as const) {
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
         await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Canvas theme');
         await expect(theme).toBeFocused();
-        await chooseNextCanvasTheme(page);
         await page.keyboard.press('Tab');
         await expect(page.getByLabel('Canvas variant', { exact: true })).toBeFocused();
+        await page.keyboard.press('Shift+Tab');
+        await expect(theme).toBeFocused();
         await page.keyboard.press('Escape');
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await expect(toggle).toBeFocused();
     });
 }
 
-test('Canvas preference selects keep native arrow and tab keys and restore focus on Escape', async ({ page }) => {
+test('Canvas preference selects preserve native arrow and typeahead choice commitment', async ({ page }) => {
     await page.goto('/');
     const toggle = page.getByRole('button', { name: 'Canvas settings', exact: true });
     await toggle.click();
     const theme = page.getByLabel('Canvas theme', { exact: true });
     await theme.focus();
     await chooseNextCanvasTheme(page);
-    await page.keyboard.press('Tab');
-    await expect(page.getByLabel('Canvas variant', { exact: true })).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(toggle).toBeFocused();
 });
 

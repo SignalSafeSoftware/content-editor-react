@@ -36,15 +36,16 @@ function Workspace({ editing=true, reject=false, animated=false, source=true, re
  maxBlocks={100} titleField={{type:'text',label:'Name'}}
  ><span>Read-only host rendering</span></ContentAuthoringWorkspace>;
 }
-it('shares Source, Settings, viewport and read-only canvas while retaining host-provided document editor',()=>{
+it('shares Source, Settings, viewport and read-only canvas while retaining host-provided document editor',async()=>{
  const view=render(<Workspace />);
  expect(screen.getByRole('region',{name:'Slide canvas scrolling'})).toBeInTheDocument();
  fireEvent.click(screen.getByRole('tab',{name:'Source'}));expect(screen.getByLabelText('Whole document Source')).toHaveValue('host-source');
  fireEvent.click(screen.getByRole('tab',{name:'Settings'}));expect(screen.getByText('Host metadata')).toBeInTheDocument();
  expect(screen.getByText('Extension settings')).toBeInTheDocument();
  fireEvent.click(screen.getByRole('tab', {name:'Canvas'}));
- fireEvent.click(screen.getByRole('button', {name:'Canvas settings'}));
- fireEvent.change(screen.getByLabelText('Canvas width'),{target:{value:'mobile'}});
+ await act(async()=>{fireEvent.click(screen.getByRole('button', {name:'Canvas settings'}));});
+ await act(async()=>{fireEvent.change(screen.getByLabelText('Canvas width'),{target:{value:'mobile'}});});
+ await act(async()=>{fireEvent.keyDown(screen.getByLabelText('Canvas width'),{key:'Escape'});});
  view.rerender(<Workspace editing={false}/>);expect(screen.getByText('Read-only host rendering')).toBeInTheDocument();
 });
 it('keeps controller commands, selection reset and accepted structural changes in the content owner',()=>{
