@@ -2,7 +2,7 @@ import { EditorCommandBar } from '@signalsafe/content-editor-react/EditorCommand
 import { InspectorDraftProvider } from '@signalsafe/content-editor-react/InspectorDrafts';
 import { PageSwitcher, PageTemplateMenu, PageWorkflowActions } from './PageCommands';
 import { EditorHistoryControls } from '@signalsafe/content-editor-react/EditorHistoryControls';
-import { EditorCanvasSettings } from '@signalsafe/content-editor-react/EditorCanvasSettings';
+import { EditorCanvasMenu } from '@signalsafe/content-editor-react/EditorCanvasMenu';
 import type { EditorSiteTheme } from '@signalsafe/content-editor-react/EditorLayoutMenu';
 import { EditorSidebarLayout } from '@signalsafe/content-editor-react/EditorSidebarLayout';
 import { useSiteColorMode } from '@signalsafe/content-editor-react/ColorModeSelect';
@@ -66,16 +66,18 @@ export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ examp
         <EditorSidebarLayout className="showcase-editor content-editor-columns" role="group" aria-label="Content composition" showRight={!preview} controlsTarget={sidebarControlsTarget} siteTheme={siteTheme}>
             <PageTree editor={editor} />
             <section className="example-canvas" aria-label="Live component preview">
-                <EditorTabs id={tabId} label="Content editor views" items={['Canvas', 'Settings', 'Source']} value={tab} onChange={setTab} />
+                <div className="editor-workspace-tabs">
+                    <EditorTabs id={tabId} label="Content editor views" items={['Canvas', 'Settings', 'Source']} value={tab} onChange={setTab} />
+                    {tab === 'Canvas' && <EditorCanvasMenu fallbackWidth={<EditorViewportSelect label="Canvas width" value={editor.viewport} onChange={editor.setViewport}
+                        options={[{ id: 'fluid', label: 'Available' }, ...EDITOR_VIEWPORT_PRESETS.map(({width, label}) => ({ id: String(width), label, width })), ...(!EDITOR_VIEWPORT_PRESETS.some(({width}) => String(width) === editor.viewport) && editor.viewport !== 'fluid' ? [{ id: editor.viewport, label: `Custom (${editor.viewport}px)` }] : [])]} />} />}
+                </div>
                 <div className="editor-tab-content" role="tabpanel" id={`${tabId}-panel-Canvas`} aria-labelledby={`${tabId}-0`} hidden={tab !== 'Canvas'}>
                     <ShowcaseCanvas editor={editor} status={<EditorCanvasToolbar readOnly={preview} title={editor.page.title || 'Page'} selectedId={selectedId} onSelect={id => editor.select(id)}
                         path={editor.path.map(block => ({ id: block.props.id, type: block.type, label: bootstrapBlockDefinition(block.type).label }))}
-                        viewport={<EditorViewportSelect label="Canvas width" value={editor.viewport} onChange={editor.setViewport}
-                            options={[{ id: 'fluid', label: 'Available' }, ...EDITOR_VIEWPORT_PRESETS.map(({width, label}) => ({ id: String(width), label, width })), ...(!EDITOR_VIEWPORT_PRESETS.some(({width}) => String(width) === editor.viewport) && editor.viewport !== 'fluid' ? [{ id: editor.viewport, label: `Custom (${editor.viewport}px)` }] : [])]} />} actions={<ContentKeyboardHelp><p>Element rows use arrow keys, Enter/F2, Delete, Ctrl/⌘+D and Alt+arrow commands. Page properties are in Settings. Undo/redo restores the affected page. Native text fields keep their editing shortcuts.</p></ContentKeyboardHelp>} />} />
+                        viewport={null} actions={<ContentKeyboardHelp><p>Element rows use arrow keys, Enter/F2, Delete, Ctrl/⌘+D and Alt+arrow commands. Page properties are in Settings. Undo/redo restores the affected page. Native text fields keep their editing shortcuts.</p></ContentKeyboardHelp>} />} />
                 </div>
                 <div className="editor-tab-content" role="tabpanel" id={`${tabId}-panel-Settings`} aria-labelledby={`${tabId}-1`} hidden={tab !== 'Settings'}>
                     <PageProperties editor={editor} />
-                    <EditorCanvasSettings />
                 </div>
                 <div className="editor-tab-content" role="tabpanel" id={`${tabId}-panel-Source`} aria-labelledby={`${tabId}-2`} hidden={tab !== 'Source'}>
                     <ShowcaseJsonPanel key={editor.cancelRevision} editor={editor} active={tab === 'Source'} onDraftChange={setPendingSource} />

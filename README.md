@@ -164,7 +164,7 @@ Shared editor chrome is rendered by `EditorPanel`, `EditorTabs`, `EditorCollecti
 Both editors use a compact command bar, Layout → Theme/Variant and Panels menus,
 Canvas/Settings/Source tabs, and a page-level status bar containing selection
 breadcrumbs and keyboard help. Canvas theme, light/dark variant and Bootstrap
-width are Settings fields, independent of site appearance. The content Elements
+width are available from the Canvas settings icon dropdown beside the Canvas tab, independent of site appearance. The content Elements
 panel lists root children; page properties live in Settings without a page list row.
 
 The picker groups icon tiles under family headings in Layout, Content, Forms and

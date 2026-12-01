@@ -5,3 +5,5 @@ coverage/
 
 showcase/dist/
 release.sha256
+test-results/
+playwright-report/

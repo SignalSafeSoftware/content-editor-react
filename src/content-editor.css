@@ -564,11 +564,30 @@
 .editor-readable-dropdown-toggle.btn:is(:hover, :focus-visible):not(:disabled) { color: var(--bs-btn-hover-color); }
 .editor-readable-dropdown-toggle.btn:is(:active, .active, .show):not(:disabled) { color: var(--bs-btn-active-color); }
 
-/* Commands remain buttons; menu links and history icons share a compact, theme-native surface. */
-.content-editor-toolbar .btn:is(.editor-command-link, .editor-command-icon) { text-decoration: none; text-transform: none; }
-.content-editor-toolbar .btn.editor-command-icon { color: var(--bs-body-color); display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2rem; }
-.content-editor-toolbar .editor-command-link { --bs-btn-color: var(--bs-body-color); --bs-btn-hover-color: var(--bs-body-color); --bs-btn-active-color: var(--bs-body-color); --bs-btn-hover-bg: transparent; --bs-btn-active-bg: transparent; }
-.content-editor-toolbar .editor-command-link:hover { text-decoration: underline; }
+/* Theme typography and inline SVG baselines must not resize individual commands. */
+.content-editor-toolbar .content-editor-actions .btn:not(.dropdown-item),
+.editor-canvas-menu > .btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    block-size: 2.25rem;
+    min-inline-size: 2.25rem;
+    padding: .375rem .5rem;
+    border-style: solid;
+    border-width: 1px;
+    font-size: .875rem;
+    line-height: 1;
+    text-decoration: none;
+    text-transform: none;
+}
+.content-editor-toolbar .content-editor-actions .btn:not(.dropdown-item) > svg,
+.editor-canvas-menu > .btn > svg {
+    display: block;
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+}
 .content-editor-shell .editor-canvas-statusbar > .btn:last-child { margin-left: auto; }
 
 /* The selection footer belongs to the editor page, outside every scrolling column. */

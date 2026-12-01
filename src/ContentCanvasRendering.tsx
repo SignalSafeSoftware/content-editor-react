@@ -231,14 +231,14 @@ export function ReadOnlyContentBlock({ block }: Readonly<{ block: ContentBlock }
                     style={spacingStyles(block.props)}
                     className={textAppearance(block.props)}
                 >
-                    <MarkdownContent
+                    <CanvasText id={block.props.id} text={block.props.text} type="Heading" headingLevel={block.props.level ?? undefined}><MarkdownContent
                         components={headingMarkdown(
                             block.props.level ?? undefined,
                             headingAppearance(block.props),
                         )}
                     >
                         {block.props.text}
-                    </MarkdownContent>
+                    </MarkdownContent></CanvasText>
                 </div>
             );
         case 'Paragraph':
@@ -250,10 +250,10 @@ export function ReadOnlyContentBlock({ block }: Readonly<{ block: ContentBlock }
                     style={spacingStyles(block.props)}
                     className={`slide-paragraph ${textAppearance(block.props)}`}
                 >
-                    <MarkdownContent>{block.props.text}</MarkdownContent>
+                    <CanvasText id={block.props.id} text={block.props.text} type="Paragraph"><MarkdownContent>{block.props.text}</MarkdownContent></CanvasText>
                 </div>
             );
         case 'Callout':
-            return <TimedCallout {...block.props} editing={false} selectedId="" />;
+            return <TimedCallout {...block.props} editing={layout.editing} selectedId={layout.selectedId ?? ''} />;
     }
 }

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { EditorCanvasScroll } from '../src/EditorCanvasScroll';
 import { useCanvasSelectionScroll } from '../src/useCanvasSelectionScroll';
@@ -126,6 +126,6 @@ it('bounds the status bar to its host columns and resizes the available workspac
     expect(footer?.style.insetInlineStart).toBe('calc(280px - var(--editor-status-inset, 0px))');
     expect(columns?.style.getPropertyValue('--editor-available-height')).toBe(`${window.innerHeight - 232}px`);
     left = 70;
-    window.dispatchEvent(new Event('resize'));
+    act(() => { window.dispatchEvent(new Event('resize')); });
     expect(footer?.style.insetInlineStart).toBe('calc(70px - var(--editor-status-inset, 0px))');
 });
