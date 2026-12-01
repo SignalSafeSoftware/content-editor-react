@@ -52,7 +52,8 @@ it('uses one Issues disclosure for empty and populated results', () => {
 it('portals canvas preferences outside clipping panels and keeps fields usable until Escape closes the menu', async () => {
     render(<CanvasThemeProvider editor="lesson"><EditorCanvasMenu /><CurrentPreferences /></CanvasThemeProvider>);
     const toggle = screen.getByRole('button', {name: 'Canvas settings'});
-    expect(toggle).toHaveClass('btn-outline-secondary');
+    expect(toggle).toHaveClass('nav-link');
+    expect(toggle).not.toHaveClass('btn');
     expect(toggle).toHaveAttribute('title', 'Canvas settings');
     expect(screen.queryByRole('combobox', {name: 'Canvas theme'})).not.toBeInTheDocument();
     fireEvent.click(toggle);
