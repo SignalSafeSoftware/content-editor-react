@@ -62,7 +62,11 @@ async function expectTabRow(page: Page, dark: boolean) {
         const current = metrics[index];
         if (previous && current) expect(Math.abs(current.left - previous.right)).toBeLessThanOrEqual(1);
     }
-    await expect(row).toHaveCSS('border-bottom-width', '1px');
+    const baseline = await row.evaluate(element => {
+        const style = getComputedStyle(element);
+        return {actual: Number.parseFloat(style.borderBottomWidth), theme: Number.parseFloat(style.getPropertyValue('--bs-nav-tabs-border-width'))};
+    });
+    expect(baseline.actual).toBe(baseline.theme);
     expect(new Set(metrics.filter(item => item.name !== 'Canvas').map(item => item.background)).size).toBe(1);
     if (dark) {
         for (const item of metrics.filter(item => item.name !== 'Canvas')) {
