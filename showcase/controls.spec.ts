@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { EDITOR_THEMES } from '../src/editorThemes';
+import { dropdownTextContrast, mixDropdownColor, type DropdownRgb } from '../src/dropdownContrast';
 
 const COMMAND_LABELS = ['Layout', 'Preview', 'Templates', 'Undo', 'Redo', 'Review', 'Save draft', 'Cancel', 'Data'] as const;
 const COMMAND_HEIGHT = 36;
@@ -71,6 +72,30 @@ async function expectTabRow(page: Page, dark: boolean) {
         }
     }
 }
+
+function rgbColor(value: string): {rgb: DropdownRgb; alpha: number} {
+    if (!/^rgba?\(/.test(value)) throw new Error(`Expected computed RGB color, received ${value}`);
+    const values = value.match(/[\d.]+/g)?.map(Number) ?? [];
+    const [red, green, blue, alpha = 1] = values;
+    if (red === undefined || green === undefined || blue === undefined) throw new Error('Computed color is incomplete');
+    return {rgb: [red, green, blue], alpha};
+}
+
+test('switching from light to dark preserves readable inactive tab text', async ({page}) => {
+    await page.goto('/');
+    await chooseSiteAppearance(page, 'Sandstone', 'light');
+    await chooseSiteAppearance(page, 'Sandstone', 'dark');
+    for (const name of ['Settings', 'Source']) {
+        await expect.poll(async () => {
+            const colors = await page.getByRole('tab', {name, exact: true}).evaluate(element => {
+                const style = getComputedStyle(element);
+                return {ink: style.color, fill: style.backgroundColor};
+            });
+            const ink = rgbColor(colors.ink), fill = rgbColor(colors.fill);
+            return dropdownTextContrast(mixDropdownColor(ink.rgb, fill.rgb, ink.alpha), fill.rgb);
+        }).toBeGreaterThanOrEqual(4.5);
+    }
+});
 
 for (const theme of EDITOR_THEMES) {
     for (const mode of ['light', 'dark'] as const) {
