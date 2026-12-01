@@ -282,13 +282,13 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
                     </ContentOutline>,
                     treeTarget,
                 )}
-            <div className="editor-workspace-tabs">
+            <div className="nav nav-tabs editor-workspace-tabs">
+            {active && !readOnly && tab === 'Canvas' && <EditorCanvasMenu fallbackWidth={viewport.control(canvasWidth, setCanvasWidth)} />}
             <EditorTabs id={tabId} label="Slide editor views" items={tabs} value={tab} panelId={`${tabId}-panel`}
                 onChange={name => {
                     setError('');
                     setTab(name);
                 }} />
-            {active && !readOnly && tab === 'Canvas' && <EditorCanvasMenu fallbackWidth={viewport.control(canvasWidth, setCanvasWidth)} />}
             </div>
             <div className="slide-editor-content">
                 {error && (

@@ -1,5 +1,10 @@
 # Changes
 
+## 0.1.11
+
+- Present Canvas preferences, Canvas, Settings and Source as one left-aligned Bootswatch tab row, with consistent dark and light surfaces and preserved keyboard controls.
+- Move gallery project links to the bottom of the page.
+
 ## 0.1.10
 
 - Align the standalone gallery with the shared authoring workspace: Canvas preferences live beside Canvas, Settings contains page properties, and Data uses an accessible outlined icon menu.

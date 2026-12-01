@@ -43,7 +43,7 @@ in a published manifest. Release tags and npm publication require their own scop
 
 ## Current gallery correction
 
-The 2026-12-01 correction targets 0.1.10 and follows the already authorized npm and GitHub Pages release. Publish the corrected gallery and owning package, then adopt the published dependency in the slide and learning galleries. Application-host deployment remains excluded.
+The 2026-12-01 correction targets 0.1.11 and follows the already authorized npm and GitHub Pages release. Publish the corrected gallery and owning package, then adopt the published dependency in the slide and learning galleries. Application-host deployment remains excluded.
 
 ## Historical 2026-11-29 release without deployment
 
