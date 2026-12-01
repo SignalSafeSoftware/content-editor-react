@@ -271,7 +271,7 @@ it('keeps canvas preferences on Canvas in authoring Preview while standalone lea
   expect(screen.getByText('Host metadata')).toBeVisible();
   expect(screen.getByText('Extension settings')).toBeVisible();
   view.rerender(<Workspace editing={false} readOnly/>);
-  expect(getComputedStyle(tabs).display).toBe('none');
+  expect(tabs.closest('.editor-workspace-tabs')).toHaveStyle({display:'none'});
   expect(screen.queryByRole('tab',{name:'Settings'})).not.toBeInTheDocument();
   expect(screen.getByText('Read-only host rendering')).toBeInTheDocument();
  } finally { style.remove(); }

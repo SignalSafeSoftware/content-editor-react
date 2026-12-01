@@ -177,9 +177,10 @@
 
 .content-editor-shell .editor-workspace-tabs { display: flex; align-items: flex-start; justify-content: flex-start; gap: 0; flex: none; min-width: 0; }
 .content-editor-shell .editor-workspace-tabs .editor-tabs { flex-wrap: wrap; min-width: 0; border-bottom: 0; }
-.content-editor-shell .editor-canvas-menu { display: flex; flex: none; }
-.content-editor-shell .editor-canvas-menu > .nav-link { display: inline-flex; align-items: center; gap: .5rem; font-size: .875rem; min-block-size: calc(1lh + 2 * var(--bs-nav-link-padding-y) + 2 * var(--bs-nav-tabs-border-width)); }
-.content-editor-shell .editor-canvas-menu > .nav-link > svg { inline-size: 1rem; block-size: 1rem; }
+.content-editor-shell .editor-canvas-menu { flex: none; }
+.content-editor-shell .editor-canvas-menu > .nav-link { font-size: .875rem; }
+.content-editor-shell .editor-canvas-menu > .nav-link > svg { inline-size: 1rem; block-size: 1rem; vertical-align: -.125em; }
+.content-editor-shell .editor-workspace-tabs .nav-link { transition: none; }
 .editor-canvas-menu-fields { inline-size: min(20rem, calc(100vw - 2rem)); min-inline-size: 0; max-block-size: min(calc(100dvh - 1rem), 30rem); overflow-y: auto; z-index: 1040; }
 .editor-canvas-menu-fields .editor-panel-fields { display: grid; gap: .75rem; padding: .75rem; }
 .editor-canvas-menu-fields .editor-panel-fields label { display: block; margin: 0; }
