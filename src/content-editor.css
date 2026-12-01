@@ -626,3 +626,36 @@
         display: none;
     }
 }
+
+
+/* A composed desktop workspace fills the host space above its own status bar. */
+@media (min-width: 768px) {
+    .content-editor-shell:not([data-read-only='true']) .content-editor-columns {
+        block-size: var(--editor-available-height, auto);
+        box-sizing: border-box;
+        padding-block-end: 0.5rem;
+        min-block-size: 0;
+        align-items: stretch;
+    }
+    .content-editor-columns > * { min-block-size: 0; overflow: auto; }
+    .content-editor-columns > .lesson-slide-center,
+    .content-editor-columns .content-authoring-workspace,
+    .content-editor-columns .slide-editor-content,
+    .content-editor-columns .slide-editor-layout,
+    .content-editor-columns .content-authoring-workspace .editor-tab-content {
+        display: flex;
+        flex-direction: column;
+        min-block-size: 0;
+        flex: 1;
+    }
+    /* Short viewports scroll the center instead of overlapping its tabs with playback. */
+    .content-editor-columns .content-authoring-workspace { min-block-size: 12rem; }
+    .content-editor-columns .content-authoring-workspace .editor-tabs,
+    .content-editor-columns .center-playback-footer { flex: none; }
+    .content-editor-columns .editor-canvas-viewport { flex: 1; min-block-size: 0; block-size: auto; }
+}
+
+
+/* Embedded read-only players stay in document flow below their parent details. */
+.content-editor-shell[data-read-only='true'] .editor-page-statusbar { position: static; }
+.content-editor-shell[data-read-only='true'] .editor-page-status-spacer { display: none; }

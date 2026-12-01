@@ -2,11 +2,11 @@ import { EditorActionIcon } from './EditorActionIcon';
 import { useState, type ReactNode } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 
-export function ContentKeyboardHelp({ children }: Readonly<{ children?: ReactNode }>) {
+export function ContentKeyboardHelp({ children, active = true }: Readonly<{ children?: ReactNode; active?: boolean }>) {
     const [open, setOpen] = useState(false);
     return <>
         <Button size="sm" variant="outline-secondary" onClick={() => setOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><EditorActionIcon action="keyboard" /></Button>
-        <Modal show={open} onHide={() => setOpen(false)} aria-labelledby="content-keyboard-title" centered scrollable>
+        <Modal show={active && open} restoreFocus={active} onHide={() => setOpen(false)} aria-labelledby="content-keyboard-title" centered scrollable>
             <Modal.Header closeButton><Modal.Title id="content-keyboard-title">Keyboard shortcuts</Modal.Title></Modal.Header>
             <Modal.Body><p>When a component is focused in the outline or canvas:</p><dl>
                 <dt>↑ / ↓ · Home / End</dt><dd>Select the previous, next, first or last visible component.</dd>

@@ -20,11 +20,11 @@ const initial: CanvasData<Root> = { root: { props: { title: 'Document' } }, cont
     { type: 'Paragraph', props: { id: 'second', text: 'Second' } },
 ] };
 const policy = createComponentPolicy({types:['Heading','Paragraph','Callout','Image',...BOOTSTRAP_BLOCK_TYPES] as const});
-function Workspace({ editing=true, reject=false, animated=false, source=true, readOnly=false }: {editing?:boolean;reject?:boolean;animated?:boolean;source?:boolean;readOnly?:boolean}) {
+function Workspace({ editing=true, reject=false, animated=false, source=true, readOnly=false, active=true, addOpen=false }: {editing?:boolean;reject?:boolean;animated?:boolean;source?:boolean;readOnly?:boolean;active?:boolean;addOpen?:boolean}) {
  const [data,change]=useState(initial);
  return <ContentAuthoringWorkspace
  transitionFrames={animated ? [{opacity:0},{opacity:1}] : undefined}
- data={data} onChange={change} editing={editing} readOnly={readOnly} addOpen={false} onCloseAdd={()=>{}}
+ data={data} onChange={change} editing={editing} readOnly={readOnly} active={active} addOpen={addOpen} onCloseAdd={()=>{}}
  slideId="page" slideSelectionKey="page" inspectorTarget={null} treeTarget={null}
  properties={<span>Host metadata</span>} settings={<span>Timing</span>} settingsTitle="Host settings" settingsExtra={<span>Extension settings</span>}
  jsonEditor={source ? <textarea aria-label="Whole document Source" value="host-source" readOnly /> : undefined}
@@ -42,6 +42,8 @@ it('shares Source, Settings, viewport and read-only canvas while retaining host-
  fireEvent.click(screen.getByRole('tab',{name:'Source'}));expect(screen.getByLabelText('Whole document Source')).toHaveValue('host-source');
  fireEvent.click(screen.getByRole('tab',{name:'Settings'}));expect(screen.getByText('Host metadata')).toBeInTheDocument();
  expect(screen.getByText('Extension settings')).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('tab', {name:'Canvas'}));
+ fireEvent.click(screen.getByRole('button', {name:'Canvas settings'}));
  fireEvent.change(screen.getByLabelText('Canvas width'),{target:{value:'mobile'}});
  view.rerender(<Workspace editing={false}/>);expect(screen.getByText('Read-only host rendering')).toBeInTheDocument();
 });
@@ -251,7 +253,7 @@ it('styles the standalone workspace and portalled inspector without a DeliveryPl
  } finally {style.remove();}
 });
 
-it('keeps canvas Settings available in authoring Preview while standalone learner mode hides editor tabs',()=>{
+it('keeps canvas preferences on Canvas in authoring Preview while standalone learner mode hides editor tabs',()=>{
  const style=document.createElement('style');
  style.textContent=readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../src/content-workspace.css'),'utf8');
  document.head.append(style);
@@ -259,12 +261,30 @@ it('keeps canvas Settings available in authoring Preview while standalone learne
   const view=render(<Workspace editing={false}/>);
   const tabs=screen.getByRole('tablist',{name:'Slide editor views'});
   expect(getComputedStyle(tabs).display).not.toBe('none');
+  fireEvent.click(screen.getByRole('button',{name:'Canvas settings'}));
+  expect(screen.getByLabelText('Canvas width')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('tab',{name:'Settings'}));
   expect(screen.getByRole('tab',{name:'Settings'})).toHaveAttribute('aria-selected','true');
-  expect(screen.getByLabelText('Canvas width')).toBeInTheDocument();
+  expect(screen.queryByRole('button',{name:'Canvas settings'})).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('Canvas width')).not.toBeInTheDocument();
+  expect(screen.getByText('Host metadata')).toBeVisible();
+  expect(screen.getByText('Extension settings')).toBeVisible();
   view.rerender(<Workspace editing={false} readOnly/>);
   expect(getComputedStyle(tabs).display).toBe('none');
   expect(screen.queryByRole('tab',{name:'Settings'})).not.toBeInTheDocument();
   expect(screen.getByText('Read-only host rendering')).toBeInTheDocument();
  } finally { style.remove(); }
+});
+
+it('hides body-portaled slide dialogs when a retained workspace is inactive', async () => {
+ const view=render(<Workspace addOpen />);
+ expect(screen.getByRole('dialog', {name:'Add element'})).toBeVisible();
+ view.rerender(<Workspace active={false} addOpen />);
+ await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+ expect(screen.getByRole('region',{name:'Slide canvas scrolling'})).toBeInTheDocument();
+ view.rerender(<Workspace />);
+ fireEvent.click(screen.getByRole('button',{name:'Keyboard shortcuts'}));
+ expect(screen.getByRole('dialog',{name:'Keyboard shortcuts'})).toBeVisible();
+ view.rerender(<Workspace active={false} />);
+ await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });

@@ -17,17 +17,35 @@ export function EditorSidebarLayout({ children, className = '', showRight = true
     const [statusHeight, setStatusHeight] = useState(0);
     useLayoutEffect(() => {
         if (!statusTarget) return;
-        const measure = () => setStatusHeight(statusTarget.getBoundingClientRect().height);
+        const measure = () => {
+            const columns = contrast.current;
+            const footer = statusContrast.current;
+            if (!columns || !footer) return;
+            const bounds = columns.getBoundingClientRect();
+            const height = footer.getBoundingClientRect().height;
+            setStatusHeight(height);
+            footer.style.insetInlineStart = `calc(${bounds.left}px - var(--editor-status-inset, 0px))`;
+            footer.style.insetInlineEnd = `calc(${Math.max(0, document.documentElement.clientWidth - bounds.right)}px - var(--editor-status-inset, 0px))`;
+            columns.style.setProperty('--editor-available-height', `${Math.max(0, window.innerHeight - bounds.top - height)}px`);
+        };
         measure();
         const observer = new ResizeObserver(measure);
         observer.observe(statusTarget);
-        return () => observer.disconnect();
+        if (contrast.current) {
+            observer.observe(contrast.current);
+            if (contrast.current.parentElement) observer.observe(contrast.current.parentElement);
+        }
+        window.addEventListener('resize', measure);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', measure);
+        };
     }, [statusTarget]);
     return <EditorStatusBarContext.Provider value={statusTarget}><div {...attributes} ref={contrast} id={id} className={className} data-left-collapsed={!left} data-right-collapsed={!showRight || !right}>
         {controlsTarget && createPortal(<EditorLayoutMenu compact site={siteTheme} panels={{left, right, showRight, controls: id, toggleLeft: () => setLeft(value => !value), toggleRight: () => setRight(value => !value)}} />, controlsTarget)}
         {children}
     </div>
-        <div aria-hidden="true" style={{height: statusHeight}} />
+        <div className="editor-page-status-spacer" aria-hidden="true" style={{height: statusHeight}} />
         <footer ref={setStatus} className="editor-page-statusbar" />
     </EditorStatusBarContext.Provider>;
 }

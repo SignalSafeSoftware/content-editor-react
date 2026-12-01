@@ -45,3 +45,13 @@ it('shares authoring keys between collection rows and keeps modified navigation 
     expect(key('ArrowRight')).toEqual({kind:'expand'});
     expect(key('ArrowDown',{ctrlKey:true})).toBeUndefined();
 });
+
+
+it('omits movement buttons when the collection owns a reorder grip', () => {
+    const onMove = vi.fn();
+    render(<CollectionRowActions labels={labels} titles={labels} className="actions" index={1} count={3} readOnly={false} duplicateDisabled={false} addDisabled={false} showMove={false} onMove={onMove} onDuplicate={vi.fn()} onAdd={vi.fn()} onDelete={vi.fn()} />);
+    expect(screen.queryByRole('button', {name:'Up'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', {name:'Down'})).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button').map(button => button.getAttribute('aria-label'))).toEqual(['Duplicate','Add','Delete']);
+    expect(onMove).not.toHaveBeenCalled();
+});

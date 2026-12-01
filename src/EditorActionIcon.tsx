@@ -1,5 +1,15 @@
 // Bootstrap Icons, matching DeliveryPlus editor controls (MIT license).
 const paths = {
+    slides: ['M1 1h14v11H9v2h3v1H4v-1h3v-2H1zm1 1v9h12V2z'],
+    details: ['M3 1h10v14H3zm1 1v12h8V2zm1 2h6v1H5zm0 3h6v1H5zm0 3h4v1H5z'],
+    review: ['M2 1h9l3 3v11H2zm1 1v12h10V5H10V2z', 'M5 8l2 2 4-4 .7.7L7 11.4 4.3 8.7z'],
+    save: ['M1 1h12l2 2v12H1zm1 1v12h12V3.4L12.6 2H12v4H4V2zm3 0v3h6V2zm0 6h6v5H5zm1 1v3h4V9z'],
+    cancel: ['M3.4 2.7 8 7.3l4.6-4.6.7.7L8.7 8l4.6 4.6-.7.7L8 8.7l-4.6 4.6-.7-.7L7.3 8 2.7 3.4z'],
+    canvas: ['M2 2h12v12H2zm1 1v10h10V3z', 'M4 5h8v1H4zm0 3h5v1H4z'],
+    layout: ['M1 2h14v12H1zm1 1v10h3V3zm4 0v10h8V3z'],
+    templates: ['M1 1h6v6H1zm1 1v4h4V2zm7-1h6v6H9zm1 1v4h4V2zM1 9h6v6H1zm1 1v4h4v-4zm7-1h6v6H9zm1 1v4h4v-4z'],
+    preview: ['M8 3C4 3 1 8 1 8s3 5 7 5 7-5 7-5-3-5-7-5zm0 1c2.8 0 5.3 3 5.8 4-.5 1-3 4-5.8 4S2.7 9 2.2 8C2.7 7 5.2 4 8 4z', 'M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm0 1a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'],
+    edit: ['M11 1l4 4L5 15H1v-4zm0 1.4L2 11.8V14h2.2l9.4-9.4z'],
     undo: ['M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z', 'M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466'],
     redo: ['M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z', 'M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466'],
 
