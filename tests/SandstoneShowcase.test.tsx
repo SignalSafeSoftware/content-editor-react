@@ -51,6 +51,7 @@ it('edits a real preview through the inspector, exposes JSON and undoes the auth
     fireEvent.click(screen.getByRole('tab', { name: 'Source' }));
     expect(within(preview).getByRole('textbox', { name: 'Component JSON' })).toHaveTextContent('"variant": "danger"');
     fireEvent.click(screen.getByRole('tab', { name: 'Canvas' }));
+    fireEvent.click(screen.getByRole('button', {name:'Canvas settings'}));
     fireEvent.change(screen.getByRole('combobox', { name: 'Canvas width' }), { target: { value: '375' } });
     expect(preview.querySelector('.preview-surface')).toHaveStyle({ width: '375px' });
     expect(screen.queryByRole('button', { name: 'Reset page' })).toBeNull();
@@ -620,4 +621,30 @@ it('rejects an asynchronous import if authored content changed while reading the
     await act(async () => { reader.dispatchEvent(new ProgressEvent('load')); });
     expect(screen.getByRole('alert')).toHaveTextContent('document changed');
     expect(screen.getByRole('textbox', { name: 'Page name' })).toHaveValue('Edited while reading');
+});
+
+it('keeps gallery canvas preferences beside Canvas and presents Data as an outlined icon menu', async () => {
+    render(<App />);
+    const canvasMenu = screen.getByRole('button', {name:'Canvas settings'});
+    expect(canvasMenu.closest('.editor-workspace-tabs')).toContainElement(screen.getByRole('tablist', {name:'Content editor views'}));
+    expect(screen.queryByRole('combobox', {name:'Canvas width'})).not.toBeInTheDocument();
+    fireEvent.click(canvasMenu);
+    expect(screen.getByRole('combobox', {name:'Canvas width'})).toBeVisible();
+    expect(screen.getAllByRole('combobox', {name:'Canvas width'})).toHaveLength(1);
+    fireEvent.change(screen.getByRole('combobox', {name:'Canvas width'}), {target:{value:'375'}});
+    expect(screen.getByRole('region', {name:'Page canvas'}).querySelector('.preview-surface')).toHaveAttribute('data-viewport', '375');
+    fireEvent.click(screen.getByRole('tab', {name:'Settings',exact:true}));
+    expect(screen.queryByRole('button', {name:'Canvas settings'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', {name:'Canvas theme'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', {name:'Canvas variant'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', {name:'Canvas width'})).not.toBeInTheDocument();
+    expect(screen.getByRole('group', {name:'Page settings'})).toBeVisible();
+    const data=screen.getByRole('button', {name:'Data',exact:true});
+    expect(data).toHaveClass('btn-outline-secondary');
+    expect(data).toHaveAttribute('title','Data');
+    expect(data.querySelector('svg')).toHaveAttribute('aria-hidden','true');
+    expect(data).not.toHaveTextContent(/\S/);
+    await act(async()=>fireEvent.click(data));
+    expect(screen.getByRole('menuitem', {name:'Import JSON',exact:true})).toBeEnabled();
+    expect(screen.getByRole('menuitem', {name:'Export JSON',exact:true})).toBeEnabled();
 });

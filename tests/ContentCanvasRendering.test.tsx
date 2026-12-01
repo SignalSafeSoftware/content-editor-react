@@ -82,3 +82,26 @@ it('renders nested read-only trees and core heading, paragraph and callout exten
     render(provider(<ReadOnlyContentBlock block={blocks[0]} />, blocks, false, 1000));
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Heading'); expect(screen.getByText('Paragraph')).toBeVisible(); expect(screen.getByText('Timed')).toBeVisible();
 });
+
+it.each<Extract<ContentBlock, { type: 'Heading' | 'Paragraph' }>>([
+    { type: 'Heading', props: { id: 'heading', text: 'Heading' } },
+    { type: 'Paragraph', props: { id: 'paragraph', text: 'Paragraph' } },
+])('uses the shared inline lifecycle for a $type canvas block', block => {
+    const change = vi.fn(); const close = vi.fn();
+    const { rerender } = render(<ContentCanvasRenderingProvider value={{ blocks: [block], editing: true, timeMs: 0, inline: { id: block.props.id, change, close } }}><ReadOnlyContentBlock block={block} /></ContentCanvasRenderingProvider>);
+    fireEvent.change(screen.getByLabelText('Inline text'), { target: { value: 'Edited' } });
+    expect(change).toHaveBeenCalledWith(block.props.id, 'Edited');
+    fireEvent.click(screen.getByText('Close inline')); expect(close).toHaveBeenCalledOnce();
+    rerender(provider(<ReadOnlyContentBlock block={block} />, [block], false));
+    expect(screen.queryByLabelText('Inline text')).toBeNull();
+    expect(screen.getByText(block.props.text)).toBeVisible();
+});
+
+it('keeps authored callouts visible and selected while preserving playback timing', () => {
+    const block: ContentBlock = { type: 'Callout', props: { id: 'callout', text: 'Later', showAfterSeconds: 5, hideAfterSeconds: 8 } };
+    const { container, rerender } = render(<ContentCanvasRenderingProvider value={{ blocks: [block], editing: true, timeMs: 0, selectedId: 'callout' }}><ReadOnlyContentBlock block={block} /></ContentCanvasRenderingProvider>);
+    expect(container.querySelector('aside')).not.toHaveAttribute('hidden');
+    expect(container.querySelector('aside')).toHaveAttribute('data-selected', 'true');
+    rerender(provider(<ReadOnlyContentBlock block={block} />, [block], false, 0));
+    expect(container.querySelector('aside')).toHaveAttribute('hidden');
+});
