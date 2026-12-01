@@ -27,7 +27,7 @@ jobs:
             - run: node node_modules/vite/bin/vite.js build --config showcase/vite.config.ts
             - run: node showcase/check-build.mjs
             - name: Install Chromium for gallery checks
-              run: yarn playwright install --with-deps chromium
+              run: node node_modules/@playwright/test/cli.js install --with-deps chromium
             - name: Verify gallery controls across themes and variants
               run: yarn showcase:test
             - uses: actions/upload-artifact@v7
