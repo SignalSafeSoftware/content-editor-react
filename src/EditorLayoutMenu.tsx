@@ -1,3 +1,4 @@
+import { EditorActionIcon } from './EditorActionIcon';
 import { ReadableDropdownToggle } from './ReadableDropdownToggle';
 import { ReadableDropdownSurface } from './ReadableDropdownSurface';
 import { useState } from 'react';
@@ -13,7 +14,7 @@ export function EditorLayoutMenu({site, panels, compact = false}: Readonly<{site
     const [open, setOpen] = useState(false);
     const submenus = useEditorSubmenus();
     return <Dropdown show={open} onToggle={next => { setOpen(next); if (!next) submenus.reset(); }}>
-        <Dropdown.Toggle as={ReadableDropdownToggle} size="sm" variant={compact ? "link" : "outline-secondary"} className={compact ? "editor-command-link" : undefined} disabled={site?.disabled}>Layout</Dropdown.Toggle>
+        <Dropdown.Toggle as={ReadableDropdownToggle} size="sm" variant="outline-secondary" className={compact ? "editor-command-icon" : undefined} aria-label="Layout" title="Layout" disabled={site?.disabled}><EditorActionIcon action="layout" /></Dropdown.Toggle>
         <Dropdown.Menu as={ReadableDropdownSurface} role="menu" aria-label="Layout">
             {site && <><EditorSubmenu {...submenus.item('Theme')} label="Theme" menuLabel="Site theme" parentOpen={open}>
                 {site.themes.map(value => <EditorMenuChoice key={value} radio label={value.charAt(0).toUpperCase() + value.slice(1)} checked={site.theme === value} onChange={() => site.onThemeChange(value)} />)}

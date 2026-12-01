@@ -1,5 +1,13 @@
 # Changes
 
+## 0.1.9
+
+- Keep the editor status bar aligned with its host content, reserve bottom spacing, and fill the available desktop workspace without overlapping tabs and playback controls. Embedded read-only players retain natural document height.
+- Move canvas theme, variant and width preferences into an outlined icon dropdown on Canvas. Portal the menu outside scrolling panels and constrain it to the viewport, including enlarged text.
+- Present Layout, Templates, Preview, Undo/Redo, Review, Save and Cancel as accessible outlined icon buttons. Preserve optional host theme controls and shared document workflow handlers.
+- Let hosts reveal pending inspector edits when Save or Review cannot commit them, and suspend body-portaled dialogs while retained workspaces are inactive.
+- Allow collection rows to omit move buttons while preserving the host's keyboard reordering path.
+
 ## 0.1.8
 
 - Skip controlled native-edit echoes and synchronize a single component or root edit through supported atomic Puck actions without recording engine history. Keep structural, multi-node and property-removal restores as one intentional full-document transaction.

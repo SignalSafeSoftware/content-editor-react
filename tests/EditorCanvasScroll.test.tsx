@@ -112,3 +112,20 @@ it('supports track paging and captured thumb dragging without moving the vertica
     pointer(bar,'pointerup',175);pointer(bar,'pointermove',350);expect(scroll.scrollLeft).toBe(400);
     pointer(thumb,'pointerdown',0);pointer(bar,'pointercancel',0);expect(scroll.scrollTop).toBe(180);
 });
+
+
+it('bounds the status bar to its host columns and resizes the available workspace', async () => {
+    const { EditorSidebarLayout } = await import('../src/EditorSidebarLayout');
+    let left = 280;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function(this: HTMLElement) {
+        return this.tagName === 'FOOTER' ? new DOMRect(left, 868, 700, 32) : new DOMRect(left, 200, 700, 300);
+    });
+    render(<section className="content-editor-shell"><EditorSidebarLayout className="content-editor-columns"><p>Editor</p></EditorSidebarLayout></section>);
+    const columns = document.querySelector<HTMLElement>('.content-editor-columns');
+    const footer = document.querySelector<HTMLElement>('.editor-page-statusbar');
+    expect(footer?.style.insetInlineStart).toBe('calc(280px - var(--editor-status-inset, 0px))');
+    expect(columns?.style.getPropertyValue('--editor-available-height')).toBe(`${window.innerHeight - 232}px`);
+    left = 70;
+    window.dispatchEvent(new Event('resize'));
+    expect(footer?.style.insetInlineStart).toBe('calc(70px - var(--editor-status-inset, 0px))');
+});

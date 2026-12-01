@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { CanvasThemeProvider, useCanvasTheme } from '../src/CanvasTheme';
+import { EditorCanvasMenu } from '../src/EditorCanvasMenu';
 import { EditorCanvasSettings } from '../src/EditorCanvasSettings';
 import { EditorIssuesPanel } from '../src/EditorIssuesPanel';
 
@@ -46,4 +47,22 @@ it('uses one Issues disclosure for empty and populated results', () => {
     expect(screen.getByText('Issues (1)')).toBeVisible();
     expect(screen.getByRole('button', {name:'Fix heading'})).toBeVisible();
     expect(screen.queryByText('No issues')).not.toBeInTheDocument();
+});
+
+it('portals canvas preferences outside clipping panels and keeps fields usable until Escape closes the menu', async () => {
+    render(<CanvasThemeProvider editor="lesson"><EditorCanvasMenu /><CurrentPreferences /></CanvasThemeProvider>);
+    const toggle = screen.getByRole('button', {name: 'Canvas settings'});
+    expect(toggle).toHaveClass('btn-outline-secondary');
+    expect(toggle).toHaveAttribute('title', 'Canvas settings');
+    expect(screen.queryByRole('combobox', {name: 'Canvas theme'})).not.toBeInTheDocument();
+    fireEvent.click(toggle);
+    fireEvent.change(screen.getByRole('combobox', {name: 'Canvas theme'}), {target: {value: 'Flatly'}});
+    fireEvent.change(screen.getByRole('combobox', {name: 'Canvas width'}), {target: {value: '1200'}});
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const menu = screen.getByRole('combobox', {name:'Canvas width'}).closest('.editor-canvas-menu-fields');
+    expect(menu?.parentElement).toBe(document.body);
+    expect(screen.getByLabelText('Saved canvas')).toHaveTextContent('"theme":"Flatly"');
+    expect(screen.getByLabelText('Saved canvas')).toHaveTextContent('"width":1200');
+    fireEvent.keyDown(screen.getByRole('combobox', {name:'Canvas width'}), {key:'Escape', code:'Escape'});
+    await waitFor(()=>expect(toggle).toHaveAttribute('aria-expanded','false'));
 });

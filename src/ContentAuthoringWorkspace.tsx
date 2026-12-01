@@ -5,7 +5,7 @@ import type { ContentBlock } from './contentModel';
 import type { EditorContainerWidth } from './EditorContainerFields';
 import { EDITOR_BACKGROUNDS } from './EditorContainerFields';
 import type { createComponentPolicy } from './componentPolicy';
-import { EditorCanvasSettings } from './EditorCanvasSettings';
+import { EditorCanvasMenu } from './EditorCanvasMenu';
 import { EditorCanvasScroll } from './EditorCanvasScroll';
 import { useCanvasThemeAttributes } from './CanvasTheme';
 import { isCanvasInteractionTarget, isCanvasPointerInteractionTarget } from './contentEditingCommands';
@@ -53,7 +53,7 @@ function canvasBlockId(node: Element | null) { const block=node?.closest<HTMLEle
 /** Shared authoring chrome and commands; hosts provide validation, rendering and genuine extensions. */
 export function ContentAuthoringWorkspace<Root extends RootFields, Viewport extends string>({
  properties,jsonEditor,addOpen,onCloseAdd,data,slideId,onChange:onDocumentChange,children,
- inspectorTarget,treeTarget,settings,editing,readOnly=false,slideSelectionKey,issueTarget,
+ inspectorTarget,treeTarget,settings,editing,readOnly=false,active=true,slideSelectionKey,issueTarget,
  previewViewport,onViewportChange,onCopyBlock,onOverflowChange,timelineOverlay,
  validate,parse,policy,coreTypes,createBlock,extension,paletteLabel,actions,
  renderCanvas,renderImagePicker,renderBlockFields,settingsTitle,settingsExtra,
@@ -62,7 +62,7 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
  properties?: ReactNode; jsonEditor?: ReactNode; addOpen:boolean; onCloseAdd:()=>void;
  data:CanvasData<Root>; slideId:string; onChange:(data:CanvasData<Root>,label?:string,group?:string)=>void;
  children:ReactNode; inspectorTarget:HTMLElement|null; treeTarget:HTMLElement|null; settings:ReactNode;
- editing:boolean; readOnly?:boolean; slideSelectionKey:string|number; issueTarget?:ContentIssueTarget;
+ editing:boolean; readOnly?:boolean; active?:boolean; slideSelectionKey:string|number; issueTarget?:ContentIssueTarget;
  previewViewport?:Viewport; onViewportChange?:(value:Viewport)=>void;
  onCopyBlock?:(id:string)=>void; onOverflowChange?:(ids:string[])=>void; timelineOverlay?:ReactNode;
  validate:(data:CanvasData<Root>)=>{success:true}|{success:false;message:string};
@@ -243,9 +243,9 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
         >
             <output className="visually-hidden">{moveAnnouncement}</output>
             <Modal
-                show={editing && (addOpen || guideOwnerId !== null)}
+                show={active && editing && (addOpen || guideOwnerId !== null)}
                 restoreFocus={false}
-                onExited={() => requestFocus(selectedId, 'outline')}
+                onExited={() => { if (active) requestFocus(selectedId, 'outline'); }}
                 onHide={closeAdd}
                 aria-labelledby={addTitleId}
                 size="lg"
@@ -282,11 +282,14 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
                     </ContentOutline>,
                     treeTarget,
                 )}
+            <div className="editor-workspace-tabs">
             <EditorTabs id={tabId} label="Slide editor views" items={tabs} value={tab} panelId={`${tabId}-panel`}
                 onChange={name => {
                     setError('');
                     setTab(name);
                 }} />
+            {active && !readOnly && tab === 'Canvas' && <EditorCanvasMenu fallbackWidth={viewport.control(canvasWidth, setCanvasWidth)} />}
+            </div>
             <div className="slide-editor-content">
                 {error && (
                     <p role="alert" className="text-danger p-2">
@@ -472,7 +475,6 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
                         id={`${tabId}-panel`}
                         aria-labelledby={`${tabId}-${EDITOR_TABS.indexOf(tab)}`}
                     >
-                        <EditorCanvasSettings fallbackWidth={viewport.control(canvasWidth, setCanvasWidth)} />
                         <section className="slide-editor-properties">
                         <h3 className="h6">{settingsTitle}</h3>
                         <fieldset disabled={!editing} className="border-0 p-0 m-0">{properties}</fieldset>
@@ -491,12 +493,11 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
                         {jsonEditor}
                     </div>
                 )}
-                {!editing && onViewportChange && tab !== 'Settings' && <EditorCanvasSettings fallbackWidth={viewport.control(canvasWidth, setCanvasWidth)} />}
                 <EditorStatusBar>{(editing || onViewportChange) && <EditorCanvasToolbar rootButtonRef={rootBreadcrumb} readOnly={!editing} title={data.root.props?.title || 'Slide'} selectedId={selectedId} onSelect={selectBlock}
                                 path={[...selectionPath.map(block => ({ id: block.props.id, type: block.type, label: componentLabel(block) })), ...(selectedId === extension?.id ? [{ id: extension.id, type: extension.label, label: extension.label }] : [])]}
                                 viewport={null}
                                 actions={<>{editing && selected && onCopyBlock && <Button type="button" size="sm" variant="outline-secondary" aria-label="Copy to slide…" title="Copy to slide…" onClick={() => onCopyBlock(selected.props.id)}><EditorActionIcon action="duplicate" /></Button>}
-                                    <ContentKeyboardHelp><p>On a column divider, use Left/Right to resize adjacent columns.</p></ContentKeyboardHelp></>} />}</EditorStatusBar>
+                                    <ContentKeyboardHelp active={active}><p>On a column divider, use Left/Right to resize adjacent columns.</p></ContentKeyboardHelp></>} />}</EditorStatusBar>
                 {tab === 'Canvas' && (
                     <div
                         className="slide-editor-layout"
