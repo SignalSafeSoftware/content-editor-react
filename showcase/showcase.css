@@ -6,6 +6,7 @@ button, input, select, textarea { font: inherit; }
 .theme-picker { display: flex; align-items: center; gap: .5rem; font-size: .875rem; }
 .theme-picker select { width: auto; }
 .showcase-main { min-width: 0; padding: .75rem; }
+.gallery-footer { padding: 1rem .75rem 5rem; }
 
 .component-outline, .component-inspector { min-width: 0; }
 

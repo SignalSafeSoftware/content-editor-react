@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { EDITOR_THEMES } from '../src/editorThemes';
+import { dropdownTextContrast, mixDropdownColor, type DropdownRgb } from '../src/dropdownContrast';
 
 const COMMAND_LABELS = ['Layout', 'Preview', 'Templates', 'Undo', 'Redo', 'Review', 'Save draft', 'Cancel', 'Data'] as const;
 const COMMAND_HEIGHT = 36;
@@ -41,12 +42,72 @@ async function chooseSiteAppearance(page: Page, theme: string, mode: 'light' | '
     await page.keyboard.press('Escape');
 }
 
+async function expectTabRow(page: Page, dark: boolean) {
+    const row = page.locator('.editor-workspace-tabs');
+    const controls = row.locator('button');
+    await expect(controls).toHaveCount(4);
+    const metrics = await controls.evaluateAll(elements => elements.map(element => {
+        const rect = element.getBoundingClientRect();
+        return {name: element.getAttribute('aria-label') ?? element.textContent, left: rect.left, right: rect.right, top: rect.top, height: rect.height, background: getComputedStyle(element).backgroundColor};
+    }));
+    expect(metrics.map(item => item.name)).toEqual(['Canvas settings', 'Canvas', 'Settings', 'Source']);
+    const first = metrics[0];
+    if (!first) throw new Error('Canvas dropdown is required');
+    for (const item of metrics) {
+        expect(item.top).toBeCloseTo(first.top, 0);
+        expect(item.height).toBeCloseTo(first.height, 0);
+    }
+    for (let index = 1; index < metrics.length; index++) {
+        const previous = metrics[index - 1];
+        const current = metrics[index];
+        if (previous && current) expect(Math.abs(current.left - previous.right)).toBeLessThanOrEqual(1);
+    }
+    const baseline = await row.evaluate(element => {
+        const style = getComputedStyle(element);
+        return {actual: Number.parseFloat(style.borderBottomWidth), theme: Number.parseFloat(style.getPropertyValue('--bs-nav-tabs-border-width'))};
+    });
+    expect(baseline.actual).toBe(baseline.theme);
+    expect(new Set(metrics.filter(item => item.name !== 'Canvas').map(item => item.background)).size).toBe(1);
+    if (dark) {
+        for (const item of metrics.filter(item => item.name !== 'Canvas')) {
+            const channels = item.background.match(/[\d.]+/g)?.slice(0, 3).map(Number);
+            expect(channels?.length).toBe(3);
+            expect(Math.max(...(channels ?? []))).toBeLessThan(180);
+        }
+    }
+}
+
+function rgbColor(value: string): {rgb: DropdownRgb; alpha: number} {
+    if (!/^rgba?\(/.test(value)) throw new Error(`Expected computed RGB color, received ${value}`);
+    const values = value.match(/[\d.]+/g)?.map(Number) ?? [];
+    const [red, green, blue, alpha = 1] = values;
+    if (red === undefined || green === undefined || blue === undefined) throw new Error('Computed color is incomplete');
+    return {rgb: [red, green, blue], alpha};
+}
+
+test('switching from light to dark preserves readable inactive tab text', async ({page}) => {
+    await page.goto('/');
+    await chooseSiteAppearance(page, 'Sandstone', 'light');
+    await chooseSiteAppearance(page, 'Sandstone', 'dark');
+    for (const name of ['Settings', 'Source']) {
+        await expect.poll(async () => {
+            const colors = await page.getByRole('tab', {name, exact: true}).evaluate(element => {
+                const style = getComputedStyle(element);
+                return {ink: style.color, fill: style.backgroundColor};
+            });
+            const ink = rgbColor(colors.ink), fill = rgbColor(colors.fill);
+            return dropdownTextContrast(mixDropdownColor(ink.rgb, fill.rgb, ink.alpha), fill.rgb);
+        }).toBeGreaterThanOrEqual(4.5);
+    }
+});
+
 for (const theme of EDITOR_THEMES) {
     for (const mode of ['light', 'dark'] as const) {
         test(`${theme} ${mode} keeps all toolbar commands equally sized and outlined`, async ({ page }) => {
             await page.goto('/');
             await chooseSiteAppearance(page, theme, mode);
             await expectToolbarGeometry(page, COMMAND_HEIGHT);
+            await expectTabRow(page, mode === 'dark');
         });
     }
 }
@@ -54,7 +115,7 @@ for (const theme of EDITOR_THEMES) {
 test('gallery Canvas owns its sole preferences menu and Data preserves transfer availability', async ({ page }) => {
     await page.goto('/');
     const canvas = page.getByRole('button', { name: 'Canvas settings', exact: true });
-    await expect(canvas).toHaveClass(/btn-outline-secondary/);
+    await expect(canvas).toHaveClass(/nav-link/);
     await canvas.click();
     await expect(page.getByLabel('Canvas theme', { exact: true })).toBeVisible();
     await expect(page.getByLabel('Canvas variant', { exact: true })).toBeVisible();

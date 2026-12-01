@@ -66,10 +66,10 @@ export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ examp
         <EditorSidebarLayout className="showcase-editor content-editor-columns" role="group" aria-label="Content composition" showRight={!preview} controlsTarget={sidebarControlsTarget} siteTheme={siteTheme}>
             <PageTree editor={editor} />
             <section className="example-canvas" aria-label="Live component preview">
-                <div className="editor-workspace-tabs">
-                    <EditorTabs id={tabId} label="Content editor views" items={['Canvas', 'Settings', 'Source']} value={tab} onChange={setTab} />
+                <div className="nav nav-tabs editor-workspace-tabs">
                     {tab === 'Canvas' && <EditorCanvasMenu fallbackWidth={<EditorViewportSelect label="Canvas width" value={editor.viewport} onChange={editor.setViewport}
                         options={[{ id: 'fluid', label: 'Available' }, ...EDITOR_VIEWPORT_PRESETS.map(({width, label}) => ({ id: String(width), label, width })), ...(!EDITOR_VIEWPORT_PRESETS.some(({width}) => String(width) === editor.viewport) && editor.viewport !== 'fluid' ? [{ id: editor.viewport, label: `Custom (${editor.viewport}px)` }] : [])]} />} />}
+                    <EditorTabs id={tabId} label="Content editor views" items={['Canvas', 'Settings', 'Source']} value={tab} onChange={setTab} />
                 </div>
                 <div className="editor-tab-content" role="tabpanel" id={`${tabId}-panel-Canvas`} aria-labelledby={`${tabId}-0`} hidden={tab !== 'Canvas'}>
                     <ShowcaseCanvas editor={editor} status={<EditorCanvasToolbar readOnly={preview} title={editor.page.title || 'Page'} selectedId={selectedId} onSelect={id => editor.select(id)}
@@ -110,5 +110,12 @@ export function App() {
         <main id="showcase-main" className="showcase-main" tabIndex={-1}>
             <CanvasThemeProvider editor="content"><ExampleEditor example={SANDSTONE_EXAMPLE} sessions={sessions} siteTheme={{themes: EDITOR_THEMES, theme, onThemeChange: value => { if (isEditorTheme(value)) setTheme(value); }, mode: siteMode, onModeChange: setSiteMode}} /></CanvasThemeProvider>
         </main>
+        <footer className="gallery-footer border-top">
+            <nav aria-label="Project links" className="d-flex flex-wrap gap-3">
+                <a href="https://github.com/SignalSafeSoftware/content-editor-react">Repository</a>
+                <a href="https://github.com/SignalSafeSoftware/content-editor-react/blob/main/docs/README.md">Documentation</a>
+                <a href="https://www.npmjs.com/package/@signalsafe/content-editor-react">npm</a>
+            </nav>
+        </footer>
     </>;
 }
