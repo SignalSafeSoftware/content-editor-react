@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
-import { Button, type ButtonProps } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
+import type { ButtonProps } from 'react-bootstrap/Button';
 import { useDropdownContrast, useDropdownElementRef } from './useDropdownContrast';
 
 const TEXT_STATES = [

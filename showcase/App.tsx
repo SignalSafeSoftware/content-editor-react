@@ -2,7 +2,7 @@ import { EditorCommandBar } from '@signalsafe/content-editor-react/EditorCommand
 import { InspectorDraftProvider } from '@signalsafe/content-editor-react/InspectorDrafts';
 import { PageSwitcher, PageTemplateMenu, PageWorkflowActions } from './PageCommands';
 import { EditorHistoryControls } from '@signalsafe/content-editor-react/EditorHistoryControls';
-import { EditorCanvasMenu } from '@signalsafe/content-editor-react/EditorCanvasMenu';
+import { EditorStatusBar } from '@signalsafe/content-editor-react/EditorStatusBar';
 import type { EditorSiteTheme } from '@signalsafe/content-editor-react/EditorLayoutMenu';
 import { EditorSidebarLayout } from '@signalsafe/content-editor-react/EditorSidebarLayout';
 import { useSiteColorMode } from '@signalsafe/content-editor-react/ColorModeSelect';
@@ -10,7 +10,6 @@ import { useSiteThemeStyles } from '@signalsafe/content-editor-react/useSiteThem
 import { loadSiteTheme } from './siteTheme';
 import { CanvasThemeProvider } from '@signalsafe/content-editor-react/CanvasTheme';
 import { EditorPreviewToggle } from '@signalsafe/content-editor-react/EditorPreviewToggle';
-import { EditorViewportSelect, EDITOR_VIEWPORT_PRESETS } from '@signalsafe/content-editor-react/EditorViewportSelect';
 import { EDITOR_THEMES, isEditorTheme, themeColorMode, themeStylesheet } from '@signalsafe/content-editor-react/editorThemes';
 import { EditorPanel } from '@signalsafe/content-editor-react/EditorPanel';
 import { EditorTabs } from '@signalsafe/content-editor-react/EditorTabs';
@@ -33,7 +32,7 @@ import { DocumentTransfer } from './DocumentTransfer';
 import { loadEditorPreferences, saveEditorPreferences } from './contentDraft';
 import { ShowcaseJsonPanel } from './ShowcaseJsonPanel';
 
-export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ example: Example; sessions: ShowcaseSessions; siteTheme?: EditorSiteTheme }>) {
+export function ExampleEditor({ example, sessions, siteTheme, sourceReadOnly = true }: Readonly<{ example: Example; sessions: ShowcaseSessions; siteTheme?: EditorSiteTheme; sourceReadOnly?: boolean }>) {
     const [tab, setTab] = useState('Canvas');
     const [pendingSource, setPendingSource] = useState(false);
     const [sidebarControlsTarget, setSidebarControlsTarget] = useState<HTMLSpanElement | null>(null);
@@ -63,12 +62,10 @@ export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ examp
                 <DocumentTransfer editor={editor} exampleId={example.id} />
         </EditorCommandBar>
         <DraftStatus editor={editor} exampleId={example.id} />
-        <EditorSidebarLayout className="showcase-editor content-editor-columns" role="group" aria-label="Content composition" showRight={!preview} controlsTarget={sidebarControlsTarget} siteTheme={siteTheme}>
+        <EditorSidebarLayout className="showcase-editor content-editor-columns" role="group" aria-label="Content composition" showRight={!preview} controlsTarget={sidebarControlsTarget} siteTheme={siteTheme} layoutCanvas>
             <PageTree editor={editor} />
             <section className="example-canvas" aria-label="Live component preview">
                 <div className="nav nav-tabs editor-workspace-tabs">
-                    {tab === 'Canvas' && <EditorCanvasMenu fallbackWidth={<EditorViewportSelect label="Canvas width" value={editor.viewport} onChange={editor.setViewport}
-                        options={[{ id: 'fluid', label: 'Available' }, ...EDITOR_VIEWPORT_PRESETS.map(({width, label}) => ({ id: String(width), label, width })), ...(!EDITOR_VIEWPORT_PRESETS.some(({width}) => String(width) === editor.viewport) && editor.viewport !== 'fluid' ? [{ id: editor.viewport, label: `Custom (${editor.viewport}px)` }] : [])]} />} />}
                     <EditorTabs id={tabId} label="Content editor views" items={['Canvas', 'Settings', 'Source']} value={tab} onChange={setTab} />
                 </div>
                 <div className="editor-tab-content" role="tabpanel" id={`${tabId}-panel-Canvas`} aria-labelledby={`${tabId}-0`} hidden={tab !== 'Canvas'}>
@@ -80,7 +77,7 @@ export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ examp
                     <PageProperties editor={editor} />
                 </div>
                 <div className="editor-tab-content" role="tabpanel" id={`${tabId}-panel-Source`} aria-labelledby={`${tabId}-2`} hidden={tab !== 'Source'}>
-                    <ShowcaseJsonPanel key={editor.cancelRevision} editor={editor} active={tab === 'Source'} onDraftChange={setPendingSource} />
+                    <ShowcaseJsonPanel readOnly={sourceReadOnly} key={editor.cancelRevision} editor={editor} active={tab === 'Source'} onDraftChange={setPendingSource} />
                 </div>
             </section>
             <aside hidden={preview} ref={inspectorRef} className="component-inspector content-editor-inspector" aria-label="Component inspector">
@@ -92,6 +89,11 @@ export function ExampleEditor({ example, sessions, siteTheme }: Readonly<{ examp
                 {!selected && <p className="m-0">Select an element to edit its properties.</p>}
                 </div></EditorPanel>
             </aside>
+            <EditorStatusBar><nav aria-label="Project links" className="gallery-project-links d-flex flex-wrap gap-3">
+                <a href="https://github.com/SignalSafeSoftware/content-editor-react">Repository</a>
+                <a href="https://github.com/SignalSafeSoftware/content-editor-react/blob/main/docs/README.md">Documentation</a>
+                <a href="https://www.npmjs.com/package/@signalsafe/content-editor-react">npm</a>
+            </nav></EditorStatusBar>
         </EditorSidebarLayout>
     </section></InspectorDraftProvider>;
 }
@@ -110,12 +112,5 @@ export function App() {
         <main id="showcase-main" className="showcase-main" tabIndex={-1}>
             <CanvasThemeProvider editor="content"><ExampleEditor example={SANDSTONE_EXAMPLE} sessions={sessions} siteTheme={{themes: EDITOR_THEMES, theme, onThemeChange: value => { if (isEditorTheme(value)) setTheme(value); }, mode: siteMode, onModeChange: setSiteMode}} /></CanvasThemeProvider>
         </main>
-        <footer className="gallery-footer border-top">
-            <nav aria-label="Project links" className="d-flex flex-wrap gap-3">
-                <a href="https://github.com/SignalSafeSoftware/content-editor-react">Repository</a>
-                <a href="https://github.com/SignalSafeSoftware/content-editor-react/blob/main/docs/README.md">Documentation</a>
-                <a href="https://www.npmjs.com/package/@signalsafe/content-editor-react">npm</a>
-            </nav>
-        </footer>
     </>;
 }

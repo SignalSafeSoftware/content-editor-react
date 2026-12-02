@@ -45,13 +45,13 @@ function semanticEditorHtml(html: string): string {
     return document.body.innerHTML;
 }
 
-function MarkdownToolbar({ toolbarEnd }: Readonly<{ toolbarEnd?: ReactNode }>) {
+function MarkdownToolbar({ toolbarEnd, minimal }: Readonly<{ toolbarEnd?: ReactNode; minimal: boolean }>) {
     return <>
         <UndoRedo />
-        <BlockTypeSelect />
+        {minimal ? null : <BlockTypeSelect />}
         <BoldItalicUnderlineToggles />
         <CodeToggle />
-        <ListsToggle />
+        {minimal ? null : <ListsToggle />}
         <CreateLink />
         {toolbarEnd}
     </>;
@@ -63,6 +63,7 @@ export function MarkdownEditor({
     disabled,
     focusOnMount = false,
     hideLabel = false,
+    minimal = false,
     toolbarEnd,
     onChange,
     onHtmlChange,
@@ -72,12 +73,14 @@ export function MarkdownEditor({
     disabled?: boolean;
     focusOnMount?: boolean;
     hideLabel?: boolean;
+    /** Inline formatting only; omit block and list toolbar controls. */
+    minimal?: boolean;
     toolbarEnd?: ReactNode;
     onChange: (markdown: string) => void;
     onHtmlChange?: (html: string) => void;
 }>) {
     const canvasTheme = useCanvasTheme();
-    const toolbarContents = useCallback(() => <MarkdownToolbar toolbarEnd={toolbarEnd} />, [toolbarEnd]);
+    const toolbarContents = useCallback(() => <MarkdownToolbar toolbarEnd={toolbarEnd} minimal={minimal} />, [toolbarEnd, minimal]);
     const labelId = useId();
     const contrast=useRef<HTMLElement>(null);
     const portalClassName=`editor-text-${labelId.replace(/[^a-z0-9_-]/gi,'')}`;
@@ -94,7 +97,7 @@ export function MarkdownEditor({
             editor.current.setMarkdown(markdown);
     }, [markdown]);
     return (
-        <section ref={contrast} className="content-text-field mb-3" aria-labelledby={labelId}>
+        <section ref={contrast} className="content-text-field" aria-labelledby={labelId}>
             <span id={labelId} className={hideLabel ? 'visually-hidden' : 'form-label d-block'}>
                 {label}
             </span>

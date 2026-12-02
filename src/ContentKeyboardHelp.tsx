@@ -1,10 +1,13 @@
 import { EditorActionIcon } from './EditorActionIcon';
-import { useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { EditorToolbarTargetContext } from './EditorToolbarTargetContext';
+import { useContext, useState, type ReactNode } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 
 export function ContentKeyboardHelp({ children, active = true }: Readonly<{ children?: ReactNode; active?: boolean }>) {
     const [open, setOpen] = useState(false);
-    return <>
+    const target = useContext(EditorToolbarTargetContext);
+    const content = <>
         <Button size="sm" variant="outline-secondary" onClick={() => setOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><EditorActionIcon action="keyboard" /></Button>
         <Modal show={active && open} restoreFocus={active} onHide={() => setOpen(false)} aria-labelledby="content-keyboard-title" centered scrollable>
             <Modal.Header closeButton><Modal.Title id="content-keyboard-title">Keyboard shortcuts</Modal.Title></Modal.Header>
@@ -20,4 +23,5 @@ export function ContentKeyboardHelp({ children, active = true }: Readonly<{ chil
             <Modal.Footer><Button onClick={() => setOpen(false)}>Close</Button></Modal.Footer>
         </Modal>
     </>;
+    return target === undefined ? content : target ? createPortal(content, target) : null;
 }

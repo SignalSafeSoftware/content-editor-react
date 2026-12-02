@@ -223,3 +223,13 @@ For a restricted palette, use `policy.createFamily(type, parent, imageFactory)`
 after `policy.canContain(parent?.type, type)`. This uses the same policy for the
 starter and all its descendants. The standalone family helper retains its full
 catalog defaults for callers without a policy.
+
+### Shared editor chrome spacing
+
+`content-editor.css` defines the `--editor-panel-padding`, `--editor-panel-gap`,
+`--editor-column-gap`, `--editor-field-gap`, `--editor-label-gap`, row-padding,
+and border tokens on `.content-editor-shell`. Content and slide panels consume
+these tokens directly; the graph Bootstrap theme consumes the same values with
+standalone fallbacks. Field stacks own their gaps, so nested Markdown editors
+must not add Bootstrap margin utilities. Canvas-authored padding and selection
+outlines remain separate from editor chrome.

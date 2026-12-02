@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes } from 'react';
-import type { DropdownMenuProps } from 'react-bootstrap';
+import type { DropdownMenuProps } from 'react-bootstrap/DropdownMenu';
 import { useDropdownContrast, useDropdownElementRef } from './useDropdownContrast';
 
 const TEXT_STATES = [

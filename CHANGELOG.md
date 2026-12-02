@@ -1,3 +1,7 @@
+# content-editor-react 0.1.12 — 2026-12-02
+
+Unify 25/50/25 editor columns, fixed panel headers and visible body scrollbars; add minimal Markdown toolbars, shared layout menus and read-only source support.
+
 # Changes
 
 ## 0.1.11

@@ -6,6 +6,7 @@ interface JsonTextInstance {
     setText: (text: string) => void;
     destroy: () => void;
     resize?: () => void;
+    aceEditor?: { setReadOnly: (readOnly: boolean) => void };
 }
 interface JsonTextOptions {
     mode: 'code' | 'view';
@@ -24,6 +25,7 @@ export interface JsonTextEditorProps {
     value: string;
     onChange: (text: string) => void;
     disabled?: boolean;
+    readOnly?: boolean;
     ariaLabel?: string;
     describedBy?: string;
     invalid?: boolean;
@@ -33,6 +35,7 @@ export default function JsonTextEditor({
     value,
     onChange,
     disabled = false,
+    readOnly = false,
     ariaLabel = 'JSON editor',
     describedBy,
     invalid = false,
@@ -62,16 +65,17 @@ export default function JsonTextEditor({
         try {
             instance = new runtime.JSONEditor(host, {
                 mode: disabled ? 'view' : 'code',
-                modes: disabled ? undefined : ['code', 'tree', 'text'],
+                modes: disabled || readOnly ? undefined : ['code', 'tree', 'text'],
                 search: true,
-                history: !disabled,
-                onEditable: disabled ? () => false : undefined,
+                history: !disabled && !readOnly,
+                onEditable: disabled || readOnly ? () => false : undefined,
                 onModeChange: labelInputs,
                 onChange: () => {
                     const active = editor.getSnapshot();
-                    if (!disabled && active) latest.current.onChange(active.getText());
+                    if (!disabled && !readOnly && active) latest.current.onChange(active.getText());
                 },
             });
+            instance.aceEditor?.setReadOnly(disabled || readOnly);
             instance.setText(latest.current.value);
             editor.set(instance);
             labelInputs();
@@ -95,7 +99,7 @@ export default function JsonTextEditor({
             instance?.destroy();
             editor.set(null);
         };
-    }, [disabled, ariaLabel, editor]);
+    }, [disabled, readOnly, ariaLabel, editor]);
     useEffect(() => {
         const active = editor.getSnapshot();
         if (active && active.getText() !== value) active.setText(value);
@@ -120,8 +124,9 @@ export default function JsonTextEditor({
                     rows={24}
                     maxLength={4000000}
                     value={value}
-                    onChange={(event) => onChange(event.target.value)}
+                    onChange={(event) => { if (!readOnly) onChange(event.target.value); }}
                     disabled={disabled}
+                    readOnly={readOnly}
                 />
             )}
         </div>

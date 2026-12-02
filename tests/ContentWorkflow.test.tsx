@@ -74,19 +74,20 @@ it('adds a template without replacing the current page and previews it from Revi
     expect(screen.getByRole('button',{name:'Undo',exact:true})).toBeDisabled();
 });
 
-it('requires Source edits to be applied before Save or Review and discards them when restoring a checkpoint',()=>{
+it('keeps Source read-only and restores authored changes from the saved checkpoint',()=>{
     openEditor();fireEvent.click(screen.getByRole('button',{name:'Save draft',exact:true}));
+    rename('Changed page');
     fireEvent.click(screen.getByRole('tab',{name:'Source',exact:true}));
-    fireEvent.change(screen.getByRole('textbox',{name:'Component JSON',exact:true}),{target:{value:'{unfinished'}});
-    expect(screen.getByRole('button',{name:'Save draft',exact:true})).toBeDisabled();
-    expect(screen.getByRole('button',{name:'Review',exact:true})).toBeDisabled();
-    expect(screen.getByRole('button',{name:'Cancel',exact:true})).toBeEnabled();
+    const source=screen.getByRole('textbox',{name:'Component JSON',exact:true});
+    expect(source).toHaveAttribute('readonly');
+    fireEvent.change(source,{target:{value:'{unfinished'}});
+    expect(screen.getByRole('button',{name:'Save draft',exact:true})).toBeEnabled();
+    expect(screen.getByRole('button',{name:'Review',exact:true})).toBeEnabled();
+    expect(screen.queryByRole('button',{name:'Apply JSON',exact:true})).toBeNull();
     vi.spyOn(window,'confirm').mockReturnValue(true);
     fireEvent.click(screen.getByRole('button',{name:'Cancel',exact:true}));
-    fireEvent.click(screen.getByRole('tab',{name:'Source',exact:true}));
-    expect(screen.getByRole('textbox',{name:'Component JSON',exact:true})).not.toHaveValue('{unfinished');
-    expect(screen.queryByRole('button',{name:'Apply JSON',exact:true})).toBeNull();
-    expect(screen.getByRole('button',{name:'Save draft',exact:true})).toBeEnabled();
+    settings();
+    expect(screen.getByRole('textbox',{name:'Page name',exact:true})).not.toHaveValue('Changed page');
 });
 
 it('keeps an invalid recovery draft untouched even when a checkpoint and unapplied Source changes exist',()=>{

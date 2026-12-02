@@ -1,5 +1,6 @@
 // Fixture selector for reusable ExampleEditor integration tests; production has no example navigation.
 import { useEffect, useState } from 'react';
+import { CanvasThemeProvider } from '@signalsafe/content-editor-react/CanvasTheme';
 import { ExampleEditor } from '../showcase/App';
 import { CATEGORIES, EXAMPLES } from '../showcase/catalog';
 import { loadEditorPreferences, saveEditorPreferences } from '../showcase/contentDraft';
@@ -30,7 +31,7 @@ export function ShowcaseEditorHost() {
                 </section>)}
             </nav>
             <main id="showcase-main" className="showcase-main" tabIndex={-1}>
-                {example && <ExampleEditor key={example.id} example={example} sessions={sessions} />}
+                {example && <CanvasThemeProvider key={example.id} editor="content"><ExampleEditor sourceReadOnly={false} example={example} sessions={sessions} /></CanvasThemeProvider>}
                 <section className="coverage-note" aria-label="Reference coverage">
                     <h2 className="h6">About these examples</h2>
                     <p className="small mb-2">Inspired by the Bootswatch Sandstone component reference and rendered by @signalsafe/content-editor-react. Use the side menu to choose content to edit. Drafts are saved in this browser and restored after reload. Export JSON to keep a separate copy. Switching examples preserves edits and undo history.</p>
