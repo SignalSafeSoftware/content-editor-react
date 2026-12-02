@@ -226,7 +226,7 @@ test('content panels use shared spacing and border tokens', async ({ page }) => 
     const fields = page.locator('.editor-panel-fields:visible').first();
     await expect(fields).toHaveCSS('padding-left', '12px');
     await expect(fields).toHaveCSS('gap', '12px');
-    await page.screenshot({ path: '/private/tmp/content-shared-spacing.png' });
+    await page.screenshot({ path: '/tmp/content-shared-spacing.png' });
     await page.setViewportSize({ width: 430, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
@@ -240,7 +240,7 @@ test('content editor uses 25 50 25 columns', async ({ page }) => {
     expect(widths).toHaveLength(3);
     expect(widths[0]).toBeCloseTo(widths[2] ?? 0, 0);
     expect(widths[1]).toBeCloseTo((widths[0] ?? 0) * 2, 0);
-    await page.screenshot({ path: '/private/tmp/content-columns-25-50-25.png' });
+    await page.screenshot({ path: '/tmp/content-columns-25-50-25.png' });
 });
 
 test('content panel bodies keep visible scrollbars beneath fixed headers', async ({ page }) => {
@@ -261,5 +261,5 @@ test('content panel bodies keep visible scrollbars beneath fixed headers', async
         await expect.poll(() => body.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
         expect(await header.boundingBox()).toEqual(before);
     }
-    await page.screenshot({ path: '/private/tmp/content-fixed-panel-headers.png' });
+    await page.screenshot({ path: '/tmp/content-fixed-panel-headers.png' });
 });
