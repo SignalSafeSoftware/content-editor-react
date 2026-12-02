@@ -129,3 +129,35 @@ it('bounds the status bar to its host columns and resizes the available workspac
     act(() => { window.dispatchEvent(new Event('resize')); });
     expect(footer?.style.insetInlineStart).toBe('calc(70px - var(--editor-status-inset, 0px))');
 });
+
+it('keeps vertical scrolling visible and keyboard accessible on overlay-scrollbar systems', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(1200);
+    render(<EditorCanvasScroll viewport="fluid" aria-label="Canvas"><div /></EditorCanvasScroll>);
+    const scroll = screen.getByLabelText('Canvas');
+    const bar = screen.getByRole('scrollbar', {name: 'Canvas vertical scroll'});
+    expect(bar).toHaveAttribute('aria-controls', scroll.id);
+    expect(bar).toHaveAttribute('aria-orientation', 'vertical');
+    scroll.scrollLeft = 125;
+    fireEvent.keyDown(bar, {key: 'ArrowDown'});
+    expect(scroll.scrollTop).toBe(40);
+    fireEvent.keyDown(bar, {key: 'PageDown'});
+    expect(scroll.scrollTop).toBe(340);
+    fireEvent.keyDown(bar, {key: 'End'});
+    expect(scroll.scrollTop).toBe(900);
+    expect(scroll.scrollLeft).toBe(125);
+    scroll.scrollTop = 200;
+    fireEvent.scroll(scroll);
+    expect(bar).toHaveAttribute('aria-valuenow', '200');
+    fireEvent.keyDown(bar, {key: 'Home'});
+    expect(scroll.scrollTop).toBe(0);
+});
+
+it('retains a visible native vertical scrollbar without adding a duplicate', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(1200);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(614);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600);
+    render(<EditorCanvasScroll viewport="fluid" aria-label="Canvas"><div /></EditorCanvasScroll>);
+    expect(screen.queryByRole('scrollbar', {name: 'Canvas vertical scroll'})).not.toBeInTheDocument();
+});

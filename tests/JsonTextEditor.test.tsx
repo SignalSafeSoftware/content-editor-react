@@ -73,3 +73,25 @@ it('labels the new textarea after switching editor modes', () => {
     switchMode();
     expect(screen.getByRole('textbox', { name: 'Lesson content JSON' })).toBeInTheDocument();
 });
+
+it('keeps the full code editor read-only and ignores change callbacks', () => {
+    const setReadOnly = vi.fn();
+    const changed = vi.fn();
+    let notify = () => {};
+    class Editor {
+        aceEditor = { setReadOnly };
+        constructor(_host: HTMLElement, options: { mode: string; modes?: readonly string[]; onChange: () => void }) {
+            expect(options.mode).toBe('code');
+            expect(options.modes).toBeUndefined();
+            notify = options.onChange;
+        }
+        getText = () => '{}';
+        setText = vi.fn();
+        destroy = vi.fn();
+    }
+    Reflect.set(globalThis, 'JSONEditor', Editor);
+    render(<JsonTextEditor value="{}" onChange={changed} readOnly />);
+    expect(setReadOnly).toHaveBeenCalledWith(true);
+    notify();
+    expect(changed).not.toHaveBeenCalled();
+});

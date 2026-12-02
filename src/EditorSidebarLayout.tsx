@@ -1,11 +1,12 @@
+import { EditorToolbarTargetContext } from './EditorToolbarTargetContext';
 import {useEditorControlContrast} from './useEditorControlContrast';
 import { EditorStatusBarContext } from './EditorStatusBarContext';
 import { EditorLayoutMenu, type EditorSiteTheme } from './EditorLayoutMenu';
 import { createPortal } from 'react-dom';
-import { useId, useLayoutEffect, useState, useRef, useCallback, type HTMLAttributes } from 'react';
+import { useId, useLayoutEffect, useState, useRef, useCallback, type HTMLAttributes, type ReactNode } from 'react';
 
 /** Keeps disclosure controls mounted while each sidebar and its editing state stay intact. */
-export function EditorSidebarLayout({ children, className = '', showRight = true, controlsTarget, siteTheme, ...attributes }: HTMLAttributes<HTMLDivElement> & {showRight?: boolean; controlsTarget?: HTMLElement | null; siteTheme?: EditorSiteTheme}) {
+export function EditorSidebarLayout({ children, className = '', showRight = true, controlsTarget, siteTheme, layoutCanvas, layoutActions, ...attributes }: HTMLAttributes<HTMLDivElement> & {showRight?: boolean; controlsTarget?: HTMLElement | null; siteTheme?: EditorSiteTheme; layoutCanvas?: boolean; layoutActions?: ReactNode}) {
     const id = useId();
     const contrast=useRef<HTMLDivElement>(null);
     const statusContrast=useRef<HTMLElement | null>(null);
@@ -41,11 +42,11 @@ export function EditorSidebarLayout({ children, className = '', showRight = true
             window.removeEventListener('resize', measure);
         };
     }, [statusTarget]);
-    return <EditorStatusBarContext.Provider value={statusTarget}><div {...attributes} ref={contrast} id={id} className={className} data-left-collapsed={!left} data-right-collapsed={!showRight || !right}>
-        {controlsTarget && createPortal(<EditorLayoutMenu compact site={siteTheme} panels={{left, right, showRight, controls: id, toggleLeft: () => setLeft(value => !value), toggleRight: () => setRight(value => !value)}} />, controlsTarget)}
+    return <EditorToolbarTargetContext.Provider value={controlsTarget}><EditorStatusBarContext.Provider value={statusTarget}><div {...attributes} ref={contrast} id={id} className={className} data-left-collapsed={!left} data-right-collapsed={!showRight || !right}>
+        {controlsTarget && createPortal(<EditorLayoutMenu compact site={siteTheme} canvas={layoutCanvas} panels={{left, right, showRight, controls: id, toggleLeft: () => setLeft(value => !value), toggleRight: () => setRight(value => !value)}}>{layoutActions}</EditorLayoutMenu>, controlsTarget)}
         {children}
     </div>
         <div className="editor-page-status-spacer" aria-hidden="true" style={{height: statusHeight}} />
         <footer ref={setStatus} className="editor-page-statusbar" />
-    </EditorStatusBarContext.Provider>;
+    </EditorStatusBarContext.Provider></EditorToolbarTargetContext.Provider>;
 }

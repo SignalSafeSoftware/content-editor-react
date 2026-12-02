@@ -45,3 +45,13 @@ it('preserves native button styling and toggle semantics', () => {
     fireEvent.click(toggle);
     expect(click).toHaveBeenCalledOnce();
 });
+
+it('appends host layout actions after a divider and invokes them', async () => {
+    const run=vi.fn();
+    render(<EditorLayoutMenu><button type="button" role="menuitem" onClick={run}>Reset view</button></EditorLayoutMenu>);
+    fireEvent.click(screen.getByRole('button',{name:'Layout'}));
+    const menu=await screen.findByRole('menu',{name:'Layout'});
+    expect(menu.querySelector('hr')).not.toBeNull();
+    fireEvent.click(within(menu).getByRole('menuitem',{name:'Reset view'}));
+    expect(run).toHaveBeenCalledOnce();
+});

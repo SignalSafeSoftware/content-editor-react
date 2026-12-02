@@ -3,7 +3,7 @@ import { MAX_PAGE_COMPONENTS, parseContentDocument } from './contentDocument';
 import JsonTextEditor from '@signalsafe/content-editor-react/JsonTextEditor';
 import type { ShowcaseEditor } from './useShowcaseEditor';
 
-export function ShowcaseJsonPanel({ editor, active, onDraftChange }: Readonly<{ editor: ShowcaseEditor; active: boolean; onDraftChange?: (pending: boolean) => void }>) {
+export function ShowcaseJsonPanel({ editor, active, onDraftChange, readOnly = false }: Readonly<{ editor: ShowcaseEditor; active: boolean; readOnly?: boolean; onDraftChange?: (pending: boolean) => void }>) {
     const current = JSON.stringify(editor.document, null, 2);
     const [draft, setDraft] = useState<Readonly<{ text: string; base: string }> | null>(null);
     const [error, setError] = useState('');
@@ -22,7 +22,7 @@ export function ShowcaseJsonPanel({ editor, active, onDraftChange }: Readonly<{ 
     return <section className="json-panel json-editor-embedded-in-panel" aria-label="Content JSON">
         {error && <p role="alert" className="text-danger">{error}</p>}
         {stale && <p role="alert" className="text-warning-emphasis">Content changed after JSON editing started. Cancel your JSON changes to load the latest content.</p>}
-        {active && <JsonTextEditor ariaLabel="Component JSON" value={draft?.text ?? current} disabled={editor.preview} invalid={Boolean(error)} onChange={text => {
+        {active && <JsonTextEditor readOnly={readOnly} ariaLabel="Component JSON" value={draft?.text ?? current} disabled={editor.preview} invalid={Boolean(error)} onChange={text => {
             if (text === current) setError('');
             setDraft(previous => text === current ? null : { text, base: previous?.base ?? current });
         }} />}

@@ -13,7 +13,7 @@ function nextMenuIndex(key: string, current: number, last: number): number | und
 }
 
 /** Native menu styling with explicit submenu keyboard navigation and viewport-aware positioning. */
-export function EditorSubmenu({ label, menuLabel, parentOpen, open, onToggle, children }: Readonly<{label: string; menuLabel: string; parentOpen: boolean; open: boolean; onToggle: (open: boolean) => void; children: ReactNode}>) {
+export function EditorSubmenu({ label, menuLabel, toggleLabel, parentOpen, open, onToggle, children }: Readonly<{label: string; menuLabel: string; toggleLabel?: string; parentOpen: boolean; open: boolean; onToggle: (open: boolean) => void; children: ReactNode}>) {
     const toggle = useRef<HTMLButtonElement>(null);
     const menu = useRef<HTMLDivElement>(null);
     const focusFirst = useRef(false);
@@ -34,7 +34,7 @@ export function EditorSubmenu({ label, menuLabel, parentOpen, open, onToggle, ch
         }
     }
     return <Dropdown drop="start" show={open && parentOpen} onToggle={onToggle} className="editor-submenu" onKeyDown={key}>
-        <Dropdown.Toggle ref={toggle} as="button" type="button" className="dropdown-item" role="menuitem" aria-haspopup="menu" onKeyDown={event => {
+        <Dropdown.Toggle ref={toggle} as="button" type="button" className="dropdown-item" role="menuitem" aria-label={toggleLabel} aria-haspopup="menu" onKeyDown={event => {
             if (event.key === 'ArrowRight') {
                 event.preventDefault(); event.stopPropagation();
                 if (open) menu.current?.querySelector<HTMLElement>('.dropdown-item:not(.disabled)')?.focus();

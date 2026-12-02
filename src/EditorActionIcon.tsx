@@ -1,7 +1,7 @@
 // Bootstrap Icons, matching DeliveryPlus editor controls (MIT license).
 const paths = {
     data: ['M2 1h8l4 4v10H2zm1 1v12h10V6H9V2zm7 .7V5h2.3z', 'M4 8h7v1H4zm0 3h7v1H4z'],
-    slides: ['M1 1h14v11H9v2h3v1H4v-1h3v-2H1zm1 1v9h12V2z'],
+    slides: ['M2.5 3.5a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1zm2-2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zM0 13a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 16 13V6a1.5 1.5 0 0 0-1.5-1.5h-13A1.5 1.5 0 0 0 0 6zm1.5.5A.5.5 0 0 1 1 13V6a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5z'],
     details: ['M3 1h10v14H3zm1 1v12h8V2zm1 2h6v1H5zm0 3h6v1H5zm0 3h4v1H5z'],
     review: ['M2 1h9l3 3v11H2zm1 1v12h10V5H10V2z', 'M5 8l2 2 4-4 .7.7L7 11.4 4.3 8.7z'],
     save: ['M1 1h12l2 2v12H1zm1 1v12h12V3.4L12.6 2H12v4H4V2zm3 0v3h6V2zm0 6h6v5H5zm1 1v3h4V9z'],

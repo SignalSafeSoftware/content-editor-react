@@ -45,14 +45,14 @@ async function chooseSiteAppearance(page: Page, theme: string, mode: 'light' | '
 async function expectTabRow(page: Page, dark: boolean) {
     const row = page.locator('.editor-workspace-tabs');
     const controls = row.locator('button');
-    await expect(controls).toHaveCount(4);
+    await expect(controls).toHaveCount(3);
     const metrics = await controls.evaluateAll(elements => elements.map(element => {
         const rect = element.getBoundingClientRect();
         return {name: element.getAttribute('aria-label') ?? element.textContent, left: rect.left, right: rect.right, top: rect.top, height: rect.height, background: getComputedStyle(element).backgroundColor};
     }));
-    expect(metrics.map(item => item.name)).toEqual(['Canvas settings', 'Canvas', 'Settings', 'Source']);
+    expect(metrics.map(item => item.name)).toEqual(['Canvas', 'Settings', 'Source']);
     const first = metrics[0];
-    if (!first) throw new Error('Canvas dropdown is required');
+    if (!first) throw new Error('Canvas tab is required');
     for (const item of metrics) {
         expect(item.top).toBeCloseTo(first.top, 0);
         expect(item.height).toBeCloseTo(first.height, 0);
@@ -112,95 +112,154 @@ for (const theme of EDITOR_THEMES) {
     }
 }
 
-test('gallery Canvas owns its sole preferences menu and Data preserves transfer availability', async ({ page }) => {
-    await page.goto('/');
-    const canvas = page.getByRole('button', { name: 'Canvas settings', exact: true });
-    await expect(canvas).toHaveClass(/nav-link/);
-    await canvas.click();
-    await expect(page.getByLabel('Canvas theme', { exact: true })).toBeVisible();
-    await expect(page.getByLabel('Canvas variant', { exact: true })).toBeVisible();
-    await expect(page.getByLabel('Canvas width', { exact: true })).toHaveCount(1);
-    await page.getByLabel('Canvas width', { exact: true }).selectOption('375');
-    await expect(page.locator('.preview-surface')).toHaveAttribute('data-viewport', '375');
+async function chooseCanvas(page: Page, name: string, choice: string) {
+    const layout = page.getByRole('button', {name: 'Layout', exact: true});
+    if (await layout.getAttribute('aria-expanded') !== 'true') await layout.click();
+    await page.getByRole('menuitem', {name, exact: true}).click();
+    await page.getByRole('menu', {name, exact: true}).getByRole('menuitemradio', {name: choice, exact: true}).click();
     await page.keyboard.press('Escape');
-    await page.getByRole('tab', { name: 'Settings', exact: true }).click();
-    await expect(page.getByRole('group', { name: 'Page settings', exact: true })).toBeVisible();
-    await expect(canvas).toHaveCount(0);
-    for (const field of ['Canvas theme', 'Canvas variant', 'Canvas width']) {
-        await expect(page.getByLabel(field, { exact: true })).toHaveCount(0);
-    }
-    const data = page.getByRole('button', { name: 'Data', exact: true });
-    await data.click();
-    await expect(page.getByRole('menuitem', { name: 'Import JSON', exact: true })).toBeEnabled();
-    await expect(page.getByRole('menuitem', { name: 'Export JSON', exact: true })).toBeEnabled();
-    await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Preview', exact: true }).click();
-    await data.click();
-    await expect(page.getByRole('menuitem', { name: 'Import JSON', exact: true })).toBeDisabled();
-    await expect(page.getByRole('menuitem', { name: 'Export JSON', exact: true })).toBeEnabled();
-});
-
-test('Canvas preferences remain reachable inside the viewport at enlarged text', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 700 });
-    await page.goto('/');
-    await page.addStyleTag({ content: 'html {font-size:200%;}' });
-    await expectToolbarGeometry(page, COMMAND_HEIGHT * 2);
-    const toggle = page.getByRole('button', { name: 'Canvas settings', exact: true });
-    await toggle.click();
-    await expect.poll(async () => page.locator('.editor-canvas-menu-fields').evaluate(menu => {
-        const bounds = menu.getBoundingClientRect();
-        return menu.parentElement === document.body && bounds.top >= 0 && bounds.left >= 0 && bounds.bottom <= innerHeight && bounds.right <= innerWidth;
-    })).toBe(true);
-    await page.getByLabel('Canvas width', { exact: true }).selectOption('375');
-    await expect(page.locator('.preview-surface')).toHaveAttribute('data-viewport', '375');
-    await page.keyboard.press('Escape');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('.editor-canvas-menu-fields')).not.toBeVisible();
-});
-
-async function chooseNextCanvasTheme(page: Page) {
-    const theme = page.getByLabel('Canvas theme', { exact: true });
-    const nextTheme = await theme.locator('option').nth(1).textContent();
-    if (!nextTheme) throw new Error('Canvas theme requires a second native option');
-    await theme.evaluate(element => {
-        element.addEventListener('keydown', event => {
-            queueMicrotask(() => element.setAttribute('data-native-arrow-prevented', String(event.defaultPrevented)));
-        }, {once: true});
-    });
-    await page.keyboard.press('ArrowDown');
-    await expect(theme).toHaveAttribute('data-native-arrow-prevented', 'false');
-    // Native pickers differ in whether ArrowDown opens a popup; typeahead and Enter commit the choice.
-    await page.keyboard.press(nextTheme.charAt(0).toLowerCase());
-    await page.keyboard.press('Enter');
-    await expect(theme).toHaveValue(nextTheme);
 }
 
-for (const openKey of ['Enter', 'ArrowDown'] as const) {
-    test(`Canvas preferences support native form keyboard navigation after ${openKey} opening`, async ({ page }) => {
+test('Layout owns canvas preferences and project links share the selection status bar', async ({page}) => {
+    await page.goto('/');
+    await expect(page.getByRole('button', {name: 'Canvas settings', exact: true})).toHaveCount(0);
+    await chooseCanvas(page, 'Canvas width', 'xs (<576px)');
+    await expect(page.getByRole('menuitem', {name: 'Site width', exact: true})).toHaveCount(0);
+    await expect(page.locator('.preview-surface')).toHaveAttribute('data-viewport', '375');
+    await page.getByRole('tab', {name: 'Settings', exact: true}).click();
+    await expect(page.getByRole('group', {name: 'Page settings', exact: true})).toBeVisible();
+    await expect(page.getByRole('combobox', {name: /Canvas/})).toHaveCount(0);
+    const footer = page.locator('.editor-page-statusbar');
+    await expect(footer).toHaveCount(1);
+    await expect(page.locator('.gallery-footer')).toHaveCount(0);
+    for (const name of ['Repository', 'Documentation', 'npm']) await expect(footer.getByRole('link', {name, exact: true})).toBeInViewport();
+    await page.getByRole('tab', {name: 'Canvas', exact: true}).click();
+    await expect(footer.getByRole('navigation', {name: 'Component selection', exact: true})).toBeVisible();
+    const data = page.getByRole('button', {name: 'Data', exact: true});
+    await data.click();
+    await expect(page.getByRole('menuitem', {name: 'Import JSON', exact: true})).toBeEnabled();
+    await expect(page.getByRole('menuitem', {name: 'Export JSON', exact: true})).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', {name: 'Preview', exact: true}).click();
+    await data.click();
+    await expect(page.getByRole('menuitem', {name: 'Import JSON', exact: true})).toBeDisabled();
+    await expect(page.getByRole('menuitem', {name: 'Export JSON', exact: true})).toBeEnabled();
+});
+
+test('Canvas submenu choices stay inside the viewport at enlarged text', async ({page}) => {
+    await page.setViewportSize({width: 1280, height: 900});
+    await page.goto('/');
+    await page.addStyleTag({content: 'html {font-size:200%;}'});
+    await expectToolbarGeometry(page, COMMAND_HEIGHT * 2);
+    await page.getByRole('button', {name: 'Layout', exact: true}).click();
+    await page.getByRole('menuitem', {name: 'Canvas width', exact: true}).click();
+    await expect.poll(() => page.getByRole('menu', {name: 'Canvas width', exact: true}).evaluate(element => {
+        const r = element.getBoundingClientRect();
+        return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+    })).toBe(true);
+});
+
+for (const key of ['Enter', 'ArrowDown']) {
+    test(`Layout canvas submenus support keyboard navigation after ${key}`, async ({page}) => {
         await page.goto('/');
-        const toggle = page.getByRole('button', { name: 'Canvas settings', exact: true });
+        const toggle = page.getByRole('button', {name: 'Layout', exact: true});
         await toggle.focus();
-        await page.keyboard.press(openKey);
-        const theme = page.getByLabel('Canvas theme', { exact: true });
-        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-        await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Canvas theme');
-        await expect(theme).toBeFocused();
-        await page.keyboard.press('Tab');
-        await expect(page.getByLabel('Canvas variant', { exact: true })).toBeFocused();
-        await page.keyboard.press('Shift+Tab');
-        await expect(theme).toBeFocused();
+        await page.keyboard.press(key);
+        const canvas = page.getByRole('menuitem', {name: 'Canvas theme', exact: true});
+        await canvas.focus();
+        await page.keyboard.press('ArrowRight');
+        const first = page.getByRole('menu', {name: 'Canvas theme', exact: true}).getByRole('menuitemradio', {name: 'Sandstone', exact: true});
+        await expect(first).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(canvas).toBeFocused();
         await page.keyboard.press('Escape');
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-        await expect(toggle).toBeFocused();
     });
 }
 
-test('Canvas preference selects preserve native arrow and typeahead choice commitment', async ({ page }) => {
+test('canvas theme and variant choices remain independent from the site', async ({page}) => {
     await page.goto('/');
-    const toggle = page.getByRole('button', { name: 'Canvas settings', exact: true });
-    await toggle.click();
-    const theme = page.getByLabel('Canvas theme', { exact: true });
-    await theme.focus();
-    await chooseNextCanvasTheme(page);
+    await chooseSiteAppearance(page, 'Sandstone', 'light');
+    await chooseCanvas(page, 'Canvas theme', 'Flatly');
+    await chooseCanvas(page, 'Canvas variant', 'Dark');
+    await expect(page.locator('.preview-surface')).toHaveAttribute('data-canvas-theme', 'Flatly');
+    await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'light');
+    await expect(page.locator('style[data-site-theme]')).toHaveAttribute('data-site-theme', 'Sandstone');
 });
 
+test('overflowing canvas keeps both scroll directions visible and usable', async ({page}) => {
+    await page.goto('/');
+    await chooseCanvas(page, 'Canvas width', 'xxl (1400px)');
+    const canvas = page.getByRole('region', {name: 'Page canvas', exact: true});
+    await expect.poll(() => canvas.evaluate(element => element.scrollHeight > element.clientHeight && element.scrollWidth > element.clientWidth)).toBe(true);
+    for (const axis of ['horizontal', 'vertical'] as const) {
+        const bar = page.getByRole('scrollbar', {name: `Canvas ${axis} scroll`, exact: true});
+        if (await bar.count()) {
+            await expect(bar).toBeVisible();
+            await bar.press('End');
+            await expect.poll(() => canvas.evaluate((element, direction) => direction === 'horizontal' ? element.scrollLeft : element.scrollTop, axis)).toBeGreaterThan(0);
+        } else {
+            expect(await canvas.evaluate((element, direction) => element instanceof HTMLElement ? (direction === 'horizontal' ? element.offsetHeight - element.clientHeight : element.offsetWidth - element.clientWidth) : 0, axis)).toBeGreaterThan(1);
+        }
+    }
+});
+
+test('Source uses the full JSON editor in read-only mode', async ({page}) => {
+    await page.goto('/');
+    await page.getByRole('tab', {name: 'Source', exact: true}).click();
+    const editor = page.getByRole('application', {name: 'Component JSON', exact: true});
+    await expect(editor.locator('.jsoneditor .ace_editor')).toBeVisible();
+    const before = await editor.locator('.ace_content').innerText();
+    await editor.locator('.ace_text-input').press('x');
+    await expect.poll(() => editor.locator('.ace_content').innerText()).toBe(before);
+    await expect(page.getByRole('toolbar', {name: 'Source actions'})).toHaveCount(0);
+});
+
+test('content panels use shared spacing and border tokens', async ({ page }) => {
+    await page.goto('/');
+    const panel = page.locator('.editor-panel:visible').first();
+    await expect(panel).toHaveCSS('border-top-width', '1px');
+    const header = panel.locator('summary').first();
+    await expect(header).toHaveCSS('padding-top', '8px');
+    await expect(header).toHaveCSS('padding-left', '12px');
+    await page.getByRole('tab', { name: 'Settings', exact: true }).click();
+    const fields = page.locator('.editor-panel-fields:visible').first();
+    await expect(fields).toHaveCSS('padding-left', '12px');
+    await expect(fields).toHaveCSS('gap', '12px');
+    await page.screenshot({ path: '/private/tmp/content-shared-spacing.png' });
+    await page.setViewportSize({ width: 430, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+
+test('content editor uses 25 50 25 columns', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const columns = page.locator('.content-editor-columns').first();
+    const widths = await columns.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').map(Number.parseFloat));
+    expect(widths).toHaveLength(3);
+    expect(widths[0]).toBeCloseTo(widths[2] ?? 0, 0);
+    expect(widths[1]).toBeCloseTo((widths[0] ?? 0) * 2, 0);
+    await page.screenshot({ path: '/private/tmp/content-columns-25-50-25.png' });
+});
+
+test('content panel bodies keep visible scrollbars beneath fixed headers', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 720 });
+    await page.goto('/');
+    for (const selector of ['.component-outline', '.content-editor-inspector']) {
+        const sidebar = page.locator(selector).first();
+        await expect(sidebar).toHaveCSS('overflow-y', 'hidden');
+        const panel = sidebar.locator('.editor-panel').first();
+        const body = panel.locator('.editor-panel-content').first();
+        const header = panel.locator('summary').first();
+        await expect(body).toHaveCSS('overflow-y', 'scroll');
+        await expect(body).toHaveCSS('scrollbar-gutter', 'stable');
+        expect(await body.evaluate(element => getComputedStyle(element, '::-webkit-scrollbar').width)).toBe('14px');
+        await body.evaluate(element => { const fixture = document.createElement('div'); fixture.style.height = '1200px'; fixture.textContent = 'Overflow fixture'; element.append(fixture); });
+        const before = await header.boundingBox();
+        await body.evaluate(element => { element.scrollTop = 200; });
+        await expect.poll(() => body.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+        expect(await header.boundingBox()).toEqual(before);
+    }
+    await page.screenshot({ path: '/private/tmp/content-fixed-panel-headers.png' });
+});

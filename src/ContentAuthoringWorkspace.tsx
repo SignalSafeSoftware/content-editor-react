@@ -57,7 +57,7 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
  previewViewport,onViewportChange,onCopyBlock,onOverflowChange,timelineOverlay,
  validate,parse,policy,coreTypes,createBlock,extension,paletteLabel,actions,
  renderCanvas,renderImagePicker,renderBlockFields,settingsTitle,settingsExtra,
- viewport,transitionFrames,transitionName,focusIssueField,maxBlocks,titleField,
+ viewport,transitionFrames,transitionName,focusIssueField,maxBlocks,titleField,canvasMenu=true,
 }: Readonly<{
  properties?: ReactNode; jsonEditor?: ReactNode; addOpen:boolean; onCloseAdd:()=>void;
  data:CanvasData<Root>; slideId:string; onChange:(data:CanvasData<Root>,label?:string,group?:string)=>void;
@@ -73,7 +73,7 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
  renderCanvas:(state:ContentCanvasRenderState<Root>)=>ReactNode;
  renderImagePicker?:(hasImage:boolean,onSelect:(src:string)=>void)=>ReactNode;
  renderBlockFields?:(block:ContentBlock,state:{data:CanvasData<Root>;change:Change<Root>;slideId:string})=>ReactNode;
- settingsTitle:string; settingsExtra?:ReactNode;
+ settingsTitle:string; settingsExtra?:ReactNode; canvasMenu?:boolean;
  viewport:{defaultValue:Viewport;width:(value:Viewport)=>number|undefined;control:(value:Viewport,onChange:(value:Viewport)=>void)=>ReactNode};
  transitionFrames?:Keyframe[]; transitionName?:string;
  focusIssueField?:(element:HTMLElement,field?:string)=>HTMLElement|null|undefined;
@@ -283,7 +283,7 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
                     treeTarget,
                 )}
             <div className="nav nav-tabs editor-workspace-tabs">
-            {active && !readOnly && tab === 'Canvas' && <EditorCanvasMenu fallbackWidth={viewport.control(canvasWidth, setCanvasWidth)} />}
+            {canvasMenu && active && !readOnly && tab === 'Canvas' && <EditorCanvasMenu fallbackWidth={viewport.control(canvasWidth, setCanvasWidth)} />}
             <EditorTabs id={tabId} label="Slide editor views" items={tabs} value={tab} panelId={`${tabId}-panel`}
                 onChange={name => {
                     setError('');

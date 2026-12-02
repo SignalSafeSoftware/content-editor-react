@@ -13,6 +13,13 @@ vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({ MarkdownEdit
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); });
 
+async function narrowCanvas() {
+    await act(async () => { fireEvent.click(screen.getByRole('button', {name: 'Layout', exact: true})); });
+    await act(async () => { fireEvent.click(screen.getByRole('menuitem', {name: 'Canvas width', exact: true})); });
+    await act(async () => { fireEvent.click(within(screen.getByRole('menu', {name: 'Canvas width', exact: true})).getByRole('menuitemradio', {name: 'xs (<576px)', exact: true})); });
+    await act(async () => { fireEvent.keyDown(screen.getByRole('button', {name: 'Layout', exact: true}), {key: 'Escape'}); });
+}
+
 it.each(EXAMPLES)('creates a canonical, independent $title example with valid ownership', example => {
     const blocks = example.create();
     expect(validTree(blocks)).toBe(true);
@@ -51,9 +58,7 @@ it('edits a real preview through the inspector, exposes JSON and undoes the auth
     fireEvent.click(screen.getByRole('tab', { name: 'Source' }));
     expect(within(preview).getByRole('textbox', { name: 'Component JSON' })).toHaveTextContent('"variant": "danger"');
     fireEvent.click(screen.getByRole('tab', { name: 'Canvas' }));
-    await act(async () => { fireEvent.click(screen.getByRole('button', {name:'Canvas settings'})); });
-    await act(async () => { fireEvent.change(screen.getByRole('combobox', { name: 'Canvas width' }), { target: { value: '375' } }); });
-    await act(async () => { fireEvent.keyDown(screen.getByRole('combobox', { name: 'Canvas width' }), {key:'Escape'}); });
+    await narrowCanvas();
     expect(preview.querySelector('.preview-surface')).toHaveStyle({ width: '375px' });
     expect(screen.queryByRole('button', { name: 'Reset page' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Undo', exact: true }));
@@ -624,15 +629,10 @@ it('rejects an asynchronous import if authored content changed while reading the
     expect(screen.getByRole('textbox', { name: 'Page name' })).toHaveValue('Edited while reading');
 });
 
-it('keeps gallery canvas preferences beside Canvas and presents Data as an outlined icon menu', async () => {
+it('keeps gallery canvas preferences in Layout and presents Data as an outlined icon menu', async () => {
     render(<App />);
-    const canvasMenu = screen.getByRole('button', {name:'Canvas settings'});
-    expect(canvasMenu.closest('.editor-workspace-tabs')).toContainElement(screen.getByRole('tablist', {name:'Content editor views'}));
-    expect(screen.queryByRole('combobox', {name:'Canvas width'})).not.toBeInTheDocument();
-    fireEvent.click(canvasMenu);
-    expect(screen.getByRole('combobox', {name:'Canvas width'})).toBeVisible();
-    expect(screen.getAllByRole('combobox', {name:'Canvas width'})).toHaveLength(1);
-    fireEvent.change(screen.getByRole('combobox', {name:'Canvas width'}), {target:{value:'375'}});
+    expect(screen.queryByRole('button', {name: 'Canvas settings'})).not.toBeInTheDocument();
+    await narrowCanvas();
     expect(screen.getByRole('region', {name:'Page canvas'}).querySelector('.preview-surface')).toHaveAttribute('data-viewport', '375');
     fireEvent.click(screen.getByRole('tab', {name:'Settings',exact:true}));
     expect(screen.queryByRole('button', {name:'Canvas settings'})).not.toBeInTheDocument();

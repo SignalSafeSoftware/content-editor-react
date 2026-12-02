@@ -2,16 +2,17 @@
 @import './content-layout.css';
 @import './editor-ui-colors.css';
 @import './content-workspace.css';
+.content-text-field { margin-block-end: var(--editor-field-gap, 0.75rem); }
 .content-text-editor {
-    border: 1px solid var(--bs-border-color);
-    border-radius: var(--bs-border-radius);
+    border: var(--editor-border-width, 1px) solid var(--editor-border-color, var(--bs-border-color));
+    border-radius: var(--editor-border-radius, var(--bs-border-radius));
     color: var(--bs-body-color);
     background: var(--bs-body-bg);
 }
 
 .content-text-content {
     min-height: 5rem;
-    padding: 0.75rem;
+    padding: var(--editor-panel-padding, 0.75rem);
     overflow-wrap: anywhere;
 }
 
@@ -163,7 +164,7 @@
 
 /* Shared authoring chrome, used by page and lesson editors. */
 .content-editor-shell .editor-panel > summary {
-    padding: 0.5rem 0.75rem;
+    padding: var(--editor-row-padding-block) var(--editor-row-padding-inline);
     background: var(--bs-tertiary-bg);
     color: var(--bs-emphasis-color);
     font-weight: 600;
@@ -174,7 +175,7 @@
     display: none;
 }
 .content-editor-shell .editor-panel[open] > summary {
-    border-bottom: 1px solid var(--bs-border-color);
+    border-bottom: var(--editor-border-width) solid var(--editor-border-color);
 }
 .content-editor-shell .editor-icon-action {
     border: 0;
@@ -207,18 +208,31 @@
     box-shadow: inset 3px 0 var(--bs-border-color);
 }
 
-.content-editor-shell { min-width: 0; container-type: inline-size; }
+.content-editor-shell {
+    --editor-panel-padding: 0.75rem;
+    --editor-panel-gap: 0.75rem;
+    --editor-column-gap: 1rem;
+    --editor-field-gap: 0.75rem;
+    --editor-label-gap: 0.25rem;
+    --editor-row-padding-block: 0.5rem;
+    --editor-row-padding-inline: 0.75rem;
+    --editor-border-width: var(--bs-border-width, 1px);
+    --editor-border-color: var(--bs-border-color);
+    --editor-border-radius: var(--bs-border-radius);
+    min-width: 0;
+    container-type: inline-size;
+}
 .content-editor-shell .content-editor-columns {
     display: grid;
-    grid-template-columns: minmax(16rem, 1fr) minmax(0, 3fr) minmax(14rem, 1fr);
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--editor-column-gap);
     align-items: start;
 }
-.content-editor-shell:where([data-preview='true']) .content-editor-columns { grid-template-columns: minmax(16rem, 1fr) minmax(0, 3fr); }
+.content-editor-shell:where([data-preview='true']) .content-editor-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 .content-editor-columns > * { min-width: 0; }
-.content-editor-shell .editor-panel-fields { display: grid; gap: .75rem; padding: .75rem; }
+.content-editor-shell .editor-panel-fields { display: grid; gap: var(--editor-field-gap); padding: var(--editor-panel-padding); }
 .content-editor-shell .editor-panel-fields label { display: block; margin: 0; }
-.content-editor-shell .editor-panel-fields label > :is(input, select) { margin-top: .25rem; }
+.content-editor-shell .editor-panel-fields label > :is(input, select) { margin-top: var(--editor-label-gap); }
 .content-editor-shell .editor-tabs { display: flex; margin: 0; padding: 0; background: transparent; }
 :is(.content-editor-shell, .component-picker) :is(.editor-tabs, .editor-workspace-tabs) {
     --bs-nav-tabs-border-color: var(--bs-border-color);
@@ -245,7 +259,7 @@
 .content-editor-toolbar > .content-editor-title { margin: 0 auto 0 0; font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
 .content-editor-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: .5rem; margin-left: auto; max-width: 100%; }
 @container (max-width: 65rem) {
-    .content-editor-shell:not([data-preview='true']) .content-editor-columns { grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr) minmax(12rem, 1fr); }
+    .content-editor-shell:not([data-preview='true']) .content-editor-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); }
 }
 @container (max-width: 45rem) {
     .content-editor-shell .content-editor-columns,
@@ -258,8 +272,8 @@
 .content-editor-shell .editor-icon-action:focus-visible { outline: 2px solid var(--editor-ui-text); outline-offset: -2px; }
 
 .content-editor-shell .editor-panel {
-    border: 1px solid var(--bs-border-color);
-    border-radius: var(--bs-border-radius);
+    border: var(--editor-border-width) solid var(--editor-border-color);
+    border-radius: var(--editor-border-radius);
     overflow: hidden;
     background: var(--bs-body-bg);
 }
@@ -281,7 +295,7 @@
     background: transparent;
     color: inherit;
     text-align: left;
-    padding: 0.5rem 1rem 0.5rem 3rem;
+    padding: var(--editor-row-padding-block) var(--editor-row-padding-inline) var(--editor-row-padding-block) 3rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -309,10 +323,10 @@
 }
 
 /* Use a contrasting neutral pair: theme text and surface tokens can belong to different color modes. */
-:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar { width: 14px; height: 14px; }
-:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar-track { background: #f8f9fa; }
-:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar-thumb { background: #6c757d; border: 3px solid #f8f9fa; border-radius: 7px; }
-:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar-thumb:hover { background: #495057; }
+:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .graph-editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar { width: 14px; height: 14px; }
+:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .graph-editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar-track { background: #f8f9fa; }
+:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .graph-editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar-thumb { background: #6c757d; border: 3px solid #f8f9fa; border-radius: 7px; }
+:is(.content-editor-shell :is(.editor-tree-list, .slide-tree-list, .editor-panel-content, .graph-editor-panel-content, .preview-scroll, .lesson-canvas-scroll, .editor-canvas-scroll), .component-picker-panel, .editor-choice-menu)::-webkit-scrollbar-thumb:hover { background: #495057; }
 
 .content-editor-shell .editor-selection-path { flex: 1; align-self: stretch; display: flex; align-items: center; gap: .35rem; min-width: 0; max-width: 100%; }
 .content-editor-shell .editor-path-item { display: flex; align-items: center; gap: .35rem; min-width: 0; }
@@ -365,13 +379,13 @@
     max-block-size: clamp(18rem, calc(100dvh - 15rem), 65rem);
     display: flex;
     flex-direction: column;
-    gap: .75rem;
+    gap: var(--editor-panel-gap);
     min-block-size: 0;
 }
 .content-editor-shell .content-editor-inspector > .slide-block-properties {
     display: flex;
     flex-direction: column;
-    gap: .75rem;
+    gap: var(--editor-panel-gap);
     max-block-size: inherit;
     min-block-size: 0;
 }
@@ -388,7 +402,7 @@
 }
 .content-editor-shell .content-editor-inspector .editor-panel-content {
     min-block-size: 0;
-    overflow-y: auto;
+    overflow-y: scroll;
     scrollbar-gutter: stable;
     overscroll-behavior: contain;
 }
@@ -495,31 +509,34 @@
 }
 
 .content-editor-shell .editor-canvas-viewport {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
     block-size: clamp(18rem, calc(100dvh - 15rem), 65rem);
     min-width: 0;
 }
-.content-editor-shell .editor-canvas-viewport > .editor-canvas-scroll { block-size: auto; flex: 1; min-height: 0; }
+.content-editor-shell .editor-canvas-viewport > .editor-canvas-scroll { grid-area: 1 / 1; block-size: auto; min-height: 0; }
 .content-editor-shell .editor-canvas-scroll[data-custom-scrollbar='true']::-webkit-scrollbar:horizontal { height: 0; }
-.content-editor-shell .editor-canvas-horizontal-scrollbar {
+.content-editor-shell .editor-canvas-scroll[data-custom-vertical-scrollbar='true']::-webkit-scrollbar:vertical { width: 0; }
+.content-editor-shell :is(.editor-canvas-horizontal-scrollbar, .editor-canvas-vertical-scrollbar) {
     position: relative;
-    flex: 0 0 14px;
-    height: 14px;
     background: #f8f9fa;
     touch-action: none;
     cursor: default;
 }
-.content-editor-shell .editor-canvas-horizontal-thumb {
+.content-editor-shell .editor-canvas-horizontal-scrollbar { grid-area: 2 / 1; height: 14px; }
+.content-editor-shell .editor-canvas-vertical-scrollbar { grid-area: 1 / 2; width: 14px; }
+.content-editor-shell :is(.editor-canvas-horizontal-thumb, .editor-canvas-vertical-thumb) {
     position: absolute;
-    top: 0;
-    height: 100%;
     border: 3px solid #f8f9fa;
     border-radius: 7px;
     background: #6c757d;
 }
-.content-editor-shell .editor-canvas-horizontal-scrollbar:focus-visible { outline: 2px solid var(--editor-ui-text); outline-offset: -2px; }
-.content-editor-shell .editor-canvas-horizontal-scrollbar:hover .editor-canvas-horizontal-thumb { background: #495057; }
+.content-editor-shell .editor-canvas-horizontal-thumb { top: 0; height: 100%; }
+.content-editor-shell .editor-canvas-vertical-thumb { left: 0; width: 100%; }
+.content-editor-shell :is(.editor-canvas-horizontal-scrollbar, .editor-canvas-vertical-scrollbar):focus-visible { outline: 2px solid var(--editor-ui-text); outline-offset: -2px; }
+.content-editor-shell .editor-canvas-horizontal-scrollbar:hover .editor-canvas-horizontal-thumb,
+.content-editor-shell .editor-canvas-vertical-scrollbar:hover .editor-canvas-vertical-thumb { background: #495057; }
 
 /* Picker and outline share icon artwork; compact outline rows retain one-line labels. */
 .content-editor-shell .content-outline .editor-list-item { display: flex; align-items: center; gap: 0.5rem; }
@@ -550,8 +567,8 @@
 .content-editor-columns[data-left-collapsed='true'] > :is(.component-outline, aside[aria-label='Slides tree']),
 .content-editor-columns[data-right-collapsed='true'] > .content-editor-inspector { display: none; }
 @container (min-width: 768px) {
-    .content-editor-shell .content-editor-columns[data-left-collapsed='true'] { grid-template-columns: minmax(0, 3fr) minmax(12rem, 1fr); }
-    .content-editor-shell .content-editor-columns[data-right-collapsed='true'] { grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); }
+    .content-editor-shell .content-editor-columns[data-left-collapsed='true'] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    .content-editor-shell .content-editor-columns[data-right-collapsed='true'] { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
     .content-editor-shell .content-editor-columns[data-left-collapsed='true'][data-right-collapsed='true'] { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -590,7 +607,7 @@
 .content-editor-shell .editor-canvas-statusbar > .btn:last-child { margin-left: auto; }
 
 /* The selection footer belongs to the editor page, outside every scrolling column. */
-.content-editor-shell .editor-page-statusbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; background: var(--bs-body-bg); }
+.content-editor-shell .editor-page-statusbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; background: var(--bs-body-bg); font-size: .75rem; line-height: 1.5; }
 .content-editor-shell .editor-page-statusbar:empty { display: none; }
 
 /* Some themes set button ink directly; let corrected state variables remain authoritative. */
@@ -677,3 +694,55 @@
 /* Embedded read-only players stay in document flow below their parent details. */
 .content-editor-shell[data-read-only='true'] .editor-page-statusbar { position: static; }
 .content-editor-shell[data-read-only='true'] .editor-page-status-spacer { display: none; }
+
+/* Portaled layout and help commands participate in the same toolbar row. */
+.content-editor-actions span:has(> .dropdown):has(> button[aria-label="Keyboard shortcuts"]) { display: contents; }
+
+/* A field grid owns spacing; children must not add a second vertical inset. */
+.content-editor-shell .editor-panel-fields > * { margin-block: 0; }
+.content-editor-shell .content-text-field > .form-label {
+    margin-block: 0 var(--editor-label-gap);
+}
+.content-editor-shell .editor-tree-list > .editor-list-row {
+    border-color: var(--editor-border-color);
+}
+
+/* Sidebars keep panel headings outside a single bounded scrolling body. */
+.content-editor-shell .content-editor-columns > :is(.component-outline, [aria-label='Slides tree'], .content-editor-inspector) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--editor-panel-gap);
+    min-block-size: 0;
+    overflow: hidden;
+}
+.content-editor-shell .content-editor-columns > :is(.component-outline, [aria-label='Slides tree'], .content-editor-inspector) .editor-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-block-size: 0;
+    margin-block: 0;
+    overflow: hidden;
+}
+.content-editor-shell .editor-panel > summary { flex: none; }
+.content-editor-shell .editor-panel::details-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-block-size: 0;
+    overflow: hidden;
+}
+.content-editor-shell .editor-panel-content {
+    min-block-size: 0;
+    overflow-x: auto;
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+}
+.content-editor-shell .editor-panel-content :is(.editor-tree-list, .slide-tree-list) {
+    max-block-size: none;
+    overflow: visible;
+    scrollbar-gutter: auto;
+}
+@media (max-width: 767px) {
+    .content-editor-shell .editor-panel-content { max-block-size: 55vh; }
+}
