@@ -19,7 +19,7 @@ it('exports the complete portable document and releases the download URL', async
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:content-export');
 });
-it('reads JSON text and rejects oversized files before allocating a reader', async () => {
+it('reads JSON text and rejects oversized files before reading their content', async () => {
     expect(await readImportFile(new File(['{"version":1}'], 'document.json'))).toBe('{"version":1}');
     const file = new File(['x'], 'too-large.json');
     Object.defineProperty(file, 'size', { value: MAX_IMPORT_BYTES + 1 });
@@ -48,4 +48,13 @@ it('round-trips a valid document at the import byte limit, including multibyte t
     blocks[0].props.text += 'a';
     expect(() => exportDocument(document, 'oversize')).toThrow('4 MB');
     expect(createObjectURL).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+    [new DOMException('Canceled', 'AbortError'), 'The JSON import was canceled.'],
+    [new Error('Disk read failed'), 'Could not read the JSON file.'],
+])('preserves readable import failures for %s', async (failure, message) => {
+    const file = new File(['{}'], 'document.json');
+    vi.spyOn(file, 'text').mockRejectedValue(failure);
+    await expect(readImportFile(file)).rejects.toThrow(message);
 });

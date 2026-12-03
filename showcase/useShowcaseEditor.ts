@@ -31,25 +31,26 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
     const document = history.value.document;
     const draft = useContentDraft(example.id, document, selection, loadedDraft);
     const page = document.pages.find(item => item.id === selection.activePageId) ?? document.pages[0];
-    if (!page) throw new Error('The selected content page must exist.');
+    if (!page) {throw new Error('The selected content page must exist.');}
     const activePageId = page.id;
     const blocks = page.blocks;
     const selectedId = blocks.some(block => block.props.id === selection.selectedId) ? selection.selectedId : '';
     const [addOpen, setAddOpen] = useState(false);
     const [cancelRevision, setCancelRevision] = useState(0);
     const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-    const [announcement, announce] = useState('');
-    const [revision, resetSession] = useState(0);
+    const [announcement, setAnnouncement] = useState('');
+    const [revision, setRevision] = useState(0);
     const preferences = useCanvasTheme();
     const [localViewport, setLocalViewport] = useState('fluid');
-    const viewport = preferences ? preferences.width === null ? 'fluid' : String(preferences.width) : localViewport;
-    const setViewport = (value: string) => { if (preferences) preferences.setWidth(value === 'fluid' ? null : Number(value)); else setLocalViewport(value); };
+    const preferredWidth = preferences?.width === null ? 'fluid' : String(preferences?.width);
+    const viewport = preferences ? preferredWidth : localViewport;
+    const setViewport = (value: string) => { if (preferences) {preferences.setWidth(value === 'fluid' ? null : Number(value));} else {setLocalViewport(value);} };
     const [preview, setPreview] = useState(false);
     const [error, setError] = useState('');
     const [inlineId, setInlineId] = useState('');
     const pendingFocus = useRef<FocusTarget | null>(null);
-    const [focusRevision, advanceFocus] = useState(0);
-    const requestFocus = (target: FocusTarget) => { pendingFocus.current = target; advanceFocus(value => value + 1); };
+    const [focusRevision, setFocusRevision] = useState(0);
+    const requestFocus = (target: FocusTarget) => { pendingFocus.current = target; setFocusRevision(value => value + 1); };
     const outlineRef = useRef<HTMLElement | null>(null);
     const canvasRef = useRef<HTMLDivElement | null>(null);
     const revealCanvasSelection = useCanvasSelectionScroll(canvasRef, selectedId);
@@ -57,54 +58,54 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
     const pageRef = useRef<HTMLInputElement | null>(null);
     useLayoutEffect(() => {
         const pending = pendingFocus.current;
-        if (!pending || addOpen) return;
+        if (!pending || addOpen) {return;}
         const wantedId = pending.id ?? selectedId;
         let node: HTMLElement | undefined | null;
-        if (pending.target === 'page') node = pageRef.current?.closest('[hidden]') ? null : pageRef.current;
-        else if (pending.target === 'inspector') node = inspectorRef.current?.querySelector<HTMLElement>('input, textarea, select, button');
+        if (pending.target === 'page') {node = pageRef.current?.closest('[hidden]') ? null : pageRef.current;}
+        else if (pending.target === 'inspector') {node = inspectorRef.current?.querySelector<HTMLElement>('input, textarea, select, button');}
         else {
             const attribute = pending.target === 'outline' ? 'data-outline-block' : 'data-block-id';
             const root = pending.target === 'outline' ? outlineRef.current : canvasRef.current;
             node = findOutlineElement(root, attribute, wantedId);
         }
-        if (!node) node = outlineRef.current?.querySelector<HTMLButtonElement>('.editor-collection-add');
+        node ??= outlineRef.current?.querySelector<HTMLButtonElement>('.editor-collection-add');
         node?.focus(); pendingFocus.current = null;
     }, [focusRevision, blocks, selectedId, inlineId, addOpen]);
     const reveal = (id: string, content: readonly BootstrapBlock[] = blocks) => {
         const block = content.find(item => item.props.id === id);
-        if (block) setCollapsed(current => new Set([...current].filter(parent => !layoutAncestorIds(block, content).includes(parent))));
+        if (block) {setCollapsed(current => new Set([...current].filter(parent => !layoutAncestorIds(block, content).includes(parent))));}
     };
     const select = (id: string, target?: FocusTarget['target']) => {
         onCanvasRequest?.();
         revealCanvasSelection(id);
         setSelection({ activePageId, selectedId: id }); reveal(id); setInlineId(''); setError('');
-        if (target) requestFocus({ id, target });
+        if (target) {requestFocus({ id, target });}
     };
     const rememberSelection = (id = selectedId) => {
         if (history.value.activePageId !== activePageId || history.value.selectedId !== id)
-            history.replace({ ...history.value, activePageId, selectedId: id });
+            {history.replace({ ...history.value, activePageId, selectedId: id });}
     };
     const commit = (content: readonly ContentBlock[], id: string, label: string, options: Readonly<{ keepInline?: boolean; group?: string; beforeId?: string; focus?: FocusTarget['target'] }> = {}): boolean => {
-        if (preview) return false;
+        if (preview) {return false;}
         const next = canonicalBlocks(content);
         if (!next) { setError(`Use valid component relationships, at most ${MAX_COMPONENTS} components and twelve levels.`); return false; }
-        if (JSON.stringify(next) === JSON.stringify(blocks)) return false;
-        if (!next.some(block => block.props.id === id)) id = '';
+        if (JSON.stringify(next) === JSON.stringify(blocks)) {return false;}
+        if (!next.some(block => block.props.id === id)) {id = '';}
         rememberSelection(options.beforeId ?? selectedId);
         history.change({ ...history.value, document: { ...document, pages: document.pages.map(item => item.id === page.id ? { ...page, blocks: next } : item) }, activePageId, selectedId: id }, label, options.group);
         setSelection({ activePageId, selectedId: id });
-        reveal(id, next); if (!options.keepInline) setInlineId(''); setError(''); announce(label);
-        if (options.focus) requestFocus({ id, target: options.focus });
+        reveal(id, next); if (!options.keepInline) {setInlineId('');} setError(''); setAnnouncement(label);
+        if (options.focus) {requestFocus({ id, target: options.focus });}
         return true;
     };
     const travel = (direction: 'undo' | 'redo') => {
-        if (preview) return;
+        if (preview) {return;}
         const restored = direction === 'undo' ? history.state.past.at(-1)?.value : history.state.future[0]?.value;
-        if (!restored) return;
-        if (direction === 'undo') history.undo(); else history.redo();
+        if (!restored) {return;}
+        if (direction === 'undo') {history.undo();} else {history.redo();}
         setSelection({ activePageId: restored.activePageId, selectedId: restored.selectedId });
-        setInlineId(''); setError(''); setCollapsed(new Set()); resetSession(value => value + 1);
-        announce(direction === 'undo' ? 'Change undone.' : 'Change redone.');
+        setInlineId(''); setError(''); setCollapsed(new Set()); setRevision(value => value + 1);
+        setAnnouncement(direction === 'undo' ? 'Change undone.' : 'Change redone.');
         // The resulting selection belongs to the restored snapshot, not the outgoing document.
         requestFocus({ id: undefined, target: restored.selectedId ? 'outline' : 'page' });
     };
@@ -114,14 +115,14 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
     const siblings = selected ? ordered.filter(block => block.props.parentId === selected.props.parentId) : [];
     const siblingIndex = selected ? siblings.indexOf(selected) : -1;
     const visible = ordered.filter(block => !layoutAncestorIds(block, blocks).some(id => collapsed.has(id)));
-    const toggleBranch = (id: string) => setCollapsed(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+    const toggleBranch = (id: string) => setCollapsed(current => { const next = new Set(current); if (next.has(id)) {next.delete(id);} else {next.add(id);} return next; });
     const move = (source: string, target: string, after = false) => {
         commit(reorderBlocks(ordered, source, target, after), source, 'Component moved', { focus: 'outline', beforeId: source });
     };
     const moveBy = (id: string, offset: -1 | 1) => {
-        const block = blocks.find(item => item.props.id === id); if (!block) return;
+        const block = blocks.find(item => item.props.id === id); if (!block) {return;}
         const sameParent = ordered.filter(item => item.props.parentId === block.props.parentId);
-        const target = sameParent[sameParent.indexOf(block) + offset]; if (target) move(id, target.props.id, offset === 1);
+        const target = sameParent[sameParent.indexOf(block) + offset]; if (target) {move(id, target.props.id, offset === 1);}
     };
     const remove = (id: string) => {
         const removed = new Set(blockFamily(blocks, id).map(item => item.props.id));
@@ -131,19 +132,19 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
     };
     const duplicate = (id: string) => {
         const duplicated = duplicateBlockFamily(blocks, id);
-        if (duplicated) commit(duplicated.content, duplicated.selectedId, 'Component duplicated', { focus: 'outline', beforeId: id });
+        if (duplicated) {commit(duplicated.content, duplicated.selectedId, 'Component duplicated', { focus: 'outline', beforeId: id });}
     };
     const changeProperties = (id: string, patch: Parameters<typeof patchBlocks>[2]) => {
         const next = patchBlocks(blocks, id, patch);
-        if (next) commit(next, id, 'Properties edited', { keepInline: inlineId === id, group: `${id}:${Object.keys(patch).sort().join(',')}` });
-        else setError('This change is not valid for the selected component.');
+        if (next) {commit(next, id, 'Properties edited', { keepInline: inlineId === id, group: `${id}:${Object.keys(patch).sort((left, right) => left.localeCompare(right)).join(',')}` });}
+        else {setError('This change is not valid for the selected component.');}
     };
     const openText = (id: string) => { if (!preview) { onCanvasRequest?.(); revealCanvasSelection(id); setSelection({ activePageId, selectedId: id }); reveal(id); setInlineId(id); setError(''); } };
     const closeText = () => { setInlineId(''); requestFocus({ id: inlineId, target: 'outline' }); };
-    const edit = (id: string) => { const block = blocks.find(item => item.props.id === id); if (block && isBootstrapInlineTextBlock(block)) openText(id); else select(id, 'inspector'); };
+    const edit = (id: string) => { const block = blocks.find(item => item.props.id === id); if (block && isBootstrapInlineTextBlock(block)) {openText(id);} else {select(id, 'inspector');} };
     const selectionKey = (event: KeyboardEvent<HTMLElement>, id: string) => {
-        if (preview || isContentEditingTarget(event.target)) return;
-        const command = contentEditingCommand(blocks, visible, collapsed, id, event); if (!command) return;
+        if (preview || isContentEditingTarget(event.target)) {return;}
+        const command = contentEditingCommand(blocks, visible, collapsed, id, event); if (!command) {return;}
         event.preventDefault(); event.stopPropagation();
         switch (command.kind) {
             case 'select': select(command.id, 'outline'); break;
@@ -156,54 +157,54 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
     };
     const add = (type: Parameters<typeof addComponent>[2]) => {
         const next = addComponent(blocks, selectedId, type);
-        if (next && commit(next.blocks, next.selectedId, 'Component added', { focus: 'outline' })) setAddOpen(false);
-        else setError(`This component needs a compatible owner and must fit within ${MAX_COMPONENTS} components.`);
+        if (next && commit(next.blocks, next.selectedId, 'Component added', { focus: 'outline' })) {setAddOpen(false);}
+        else {setError(`This component needs a compatible owner and must fit within ${MAX_COMPONENTS} components.`);}
     };
-    const relocate = (owner: string, id = selectedId) => { const next = relocateComponent(blocks, id, owner); if (next) commit(next, id, 'Component moved', { focus: 'outline' }); else setError('That destination would create an invalid component relationship.'); };
-    const setMode = (value: boolean) => { onCanvasRequest?.(); setPreview(value); setInlineId(''); setAddOpen(false); setError(''); resetSession(current => current + 1); };
+    const relocate = (owner: string, id = selectedId) => { const next = relocateComponent(blocks, id, owner); if (next) {commit(next, id, 'Component moved', { focus: 'outline' });} else {setError('That destination would create an invalid component relationship.');} };
+    const setMode = (value: boolean) => { onCanvasRequest?.(); setPreview(value); setInlineId(''); setAddOpen(false); setError(''); setRevision(current => current + 1); };
     const shortcut = (event: KeyboardEvent<HTMLElement>) => {
-        if (preview || addOpen) return;
-        const command = contentHistoryCommand(event, event.target); if (!command) return;
+        if (preview || addOpen) {return;}
+        const command = contentHistoryCommand(event, event.target); if (!command) {return;}
         event.preventDefault(); event.stopPropagation(); travel(command);
     };
     const selectPage = (id: string) => {
-        if (!document.pages.some(item => item.id === id)) return;
+        if (!document.pages.some(item => item.id === id)) {return;}
         setSelection({ activePageId: id, selectedId: '' });
-        setInlineId(''); setError(''); setAddOpen(false); if (id !== activePageId) resetSession(value => value + 1);
+        setInlineId(''); setError(''); setAddOpen(false); if (id !== activePageId) {setRevision(value => value + 1);}
     };
     const changeDocument = (next: ContentDocument, label: string, id = activePageId, group?: string) => {
-        if (preview) return false;
+        if (preview) {return false;}
         const result = contentDocumentSchema.safeParse(next);
         if (!result.success) { setError('Use at least one page with unique IDs and valid page content and layout.'); return false; }
-        if (JSON.stringify(result.data) === JSON.stringify(document)) return false;
+        if (JSON.stringify(result.data) === JSON.stringify(document)) {return false;}
         const active = result.data.pages.find(item => item.id === id) ?? result.data.pages[0];
-        if (!active) return false;
+        if (!active) {return false;}
         rememberSelection();
         history.change({ document: result.data, activePageId: active.id, selectedId: '' }, label, group);
         setSelection({ activePageId: active.id, selectedId: '' });
-        setInlineId(''); setError(''); resetSession(value => value + 1); announce(label);
+        setInlineId(''); setError(''); setRevision(value => value + 1); setAnnouncement(label);
         return true;
     };
     const updatePage = (patch: Partial<Pick<ContentPage, 'title' | 'width' | 'padding' | 'background'>>) => {
-        changeDocument({ ...document, pages: document.pages.map(item => item.id === activePageId ? { ...item, ...patch } : item) }, 'Page properties edited', activePageId, `${activePageId}:${Object.keys(patch).sort().join(',')}`);
+        changeDocument({ ...document, pages: document.pages.map(item => item.id === activePageId ? { ...item, ...patch } : item) }, 'Page properties edited', activePageId, `${activePageId}:${Object.keys(patch).sort((left, right) => left.localeCompare(right)).join(',')}`);
     };
-    const openAdd = (id: string) => { if (preview) return; onCanvasRequest?.(); if (id !== activePageId) selectPage(id); setError(''); setAddOpen(true); };
+    const openAdd = (id: string) => { if (preview) {return;} onCanvasRequest?.(); if (id !== activePageId) {selectPage(id);} setError(''); setAddOpen(true); };
     const canCancel = useMemo(() => draft.status.kind !== 'invalid' && checkpoint.kind === 'saved' && JSON.stringify(checkpoint.draft.document) !== JSON.stringify(document), [checkpoint, document, draft.status.kind]);
     const saveDraft = () => {
         if (draft.status.kind === 'invalid') { setError('Replace or recover the invalid saved draft before saving a checkpoint.'); return; }
         const result = saveContentCheckpoint(example.id, document, {activePageId, selectedId});
         if (result.kind !== 'saved') { setError('Could not save the draft checkpoint. Your previous checkpoint was kept.'); return; }
-        setCheckpoint(loadContentCheckpoint(example.id)); draft.retry(); setError(''); announce('Draft saved.');
+        setCheckpoint(loadContentCheckpoint(example.id)); draft.retry(); setError(''); setAnnouncement('Draft saved.');
     };
     const cancelChanges = (pendingSource = false) => {
-        if (draft.status.kind === 'invalid' || (!canCancel && !pendingSource) || checkpoint.kind !== 'saved' || !window.confirm('Restore the last saved draft? Changes since Save draft will be discarded.')) return;
+        if (draft.status.kind === 'invalid' || (!canCancel && !pendingSource) || checkpoint.kind !== 'saved' || !window.confirm('Restore the last saved draft? Changes since Save draft will be discarded.')) {return;}
         const restored = {document: checkpoint.draft.document, ...checkpoint.draft.selection};
         setCancelRevision(value => value + 1);
         rememberSelection(); history.change(restored, 'Draft restored');
-        setSelection(checkpoint.draft.selection); setPreview(false); setInlineId(''); setAddOpen(false); setCollapsed(new Set()); resetSession(value => value + 1);
+        setSelection(checkpoint.draft.selection); setPreview(false); setInlineId(''); setAddOpen(false); setCollapsed(new Set()); setRevision(value => value + 1);
         const result = saveContentDraft(example.id, restored.document, checkpoint.draft.selection);
         setError(result.kind === 'saved' ? '' : 'The draft was restored, but could not be saved in this browser.');
-        announce('Returned to the last saved draft.'); onCanvasRequest?.();
+        setAnnouncement('Returned to the last saved draft.'); onCanvasRequest?.();
     };
     const restoreOutlineFocus = () => requestFocus({ id: undefined, target: 'outline' });
     return { draft, saveDraft, cancelChanges, canCancel, hasCheckpoint: checkpoint.kind === 'saved', cancelRevision, restoreOutlineFocus, document, page, activePageId, selectPage, updatePage, changeDocument, openAdd,

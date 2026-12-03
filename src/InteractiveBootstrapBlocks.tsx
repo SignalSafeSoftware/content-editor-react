@@ -337,10 +337,7 @@ function useOverlayPalette(enabled: boolean) {
     }, [scoped, portal]);
     useEffect(() => {
         if (!container || !theme) return;
-        container.setAttribute('class', `content-canvas-portal canvas-palette-${theme}`);
-        container.setAttribute('data-canvas-theme', theme);
-        container.setAttribute('data-bs-theme', colorMode ?? 'light');
-        container.setAttribute('data-editor-color-scheme', String(colorScheme));
+        applyOverlayTheme(container, theme, colorMode, colorScheme);
     }, [container, theme, colorScheme, colorMode]);
     return { ...attributes, className: 'content-canvas-overlay', container };
 }
@@ -1464,4 +1461,12 @@ function hintOverlay(
 }
 function hintTrigger(type: 'Tooltip' | 'Popover'): NonNullable<OverlayTriggerProps['trigger']> {
     return type === 'Tooltip' ? ['hover', 'focus'] : ['click'];
+}
+
+/** Apply presentation to the external DOM portal, outside React-owned state. */
+function applyOverlayTheme(container: HTMLElement, theme: string, colorMode: string | undefined, colorScheme: string | undefined) {
+    container.className = `content-canvas-portal canvas-palette-${theme}`;
+    container.dataset.canvasTheme = theme;
+    container.dataset.bsTheme = colorMode ?? 'light';
+    container.dataset.editorColorScheme = String(colorScheme);
 }

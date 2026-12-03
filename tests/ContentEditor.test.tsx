@@ -148,6 +148,6 @@ it('preserves canonical numeric fields at root and configured slot-child propert
         content: [],
     };
     render(<ContentEditor config={slotConfig} data={data} selectedId="child" onChange={vi.fn()} onSelect={vi.fn()} />);
-    await screen.findByText('Root numeric field');
-    await screen.findByText('Child numeric field');
+    expect(await screen.findByText('Root numeric field')).toBeInTheDocument();
+    expect(await screen.findByText('Child numeric field')).toBeInTheDocument();
 });

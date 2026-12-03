@@ -23,7 +23,7 @@ function preferencesKey(): string { return `${STORAGE_PREFIX}:${encodeURICompone
 function restoreSandstoneInlineCode(exampleId: string, document: ContentDocument): ContentDocument {
     if (exampleId !== 'sandstone-reference-v3') return document;
     const fragments = new Map([['sandstone-881', 'sandstone-878'], ['sandstone-886', 'sandstone-883'], ['sandstone-891', 'sandstone-888']]);
-    const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     return { ...document, pages: document.pages.map(page => {
         const removed = new Set<string>();
         const replacements = new Map<string, string>();

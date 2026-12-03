@@ -5,7 +5,8 @@ import type { ReactNode } from 'react';
 export const EDITOR_CONTAINER_WIDTHS = ['fluid', 'fixed', 'sm', 'md', 'lg', 'xl', 'xxl'] as const;
 export type EditorContainerWidth = typeof EDITOR_CONTAINER_WIDTHS[number];
 export function editorContainerFluid(width: EditorContainerWidth): boolean | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' {
-    return width === 'fluid' ? true : width === 'fixed' ? false : width;
+    if (width === 'fluid') return true;
+    return width === 'fixed' ? false : width;
 }
 
 export const EDITOR_BACKGROUNDS = ['transparent', 'body', 'primary', 'secondary', 'success', 'info', 'warning', 'danger', 'light', 'dark'] as const;
@@ -28,7 +29,7 @@ export function EditorContainerFields({ title, name, width, padding, background,
         <label>{title} container<select className="form-select" value={width} onChange={event => {
             const option = EDITOR_CONTAINER_WIDTHS.find(item => item === event.currentTarget.value);
             if (option) onWidth(option);
-        }}>{EDITOR_CONTAINER_WIDTHS.map(option => <option key={option} value={option}>{option === 'fluid' ? 'Full width' : option === 'fixed' ? 'Responsive fixed width' : `Full width below ${option}`}</option>)}</select></label>
+        }}>{EDITOR_CONTAINER_WIDTHS.map(option => <option key={option} value={option}>{containerWidthLabel(option)}</option>)}</select></label>
         <label>{title} padding<select className="form-select" value={padding} onChange={event => {
             const option = EDITOR_PADDING.find(item => String(item) === event.currentTarget.value);
             if (option !== undefined) onPadding(option);
@@ -38,4 +39,9 @@ export function EditorContainerFields({ title, name, width, padding, background,
             if (option) onBackground(option);
         }}>{EDITOR_BACKGROUNDS.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
     </div>;
+}
+
+function containerWidthLabel(width: EditorContainerWidth): string {
+    if (width === 'fluid') return 'Full width';
+    return width === 'fixed' ? 'Responsive fixed width' : `Full width below ${width}`;
 }

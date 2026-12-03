@@ -4,11 +4,10 @@ import { ColumnContent } from '@signalsafe/content-editor-react/ColumnContent';
 import { useCanvasThemeAttributes } from '@signalsafe/content-editor-react/CanvasTheme';
 import { editorContainerFluid } from '@signalsafe/content-editor-react/EditorContainerFields';
 import { responsiveContainerClassName } from '@signalsafe/content-editor-react/responsiveLayout';
-import { hasBootstrapInlineTextContent, isBootstrapInlineTextBlock } from '@signalsafe/content-editor-react/BootstrapInlineCanvasEditor';
+import { BootstrapInlineCanvasEditor, hasBootstrapInlineTextContent, isBootstrapInlineTextBlock } from '@signalsafe/content-editor-react/BootstrapInlineCanvasEditor';
 import { Container } from 'react-bootstrap';
 import { isContentEditingTarget, isCanvasInteractionTarget, isCanvasPointerInteractionTarget } from '@signalsafe/content-editor-react/contentEditingCommands';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { BootstrapInlineCanvasEditor } from '@signalsafe/content-editor-react/BootstrapInlineCanvasEditor';
 import { BootstrapBlockRenderer } from '@signalsafe/content-editor-react/BootstrapBlockRenderer';
 import { ContentInteractionProvider } from '@signalsafe/content-editor-react/ContentInteractionProvider';
 import { bootstrapBlockDefinition, type BootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
@@ -31,22 +30,27 @@ function CanvasBlock({ block, editor }: Readonly<{ block: BootstrapBlock; editor
         'data-block-id': block.props.id,
         'data-selected': !editor.preview && editor.selectedId === block.props.id,
         tabIndex: !editor.preview && !active ? 0 : undefined,
-        className: `${!editor.preview && hasRichText(block) ? 'showcase-editable-text ' : ''}${!editor.preview && edge ? `showcase-drop-${edge}` : ''}`,
+        className: canvasBlockClasses(editor.preview, hasRichText(block), edge),
         draggable: movable,
-        onDragStart: movable ? event => { event.stopPropagation(); if (isContentEditingTarget(event.target)) return; editor.select(block.props.id); startReorder(event, BLOCK_DRAG_TYPE, block.props.id, block.props.parentId ?? 'root'); } : undefined,
+        onDragStart: movable ? event => { event.stopPropagation(); if (isContentEditingTarget(event.target)) {return;} editor.select(block.props.id); startReorder(event, BLOCK_DRAG_TYPE, block.props.id, block.props.parentId ?? 'root'); } : undefined,
         ...(movable ? handlers : {}),
     };
     const children = editor.blocks.filter(child => child.props.parentId === block.props.id);
     return <BootstrapBlockRenderer block={block} surfaceProps={surface}>
-        {hasRichText(block)
-            ? active ? <BootstrapInlineCanvasEditor text={block.props.text} format={block.props.format} onChange={text => editor.changeProperties(block.props.id, { text, format: 'html' })} onClose={editor.closeText} />
-                : !editor.preview && !hasBootstrapInlineTextContent(block) ? <span className="content-empty-text">Add text</span> : undefined
-            : block.type === 'Column' && !editor.preview && !children.length ? <ColumnContent empty onAdd={() => { editor.select(block.props.id); editor.setAddOpen(true); }}
-                onDragOver={event => { if (event.dataTransfer.types.includes(BLOCK_DRAG_TYPE)) { event.preventDefault(); event.stopPropagation(); } }}
-                onDrop={event => { event.preventDefault(); event.stopPropagation(); editor.relocate(block.props.id, event.dataTransfer.getData(BLOCK_DRAG_TYPE)); }} />
-            : children.length ? <BlockTree editor={editor} parentId={block.props.id} />
-                : !editor.preview && bootstrapBlockDefinition(block.type).allowedChildren.length > 0 ? <EmptyContainer block={block} editor={editor} /> : undefined}
+        {canvasBlockContent(block, editor, active, children.length)}
     </BootstrapBlockRenderer>;
+}
+
+function canvasBlockContent(block: BootstrapBlock, editor: ShowcaseEditor, active: boolean, childCount: number): ReactNode {
+    if (hasRichText(block)) {
+        if (active) {return <BootstrapInlineCanvasEditor text={block.props.text} format={block.props.format} onChange={text => editor.changeProperties(block.props.id, {text, format: 'html'})} onClose={editor.closeText} />;}
+        return !editor.preview && !hasBootstrapInlineTextContent(block) ? <span className="content-empty-text">Add text</span> : undefined;
+    }
+    if (block.type === 'Column' && !editor.preview && !childCount) {return <ColumnContent empty onAdd={() => {editor.select(block.props.id); editor.setAddOpen(true);}}
+        onDragOver={event => {if (event.dataTransfer.types.includes(BLOCK_DRAG_TYPE)) {event.preventDefault(); event.stopPropagation();}}}
+        onDrop={event => {event.preventDefault(); event.stopPropagation(); editor.relocate(block.props.id, event.dataTransfer.getData(BLOCK_DRAG_TYPE));}} />;}
+    if (childCount) {return <BlockTree editor={editor} parentId={block.props.id} />;}
+    return !editor.preview && bootstrapBlockDefinition(block.type).allowedChildren.length > 0 ? <EmptyContainer block={block} editor={editor} /> : undefined;
 }
 function BlockTree({ editor, parentId }: Readonly<{ editor: ShowcaseEditor; parentId?: string }>) {
     return <>{editor.blocks.filter(block => block.props.parentId === parentId).map(block => <CanvasBlock key={block.props.id} block={block} editor={editor} />)}</>;
@@ -60,19 +64,19 @@ export function ShowcaseCanvas({ editor, status }: Readonly<{ editor: ShowcaseEd
     return <EditorCanvasScroll status={status} viewport={editor.viewport} className="preview-scroll" role="region" aria-label="Page canvas"><div {...themeAttributes} ref={canvasRef} className="preview-surface content-authoring-canvas" data-editing={!editor.preview} data-viewport={editor.viewport}
         style={{ width: editor.viewport === 'fluid' ? '100%' : `${editor.viewport}px` }}
         onClickCapture={event => {
-            if (editor.preview || !(event.target instanceof Element) || event.target.closest('.content-inline-editor, .content-empty-component')) return;
+            if (editor.preview || !(event.target instanceof Element) || event.target.closest('.content-inline-editor, .content-empty-component')) {return;}
             if (event.target.closest('[role="tab"], .accordion-button')) {
                 const owner = event.target.closest('.accordion-button') ? event.target.closest('.accordion') : event.target.closest('[role="tablist"]');
                 editor.select(targetBlock(owner) ?? ''); return;
             }
-            if (isCanvasPointerInteractionTarget(event.target)) return;
+            if (isCanvasPointerInteractionTarget(event.target)) {return;}
             const id = targetBlock(event.target); const block = editor.blocks.find(item => item.props.id === id);
             event.preventDefault(); event.stopPropagation();
-            if (block && hasRichText(block)) editor.openText(block.props.id); else editor.select(id ?? '', id ? 'canvas' : undefined);
+            if (block && hasRichText(block)) {editor.openText(block.props.id);} else {editor.select(id ?? '', id ? 'canvas' : undefined);}
         }}
-        onDoubleClickCapture={event => { if (!editor.preview && !isContentEditingTarget(event.target) && !isCanvasInteractionTarget(event.target)) { const id = targetBlock(event.target); if (id) editor.edit(id); } }}
-        onKeyDownCapture={event => { if (event.target instanceof Element && event.target.closest('[role="tab"], .accordion-button')) return; if (!isContentEditingTarget(event.target) && !isCanvasInteractionTarget(event.target)) { const id = targetBlock(event.target); if (id) editor.selectionKey(event, id); } }}
-        onDragOver={event => { if (!editor.preview && !targetBlock(event.target) && event.dataTransfer.types.includes(BLOCK_DRAG_TYPE)) event.preventDefault(); }}
+        onDoubleClickCapture={event => { if (!editor.preview && !isContentEditingTarget(event.target) && !isCanvasInteractionTarget(event.target)) { const id = targetBlock(event.target); if (id) {editor.edit(id);} } }}
+        onKeyDownCapture={event => { if (event.target instanceof Element && event.target.closest('[role="tab"], .accordion-button')) {return;} if (!isContentEditingTarget(event.target) && !isCanvasInteractionTarget(event.target)) { const id = targetBlock(event.target); if (id) {editor.selectionKey(event, id);} } }}
+        onDragOver={event => { if (!editor.preview && !targetBlock(event.target) && event.dataTransfer.types.includes(BLOCK_DRAG_TYPE)) {event.preventDefault();} }}
         onDrop={event => { if (!editor.preview && !targetBlock(event.target)) { event.preventDefault(); editor.relocate('', event.dataTransfer.getData(BLOCK_DRAG_TYPE)); } }}>
         <ContentInteractionProvider key={`${editor.page.id}:${editor.revision}`} blocks={editor.blocks} resetKey={`${editor.page.id}:${editor.revision}`} authoring={!editor.preview} selectedId={editor.selectedId}>
             <Container fluid={editorContainerFluid(editor.page.width)} data-content-page={editor.page.id} className={`page-content ${responsiveContainerClassName(editorContainerFluid(editor.page.width))} p-${editor.page.padding} bg-${editor.page.background}`}>
@@ -80,4 +84,10 @@ export function ShowcaseCanvas({ editor, status }: Readonly<{ editor: ShowcaseEd
             </Container>
         </ContentInteractionProvider>
     </div></EditorCanvasScroll>;
+}
+
+function canvasBlockClasses(preview: boolean, richText: boolean, edge: string | undefined): string {
+    const editable = !preview && richText ? 'showcase-editable-text ' : '';
+    const drop = !preview && edge ? `showcase-drop-${edge}` : '';
+    return editable + drop;
 }

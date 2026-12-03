@@ -52,46 +52,9 @@ export function BootstrapBlockRenderer({
                 {...(elementRef === undefined ? {} : { elementRef: elementRef })}
             />
         );
-    if (block.type === 'Row' || block.type === 'Column') {
-        const shared = {
-            ...surfaceProps,
-            id: `${runtime.scopeId}-${block.props.id}`,
-            'aria-label': block.props.ariaLabel ?? surfaceProps?.['aria-label'],
-            'data-bs-theme': block.props.colorMode ?? undefined,
-            ...(elementRef === undefined ? {} : { ref: elementRef }),
-            className: [
-                block.type === 'Row' ? rowLayoutClassName(block.props) : 'lesson-layout-column',
-                slideAppearance(block.props),
-                block.props.cssClasses,
-                surfaceProps?.className,
-            ]
-                .filter(Boolean)
-                .join(' '),
-            style: {
-                ...surfaceProps?.style,
-                ...spacingStyles(block.props),
-                ...(block.type === 'Row'
-                    ? rowLayoutStyle(block.props)
-                    : columnLayoutStyle(block.props)),
-            },
-        };
-        return block.type === 'Row' ? (
-            <Row {...shared}>{children}</Row>
-        ) : (
-            <Col {...shared}>{children}</Col>
-        );
-    }
+    if (block.type === 'Row' || block.type === 'Column') return renderGridBlock({block, children, surfaceProps, elementRef, runtime});
     const data = block.props;
-    const className = [
-        slideAppearance(data),
-        data.cssClasses,
-        data.alignment ? `text-${data.alignment}` : '',
-        data.spacing ? { compact: 'p-1', normal: 'p-3', relaxed: 'p-5' }[data.spacing] : '',
-        data.background ? `bg-${data.background}` : '',
-        surfaceProps?.className ?? '',
-    ]
-        .filter(Boolean)
-        .join(' ');
+    const className = blockClassName(data, surfaceProps);
     const shared = {
         ...surfaceProps,
         id: `${runtime.scopeId}-${data.id}`,
@@ -115,92 +78,13 @@ export function BootstrapBlockRenderer({
         );
     switch (block.type) {
         case 'CloseButton':
-            return (
-                <CloseButton
-                    {...shared}
-                    aria-label={block.props.ariaLabel ?? block.props.label}
-                    disabled={block.props.disabled}
-                    onClick={() => {
-                        if (!runtime.authoring && block.props.parentId)
-                            runtime.update(block.props.parentId, { open: false });
-                    }}
-                />
-            );
+            return renderUtilityCloseButton({block, shared, runtime});
         case 'Placeholder':
-            return (
-                <div
-                    {...shared}
-                    data-content-edit-guide-root={runtime.authoring || undefined}
-                    className={[
-                        className,
-                        block.props.animation ? `placeholder-${block.props.animation}` : '',
-                    ]
-                        .filter(Boolean)
-                        .join(' ')}
-                >
-                    <Placeholder
-                        data-content-edit-guide={runtime.authoring || undefined}
-                        data-content-edit-static={runtime.authoring || undefined}
-                        aria-hidden="true"
-                        xs={block.props.xs}
-                        sm={block.props.sm ?? undefined}
-                        md={block.props.md ?? undefined}
-                        lg={block.props.lg ?? undefined}
-                        xl={block.props.xl ?? undefined}
-                        xxl={block.props.xxl ?? undefined}
-                        {...(block.props.variant === undefined ? {} : { bg: block.props.variant })}
-                        {...(block.props.size == null ? {} : { size: block.props.size })}
-                    >
-                        &nbsp;
-                    </Placeholder>
-                </div>
-            );
+            return renderUtilityPlaceholder({block, shared, runtime, className});
         case 'PlaceholderButton':
-            return (
-                <div
-                    {...shared}
-                    data-content-edit-guide-root={runtime.authoring || undefined}
-                    className={[
-                        className,
-                        block.props.animation ? `placeholder-${block.props.animation}` : '',
-                    ]
-                        .filter(Boolean)
-                        .join(' ')}
-                >
-                    <Placeholder.Button
-                        data-content-edit-guide={runtime.authoring || undefined}
-                        data-content-edit-static={runtime.authoring || undefined}
-                        aria-hidden="true"
-                        tabIndex={-1}
-                        disabled
-                        xs={block.props.xs}
-                        sm={block.props.sm ?? undefined}
-                        md={block.props.md ?? undefined}
-                        lg={block.props.lg ?? undefined}
-                        xl={block.props.xl ?? undefined}
-                        xxl={block.props.xxl ?? undefined}
-                        {...(block.props.variant === undefined
-                            ? {}
-                            : { variant: block.props.variant })}
-                        {...(block.props.size == null ? {} : { size: block.props.size })}
-                    />
-                </div>
-            );
+            return renderUtilityPlaceholderButton({block, shared, runtime, className});
         case 'Spinner':
-            return (
-                <Spinner
-                    {...shared}
-                    data-content-edit-static={runtime.authoring || undefined}
-                    {...(block.props.animation === undefined
-                        ? {}
-                        : { animation: block.props.animation })}
-                    {...(block.props.variant === undefined ? {} : { variant: block.props.variant })}
-                    {...(block.props.size == null ? {} : { size: block.props.size })}
-                    role="status"
-                >
-                    <span className="visually-hidden">{block.props.label}</span>
-                </Spinner>
-            );
+            return renderUtilitySpinner({block, shared, runtime});
         case 'Stack':
         case 'Divider':
         case 'Alert':
@@ -257,6 +141,151 @@ export function BootstrapBlockRenderer({
             });
     }
 }
+function renderGridBlock({block, children, surfaceProps, elementRef, runtime}: Readonly<{
+    block: Extract<BootstrapBlock, {type: 'Row' | 'Column'}>;
+    children: ReactNode;
+    surfaceProps: HTMLAttributes<HTMLElement> | undefined;
+    elementRef: ((node: HTMLElement | null) => void) | undefined;
+    runtime: ReturnType<typeof useContentRuntime>;
+}>) {
+        const shared = {
+            ...surfaceProps,
+            id: `${runtime.scopeId}-${block.props.id}`,
+            'aria-label': block.props.ariaLabel ?? surfaceProps?.['aria-label'],
+            'data-bs-theme': block.props.colorMode ?? undefined,
+            ...(elementRef === undefined ? {} : { ref: elementRef }),
+            className: [
+                block.type === 'Row' ? rowLayoutClassName(block.props) : 'lesson-layout-column',
+                slideAppearance(block.props),
+                block.props.cssClasses,
+                surfaceProps?.className,
+            ]
+                .filter(Boolean)
+                .join(' '),
+            style: {
+                ...surfaceProps?.style,
+                ...spacingStyles(block.props),
+                ...(block.type === 'Row'
+                    ? rowLayoutStyle(block.props)
+                    : columnLayoutStyle(block.props)),
+            },
+        };
+        return block.type === 'Row' ? (
+            <Row {...shared}>{children}</Row>
+        ) : (
+            <Col {...shared}>{children}</Col>
+        );
+
+}
+
+function blockClassName(data: Exclude<BootstrapBlock, {type: 'Image' | 'Row' | 'Column'}>['props'], surfaceProps: HTMLAttributes<HTMLElement> | undefined): string {
+    return [
+        slideAppearance(data),
+        data.cssClasses,
+        data.alignment ? `text-${data.alignment}` : '',
+        data.spacing ? { compact: 'p-1', normal: 'p-3', relaxed: 'p-5' }[data.spacing] : '',
+        data.background ? `bg-${data.background}` : '',
+        surfaceProps?.className ?? '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+}
+
+function renderUtilityCloseButton({block, shared, runtime}: Readonly<{block: Extract<BootstrapBlock, {type: 'CloseButton'}>; shared: BlockSurface; runtime: ReturnType<typeof useContentRuntime>}>) {
+    return (
+                <CloseButton
+                    {...shared}
+                    aria-label={block.props.ariaLabel ?? block.props.label}
+                    disabled={block.props.disabled}
+                    onClick={() => {
+                        if (!runtime.authoring && block.props.parentId)
+                            runtime.update(block.props.parentId, { open: false });
+                    }}
+                />
+            );
+}
+
+function renderUtilityPlaceholder({block, shared, runtime, className}: Readonly<{block: Extract<BootstrapBlock, {type: 'Placeholder'}>; shared: BlockSurface; runtime: ReturnType<typeof useContentRuntime>; className: string}>) {
+    return (
+                <div
+                    {...shared}
+                    data-content-edit-guide-root={runtime.authoring || undefined}
+                    className={[
+                        className,
+                        block.props.animation ? `placeholder-${block.props.animation}` : '',
+                    ]
+                        .filter(Boolean)
+                        .join(' ')}
+                >
+                    <Placeholder
+                        data-content-edit-guide={runtime.authoring || undefined}
+                        data-content-edit-static={runtime.authoring || undefined}
+                        aria-hidden="true"
+                        xs={block.props.xs}
+                        sm={block.props.sm ?? undefined}
+                        md={block.props.md ?? undefined}
+                        lg={block.props.lg ?? undefined}
+                        xl={block.props.xl ?? undefined}
+                        xxl={block.props.xxl ?? undefined}
+                        {...(block.props.variant === undefined ? {} : { bg: block.props.variant })}
+                        {...(block.props.size == null ? {} : { size: block.props.size })}
+                    >
+                        &nbsp;
+                    </Placeholder>
+                </div>
+            );
+}
+
+function renderUtilityPlaceholderButton({block, shared, runtime, className}: Readonly<{block: Extract<BootstrapBlock, {type: 'PlaceholderButton'}>; shared: BlockSurface; runtime: ReturnType<typeof useContentRuntime>; className: string}>) {
+    return (
+                <div
+                    {...shared}
+                    data-content-edit-guide-root={runtime.authoring || undefined}
+                    className={[
+                        className,
+                        block.props.animation ? `placeholder-${block.props.animation}` : '',
+                    ]
+                        .filter(Boolean)
+                        .join(' ')}
+                >
+                    <Placeholder.Button
+                        data-content-edit-guide={runtime.authoring || undefined}
+                        data-content-edit-static={runtime.authoring || undefined}
+                        aria-hidden="true"
+                        tabIndex={-1}
+                        disabled
+                        xs={block.props.xs}
+                        sm={block.props.sm ?? undefined}
+                        md={block.props.md ?? undefined}
+                        lg={block.props.lg ?? undefined}
+                        xl={block.props.xl ?? undefined}
+                        xxl={block.props.xxl ?? undefined}
+                        {...(block.props.variant === undefined
+                            ? {}
+                            : { variant: block.props.variant })}
+                        {...(block.props.size == null ? {} : { size: block.props.size })}
+                    />
+                </div>
+            );
+}
+
+function renderUtilitySpinner({block, shared, runtime}: Readonly<{block: Extract<BootstrapBlock, {type: 'Spinner'}>; shared: BlockSurface; runtime: ReturnType<typeof useContentRuntime>}>) {
+    return (
+                <Spinner
+                    {...shared}
+                    data-content-edit-static={runtime.authoring || undefined}
+                    {...(block.props.animation === undefined
+                        ? {}
+                        : { animation: block.props.animation })}
+                    {...(block.props.variant === undefined ? {} : { variant: block.props.variant })}
+                    {...(block.props.size == null ? {} : { size: block.props.size })}
+                    role="status"
+                >
+                    <span className="visually-hidden">{block.props.label}</span>
+                </Spinner>
+            );
+}
+
 type BlockSurface = HTMLAttributes<HTMLElement> &
     Readonly<{ ref?: (node: HTMLElement | null) => void }>;
 type TextSurfaceElement = Extract<BootstrapBlock, { type: 'Text' }>['props']['element'];

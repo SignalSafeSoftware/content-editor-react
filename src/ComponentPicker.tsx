@@ -1,6 +1,5 @@
-import {useRef} from 'react';
 import {useEditorControlContrast} from './useEditorControlContrast';
-import { useId, useState } from 'react';
+import { useId, useState, useRef } from 'react';
 import { Button } from 'react-bootstrap';
 import { EditorTabs } from './EditorTabs';
 import { ComponentPickerIcon } from './ComponentPickerIcon';
@@ -31,11 +30,16 @@ export function ComponentPicker<Type extends string>({ groups, label, canInsert,
                         const atLimit = typeof full === 'function' ? full(type) : full;
                         return <Button key={type} type="button" variant="outline-secondary" className="component-picker-item"
                             disabled={!allowed || atLimit}
-                            title={atLimit ? 'Component limit reached' : allowed ? `Add ${label(type)}` : 'Select an owning component in the outline first'}
+                            title={insertionTitle(atLimit, allowed, label(type))}
                             onClick={() => onInsert(type)}><ComponentPickerIcon type={type} /><span>{label(type)}</span></Button>;
                     })}
                 </div>
             </section>)}
         </section>)}
     </div>;
+}
+
+function insertionTitle(atLimit: boolean, allowed: boolean, label: string): string {
+    if (atLimit) return 'Component limit reached';
+    return allowed ? `Add ${label}` : 'Select an owning component in the outline first';
 }

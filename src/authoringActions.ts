@@ -80,18 +80,8 @@ export function duplicateBlocks(
                 ...structuredClone(block.props),
                 id: sourceIdentity(block.props.id),
                 ...(parent ? { parentId: ids.get(parent) ?? parent } : {}),
-                ...(block.type === 'FormLabel' && block.props.htmlFor ? { htmlFor: ids.get(block.props.htmlFor) ?? (clearExternalTargets ? null : block.props.htmlFor) } : {}),
-                ...("eventKey" in props && typeof props.eventKey === 'string' && props.eventKey
-                    ? { eventKey: keyFor(compoundOwner(block), props.eventKey) }
-                    : {}),
-                ...("defaultActiveKey" in props && props.defaultActiveKey
-                    ? {
-                          defaultActiveKey: keyFor(
-                              block.type === 'Nav' ? compoundOwner(block) : props.id,
-                              props.defaultActiveKey,
-                          ),
-                      }
-                    : {}),
+                ...duplicateLabelReference(block, ids, clearExternalTargets),
+                ...duplicateSelectionReferences(block, compoundOwner, keyFor),
                 ...(target
                     ? {
                           targetId: clearTarget
@@ -157,17 +147,12 @@ export function removeBlockFamily(blocks: readonly Block[], id: string): Block[]
 export function repairContentReferences(remaining: readonly Block[], removed: ReadonlySet<string> = new Set()): Block[] {
     return remaining.map(block => {
         if (block.type === 'FormLabel' && block.props.htmlFor && removed.has(block.props.htmlFor)) return {...block, props: {...block.props, htmlFor: null}};
-        if (block.type === 'Button' || block.type === 'DropdownItem') {
-            const target = block.props.targetId;
-            const missingTarget = target && removed.has(target);
-            const missingTab = block.props.action === 'select-tab' && !remaining.some(child =>
-                child.type === 'Tab' && layoutParent(child) === target &&
-                child.props.eventKey === block.props.targetKey && !child.props.disabled);
-            if (missingTarget || missingTab) {
-                const { targetId: _target, targetKey: _key, ...props } = block.props;
-                return {...block, props: {...props, action: 'none'}};
-            }
-        }
+        if (block.type === 'Button' || block.type === 'DropdownItem') return repairActionTarget(block, remaining, removed);
+        return repairCompoundSelection(block, remaining);
+    });
+}
+
+function repairCompoundSelection(block: Block, remaining: readonly Block[]): Block {
         if (block.type === 'TabContainer' && block.props.defaultActiveKey) {
             const panes = blockFamily(remaining, block.props.id).filter(item => item.type === 'TabPane');
             if (!panes.some(item => item.props.eventKey === block.props.defaultActiveKey)) return {...block, props: {...block.props, defaultActiveKey: panes[0]?.props.eventKey ?? ''}};
@@ -182,7 +167,6 @@ export function repairContentReferences(remaining: readonly Block[], removed: Re
             return {...block, props: {...block.props, defaultActiveKey: ''}};
         }
         return block;
-    });
 }
 
 /** Duplicate a subtree after its last member even when source JSON interleaves families. */
@@ -196,4 +180,36 @@ export function duplicateBlockFamily(blocks: readonly ContentBlock[], id: string
     const ids = new Set(family.map(block => block.props.id));
     const end = blocks.reduce((last, block, index) => ids.has(block.props.id) ? index : last, -1);
     return { content: [...blocks.slice(0, end + 1), ...copies, ...blocks.slice(end + 1)], selectedId: root.props.id };
+}
+
+function repairActionTarget(block: Extract<Block, {type: 'Button' | 'DropdownItem'}>, remaining: readonly Block[], removed: ReadonlySet<string>): Block {
+
+            const target = block.props.targetId;
+            const missingTarget = target && removed.has(target);
+            const missingTab = block.props.action === 'select-tab' && !remaining.some(child =>
+                child.type === 'Tab' && layoutParent(child) === target &&
+                child.props.eventKey === block.props.targetKey && !child.props.disabled);
+            if (missingTarget || missingTab) {
+                const { targetId: _target, targetKey: _key, ...props } = block.props;
+                return {...block, props: {...props, action: 'none'}};
+            }
+            return block;
+}
+
+function duplicateLabelReference(block: Block, ids: ReadonlyMap<string, string>, clearExternalTargets: boolean): Readonly<{htmlFor?: string | null}> {
+    if (block.type !== 'FormLabel' || !block.props.htmlFor) return {};
+    return {htmlFor: ids.get(block.props.htmlFor) ?? (clearExternalTargets ? null : block.props.htmlFor)};
+}
+
+function duplicateSelectionReferences(block: Block, compoundOwner: (block: Block) => string,
+    keyFor: (owner: string, key: string) => string): Readonly<{eventKey?: string; defaultActiveKey?: string}> {
+    const props = block.props;
+    const references: {eventKey?: string; defaultActiveKey?: string} = {};
+    if ('eventKey' in props && typeof props.eventKey === 'string' && props.eventKey) {
+        references.eventKey = keyFor(compoundOwner(block), props.eventKey);
+    }
+    if ('defaultActiveKey' in props && props.defaultActiveKey) {
+        references.defaultActiveKey = keyFor(block.type === 'Nav' ? compoundOwner(block) : props.id, props.defaultActiveKey);
+    }
+    return references;
 }

@@ -14,29 +14,8 @@ function gridProperties(classes: string, type: 'Row' | 'Column'): Record<string,
     for (const [breakpoint, suffix, prefix] of gridBreakpoints) {
         const infix = breakpoint ? `${breakpoint}-` : '';
         for (const name of [...remaining].sort((a, b) => Number(/^g[xy]-/.test(a)) - Number(/^g[xy]-/.test(b)))) {
-            if (type === 'Row') {
-                const gutter = name.match(new RegExp(`^g([xy]?)-${infix}([0-5])$`));
-                if (gutter) {
-                    for (const axis of gutter[1] ? [gutter[1]] : ['x', 'y']) {
-                        const key = suffix ? `gutter${axis.toUpperCase()}${suffix}` : axis === 'x' ? 'horizontalGap' : 'verticalGap';
-                        props[key] = Number(gutter[2]);
-                    }
-                    remaining.delete(name);
-                }
-                const count = name.match(new RegExp(`^row-cols-${infix}([1-6])$`));
-                if (count) { props[`columns${suffix}`] = Number(count[1]); remaining.delete(name); }
-            } else {
-                const width = name.match(new RegExp(`^col${breakpoint ? `-${breakpoint}` : ''}(?:-(auto|[1-9]|1[0-2]))?$`));
-                if (width) {
-                    props[`${prefix}WidthMode`] = width[1] === 'auto' ? 'auto' : width[1] ? 'fixed' : 'equal';
-                    if (width[1] && width[1] !== 'auto') props[`${prefix}Width`] = Number(width[1]);
-                    remaining.delete(name);
-                }
-                const offset = name.match(new RegExp(`^offset-${infix}([0-9]|1[01])$`));
-                if (offset) { props[`${prefix}Offset`] = Number(offset[1]); remaining.delete(name); }
-                const order = name.match(new RegExp(`^order-${infix}([0-5])$`));
-                if (order) { props[`${prefix}Order`] = Number(order[1]); remaining.delete(name); }
-            }
+            if (type === 'Row') applyRowClass(name, infix, suffix, props, remaining);
+            else applyColumnClass(name, breakpoint, infix, prefix, props, remaining);
         }
     }
     if (type === 'Column') {
@@ -44,21 +23,68 @@ function gridProperties(classes: string, type: 'Row' | 'Column'): Record<string,
         props.width = props.mediumWidth ?? props.smallWidth ?? props.mobileWidth;
         props.widthMode = props.mediumWidthMode ?? props.smallWidthMode ?? props.mobileWidthMode ?? 'fixed';
     }
+    applySpacingClasses(remaining, props);
+    return { ...props, cssClasses: [...remaining].join(' ') };
+}
+
+function gutterProperty(axis: string, suffix: string): string {
+    if (suffix) return `gutter${axis.toUpperCase()}${suffix}`;
+    return axis === 'x' ? 'horizontalGap' : 'verticalGap';
+}
+
+function applyRowClass(name: string, infix: string, suffix: string, props: Record<string, unknown>, remaining: Set<string>) {
+    const gutter = new RegExp(`^g([xy]?)-${infix}([0-5])$`).exec(name);
+    if (gutter) {
+        for (const axis of gutter[1] ? [gutter[1]] : ['x', 'y']) {
+            props[gutterProperty(axis, suffix)] = Number(gutter[2]);
+        }
+        remaining.delete(name);
+    }
+    const count = new RegExp(`^row-cols-${infix}([1-6])$`).exec(name);
+    if (count) { props[`columns${suffix}`] = Number(count[1]); remaining.delete(name); }
+}
+
+function columnWidthMode(width: string | undefined): string {
+    if (width === 'auto') return 'auto';
+    return width ? 'fixed' : 'equal';
+}
+
+function applyColumnClass(name: string, breakpoint: string, infix: string, prefix: string, props: Record<string, unknown>, remaining: Set<string>) {
+    const breakpointSuffix = breakpoint ? `-${breakpoint}` : '';
+    const width = new RegExp(`^col${breakpointSuffix}(?:-(auto|[1-9]|1[0-2]))?$`).exec(name);
+    if (width) {
+        props[`${prefix}WidthMode`] = columnWidthMode(width[1]);
+        if (width[1] && width[1] !== 'auto') props[`${prefix}Width`] = Number(width[1]);
+        remaining.delete(name);
+    }
+    const offset = new RegExp(`^offset-${infix}([0-9]|1[01])$`).exec(name);
+    if (offset) { props[`${prefix}Offset`] = Number(offset[1]); remaining.delete(name); }
+    const order = new RegExp(`^order-${infix}([0-5])$`).exec(name);
+    if (order) { props[`${prefix}Order`] = Number(order[1]); remaining.delete(name); }
+}
+
+function applySpacingClasses(remaining: Set<string>, props: Record<string, unknown>) {
     const sides: Readonly<Record<string, readonly string[]>> = { t: ['Top'], b: ['Bottom'], s: ['Start'], e: ['End'], x: ['Start', 'End'], y: ['Top', 'Bottom'], '': ['Top', 'Bottom', 'Start', 'End'] };
     for (const name of remaining) {
-        const spacing = name.match(/^([mp])([tbsexy]?)-([0-5])$/);
+        const spacing = /^([mp])([tbsexy]?)-([0-5])$/.exec(name);
         if (!spacing) continue;
         for (const side of sides[spacing[2]]) props[`${spacing[1] === 'm' ? 'margin' : 'padding'}${side}`] = Number(spacing[3]);
         remaining.delete(name);
     }
-    return { ...props, cssClasses: [...remaining].join(' ') };
+ }
+
+function importedSpacingClass(spacing: unknown): string {
+    if (!spacing) return '';
+    if (spacing === 'compact') return 'p-1';
+    return spacing === 'normal' ? 'p-3' : 'p-5';
 }
+
 const columnClass = /^col(?:-(?:sm|md|lg|xl|xxl))?(?:-(?:auto|[1-9]|1[0-2]))?$/;
 const semanticWrapper = (block: GridImportBlock) => block.type === 'Group' && block.props.element && block.props.element !== 'div';
 function convertedGroup(block: GridImportBlock, type: 'Row' | 'Column', parentId = block.props.parentId): GridImportBlock {
     const { element: _element, cssClasses: _classes, alignment, spacing, parentId: _parent, ...props } = block.props;
     const grid = gridProperties(classesOf(block), type);
-    const classes = [grid.cssClasses, alignment ? `text-${String(alignment)}` : '', spacing ? (spacing === 'compact' ? 'p-1' : spacing === 'normal' ? 'p-3' : 'p-5') : ''].filter(Boolean).join(' ');
+    const classes = [grid.cssClasses, typeof alignment === 'string' && alignment ? `text-${alignment}` : '', importedSpacingClass(spacing)].filter(Boolean).join(' ');
     return { type, props: { ...grid, ...props, ...(parentId === undefined ? {} : { parentId }), ...(type === 'Row' ? { alignment: grid.alignment } : {}), cssClasses: classes } };
 }
 /** Pure conversion shared by the reference importer and saved-document migration. */
@@ -69,7 +95,8 @@ export function importBootstrapGrid(blocks: readonly GridImportBlock[]): readonl
     const identity = (id: string, role: string) => {
         const prefix = `${id.slice(0, 80)}-${role}`;
         let candidate = prefix;
-        for (let suffix = 2; usedIds.has(candidate); suffix++) candidate = `${prefix}-${suffix}`;
+        let suffix = 2;
+        while (usedIds.has(candidate)) { candidate = `${prefix}-${suffix}`; suffix++; }
         usedIds.add(candidate);
         return candidate;
     };

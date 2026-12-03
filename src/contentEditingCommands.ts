@@ -11,10 +11,7 @@ export type ContentEditingKey = Readonly<{ key: string; altKey: boolean; ctrlKey
 export function contentEditingCommand<Block extends BlockIdentity>(
     blocks: readonly Block[], visible: readonly Block[], collapsed: ReadonlySet<string>, id: string, event: ContentEditingKey,
 ): ContentEditingCommand<Block> | undefined {
-    if (event.altKey) {
-        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') return { kind: 'move', id, offset: event.key === 'ArrowUp' ? -1 : 1 };
-        return undefined;
-    }
+    if (event.altKey) return alternateMoveCommand(event.key, id);
     const block = visible.find(item => item.props.id === id);
     if (!block) return undefined;
     if (event.ctrlKey || event.metaKey) return event.key.toLowerCase() === 'd' ? { kind: 'duplicate', id } : undefined;
@@ -59,4 +56,9 @@ export function isCanvasInteractionTarget(target: EventTarget | null): boolean {
 export function isCanvasPointerInteractionTarget(target: EventTarget | null): boolean {
     if (target instanceof Element && target.closest('.dropdown-item[data-block-id]:not(.disabled):not(:disabled)')) return false;
     return isCanvasInteractionTarget(target);
+}
+
+function alternateMoveCommand(key: string, id: string): Readonly<{kind: 'move'; id: string; offset: -1 | 1}> | undefined {
+    if (key === 'ArrowUp' || key === 'ArrowDown') return {kind: 'move', id, offset: key === 'ArrowUp' ? -1 : 1};
+    return undefined;
 }

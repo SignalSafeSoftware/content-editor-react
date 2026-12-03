@@ -9,7 +9,7 @@ export function useContentDraft(exampleId: string, document: ContentDocument, se
     const blocked = useRef(loaded.kind === 'invalid');
     const mounted = useRef(true);
     const timer = useRef<ReturnType<typeof setTimeout>>();
-    const [status, setStatus] = useState<DraftStatus>(loaded.kind === 'saved' ? { kind: 'saved', savedAt: loaded.draft.savedAt } : loaded.kind === 'empty' ? { kind: 'saving' } : loaded);
+    const [status, setStatus] = useState<DraftStatus>(initialDraftStatus(loaded));
     useLayoutEffect(() => { current.current = { document, selection }; }, [document, selection]);
     const flush = useCallback(() => {
         if (blocked.current) return;
@@ -38,4 +38,9 @@ export function useContentDraft(exampleId: string, document: ContentDocument, se
     const allowReplacement = () => { blocked.current = false; setStatus({ kind: 'saving' }); };
     const replaceSavedDraft = () => { blocked.current = false; flush(); };
     return { status, retry: flush, allowReplacement, replaceSavedDraft };
+}
+
+function initialDraftStatus(loaded: DraftLoad): DraftStatus {
+    if (loaded.kind === 'saved') return {kind: 'saved', savedAt: loaded.draft.savedAt};
+    return loaded.kind === 'empty' ? {kind: 'saving'} : loaded;
 }

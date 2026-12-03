@@ -5,12 +5,15 @@ const themes = ['Sandstone','Bootstrap','Flatly','Darkly','Litera','Lux','Minty'
 export async function generateCanvasThemes() {
     const chunks = [];
     const imports = new Set();
-    for (const theme of themes) {
-        const css = postcss.parse(await readFile(new URL(`../showcase/public/${theme.toLowerCase()}.min.css`, import.meta.url), 'utf8'));
+    const sources = await Promise.all(themes.map(async theme => ({ theme,
+        text: await readFile(new URL(`../showcase/public/${theme.toLowerCase()}.min.css`, import.meta.url), 'utf8'),
+    })));
+    for (const {theme, text} of sources) {
+        const css = postcss.parse(text);
         css.walkAtRules('import', rule => { imports.add(rule.toString() + ';'); rule.remove(); });
         css.walkAtRules('charset', rule => rule.remove());
         css.walkRules(rule => {
-            if (rule.parent?.type === 'atrule' && /keyframes$/.test(rule.parent.name)) return;
+            if (rule.parent?.type === 'atrule' && rule.parent.name.endsWith('keyframes')) return;
             rule.selectors = rule.selectors.map(selector => selector.replace(/\[data-bs-theme=(["']?)(light|dark)\1\]/g, ':is(:where(:scope)[data-bs-theme=$2], :where(:scope).canvas-mode-$2, [data-bs-theme=$2], .canvas-mode-$2)').replace(/:root\b/g, ':scope').replace(/^(html|body)(?=[\s.#:[>+~]|$)/, ':scope'));
         });
         chunks.push(`@scope (.content-authoring-canvas[data-canvas-theme="${theme}"], .mdxeditor-popup-container.canvas-palette-${theme}, .content-canvas-portal.canvas-palette-${theme}) {${css.toString()}}`);
