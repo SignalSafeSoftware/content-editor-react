@@ -1,3 +1,7 @@
+## 0.1.14 — 2026-12-03
+
+Preserve sidebar disclosure when fixed-header panel layout styles are active. Collapsed inspectors remain hidden at mobile and desktop widths.
+
 ## 0.1.13 — 2026-12-03
 
 Allow minimal Markdown fields to omit link insertion controls while preserving the default toolbar.

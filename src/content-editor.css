@@ -564,8 +564,8 @@
 
 /* Sidebar disclosure is shared by both host layouts; hidden panels retain their state. */
 .editor-sidebar-controls { display: inline-flex; align-items: center; gap: .5rem; }
-.content-editor-columns[data-left-collapsed='true'] > :is(.component-outline, aside[aria-label='Slides tree']),
-.content-editor-columns[data-right-collapsed='true'] > .content-editor-inspector { display: none; }
+.content-editor-shell .content-editor-columns[data-left-collapsed='true'] > :is(.component-outline, aside[aria-label='Slides tree']),
+.content-editor-shell .content-editor-columns[data-right-collapsed='true'] > .content-editor-inspector { display: none; }
 @container (min-width: 768px) {
     .content-editor-shell .content-editor-columns[data-left-collapsed='true'] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
     .content-editor-shell .content-editor-columns[data-right-collapsed='true'] { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
