@@ -93,14 +93,7 @@ function InteractionSession({
         }
         for (const [index, block] of ancestors.entries()) {
             if (!block.props.eventKey) continue;
-            const ownerType =
-                block.type === 'TabPane'
-                    ? 'TabContainer'
-                    : block.type === 'Tab'
-                      ? 'Tabs'
-                      : block.type === 'AccordionItem'
-                        ? 'Accordion'
-                        : undefined;
+            const ownerType = interactionOwnerType(block.type);
             if (!ownerType) continue;
             const owner = ancestors
                 .slice(index + 1)
@@ -190,4 +183,17 @@ function InteractionSession({
         ],
     );
     return <ContentRuntimeProvider value={value}>{children}</ContentRuntimeProvider>;
+}
+
+function interactionOwnerType(type: string | undefined): string | undefined {
+    switch (type) {
+        case 'TabPane':
+            return 'TabContainer';
+        case 'Tab':
+            return 'Tabs';
+        case 'AccordionItem':
+            return 'Accordion';
+        default:
+            return undefined;
+    }
 }

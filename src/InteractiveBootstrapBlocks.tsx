@@ -103,14 +103,16 @@ function useItem(id: string, eventKey: string, title: string, disabled = false) 
     return parent;
 }
 function appendUniqueItem(items: readonly Item[], item: Item): readonly Item[] {
-    return items.some((existing) => existing.key === item.key) ? items : [...items, item];
+    if (items.some((existing) => existing.key === item.key)) return items;
+    return [...items, item];
 }
 function selectedItemKey(items: readonly Item[], requestedKey: string | undefined): string {
     const requested = items.find((item) => item.key === requestedKey);
     return requested?.key ?? items[0]?.key ?? '';
 }
 function carouselClassName(fade: boolean | undefined): string {
-    return fade ? 'carousel carousel-inner carousel-fade' : 'carousel carousel-inner';
+    if (fade) return 'carousel carousel-inner carousel-fade';
+    return 'carousel carousel-inner';
 }
 function useReducedMotion(): boolean {
     const [reducedMotion, setReducedMotion] = useState(
@@ -200,44 +202,7 @@ function CompoundBlock({
     return (
         <CompoundContext.Provider value={compound}>
             <div {...shared}>
-                {block.type === 'Tabs' ? (
-                    <Nav
-                        activeKey={selected}
-                        aria-label={block.props.ariaLabel || 'Tabs'}
-                        {...(block.props.variant === undefined
-                            ? {}
-                            : { variant: block.props.variant })}
-                        {...(block.props.fill === undefined ? {} : { fill: block.props.fill })}
-                        {...(block.props.justify === undefined
-                            ? {}
-                            : { justify: block.props.justify })}
-                        role="tablist"
-                        onSelect={(key) => {
-                            if (key) select(key);
-                        }}
-                    >
-                        {items.map((item) => (
-                            <Nav.Item key={item.key}>
-                                <Nav.Link
-                                    as="button"
-                                    type="button"
-                                    id={`${runtime.scopeId}-${block.props.id}-${item.key}-tab`}
-                                    eventKey={item.key}
-                                    role="tab"
-                                    data-puck-overlay-portal={runtime.authoring || undefined}
-                                    data-content-edit-guide={runtime.authoring || undefined}
-                                    aria-selected={selected === item.key}
-                                    aria-controls={`${runtime.scopeId}-${block.props.id}-${item.key}`}
-                                    disabled={item.disabled}
-                                    active={selected === item.key}
-                                    onClick={() => select(item.key)}
-                                >
-                                    {item.title}
-                                </Nav.Link>
-                            </Nav.Item>
-                        ))}
-                    </Nav>
-                ) : null}
+                {renderTabNavigation({ block, runtime, selected, items, select })}
                 <div
                     className={
                         block.type === 'Carousel'
@@ -247,48 +212,16 @@ function CompoundBlock({
                 >
                     {children}
                 </div>
-                {block.type === 'Carousel' && !runtime.authoring ? (
-                    <ButtonGroup aria-label="Carousel navigation">
-                        {(block.props.interval ?? 0) > 0 ? (
-                            <Button
-                                aria-pressed={paused}
-                                onClick={() => setPaused((value) => !value)}
-                            >
-                                {paused ? 'Resume slideshow' : 'Pause slideshow'}
-                            </Button>
-                        ) : null}
-                        {block.props.controls ? (
-                            <>
-                                <Button
-                                    onClick={() => move(-1)}
-                                    disabled={items.length < 2}
-                                    aria-label="Previous slide"
-                                >
-                                    Previous
-                                </Button>
-                                <Button
-                                    onClick={() => move(1)}
-                                    disabled={items.length < 2}
-                                    aria-label="Next slide"
-                                >
-                                    Next
-                                </Button>
-                            </>
-                        ) : null}
-                        {block.props.indicators
-                            ? items.map((item, index) => (
-                                  <Button
-                                      key={item.key}
-                                      aria-label={`Show slide ${index + 1}`}
-                                      aria-pressed={item.key === selected}
-                                      onClick={() => select(item.key)}
-                                  >
-                                      {index + 1}
-                                  </Button>
-                              ))
-                            : null}
-                    </ButtonGroup>
-                ) : null}
+                {renderCarouselNavigation({
+                    block,
+                    runtime,
+                    selected,
+                    items,
+                    select,
+                    paused,
+                    move,
+                    onTogglePause: () => setPaused((value) => !value),
+                })}
             </div>
         </CompoundContext.Provider>
     );
@@ -536,12 +469,7 @@ function AccordionStructure({
         if (revealed !== undefined)
             setActive((current) =>
                 block.props.alwaysOpen
-                    ? [
-                          ...new Set([
-                              ...(Array.isArray(current) ? current : current ? [current] : []),
-                              revealed,
-                          ]),
-                      ]
+                    ? [...new Set([...accordionKeys(current), revealed])]
                     : revealed,
             );
     }
@@ -673,17 +601,19 @@ function renderActionBlock({
         case 'DropdownItem': {
             const props = block.props;
             const actionProps = blockActionProps(props, runtime);
-            return block.type === 'DropdownItem' ? (
-                <Dropdown.Item
-                    {...shared}
-                    {...actionProps}
-                    {...(block.type === 'DropdownItem' && block.props.eventKey != null
-                        ? { eventKey: block.props.eventKey }
-                        : {})}
-                >
-                    {props.text}
-                </Dropdown.Item>
-            ) : (
+            if (block.type === 'DropdownItem')
+                return (
+                    <Dropdown.Item
+                        {...shared}
+                        {...actionProps}
+                        {...(block.type === 'DropdownItem' && block.props.eventKey != null
+                            ? { eventKey: block.props.eventKey }
+                            : {})}
+                    >
+                        {props.text}
+                    </Dropdown.Item>
+                );
+            return (
                 <Button
                     {...shared}
                     {...actionProps}
@@ -737,23 +667,13 @@ function renderHintBlock({
         case 'Tooltip':
         case 'Popover': {
             const placement = overlayPlacement(block.props.placement);
-            const overlay =
-                block.type === 'Tooltip' ? (
-                    <Tooltip {...palette} id={`${controlId}-hint`}>
-                        {block.props.text}
-                    </Tooltip>
-                ) : (
-                    <Popover {...palette} id={`${controlId}-hint`}>
-                        <Popover.Header>{block.props.title}</Popover.Header>
-                        <Popover.Body>{block.props.text}</Popover.Body>
-                    </Popover>
-                );
+            const overlay = hintOverlay(block, palette, controlId);
             if (block.props.triggerText)
                 return (
                     <OverlayTrigger
                         popperConfig={CANVAS_OVERLAY_POSITION}
                         container={container}
-                        trigger={block.type === 'Tooltip' ? ['hover', 'focus'] : ['click']}
+                        trigger={hintTrigger(block.type)}
                         {...(placement === undefined ? {} : { placement: placement })}
                         overlay={overlay}
                         rootClose
@@ -767,19 +687,21 @@ function renderHintBlock({
                         </Button>
                     </OverlayTrigger>
                 );
-            return runtime.authoring ? (
-                <div {...shared}>
-                    {children}
-                    <small data-content-edit-guide>{block.props.text}</small>
-                </div>
-            ) : (
+            if (runtime.authoring)
+                return (
+                    <div {...shared}>
+                        {children}
+                        <small data-content-edit-guide>{block.props.text}</small>
+                    </div>
+                );
+            return (
                 <div {...shared}>
                     {children}
                     <OverlayTrigger
                         key={runtime.revision}
                         container={container}
                         popperConfig={CANVAS_OVERLAY_POSITION}
-                        trigger={block.type === 'Tooltip' ? ['hover', 'focus'] : ['click']}
+                        trigger={hintTrigger(block.type)}
                         rootClose
                         {...(placement === undefined ? {} : { placement: placement })}
                         overlay={overlay}
@@ -821,193 +743,58 @@ function renderOverlayBlock({
     const { onSelect: _onSelect, ...shared } = surface;
     switch (block.type) {
         case 'Modal':
-            if (block.props.inline)
-                return (
-                    <div {...shared} className={`${shared.className ?? ''} modal-static`}>
-                        <Modal.Dialog>
-                            <Modal.Header
-                                {...(block.props.closeButton === undefined
-                                    ? {}
-                                    : { closeButton: block.props.closeButton })}
-                                data-content-edit-guide={runtime.authoring || undefined}
-                            >
-                                <Modal.Title as="h5">{block.props.title}</Modal.Title>
-                            </Modal.Header>
-                            {children}
-                        </Modal.Dialog>
-                    </div>
-                );
-            return runtime.authoring ? (
-                <section {...shared} aria-label={block.props.title}>
-                    <h3 className="h6" data-content-edit-guide={runtime.authoring || undefined}>
-                        {block.props.title}
-                    </h3>
-                    {children}
-                </section>
-            ) : (
-                <Modal
-                    container={container}
-                    {...palette}
-                    className={`lesson-slides ${palette.className}`}
-                    {...((open) === undefined ? {} : { show: (open) })}
-                    onHide={close}
-                    {...(block.props.size && block.props.size !== 'fullscreen'
-                        ? { size: block.props.size }
-                        : {})}
-                    {...(block.props.size === 'fullscreen' ? { fullscreen: true as const } : {})}
-                    {...((block.props.centered) === undefined ? {} : { centered: (block.props.centered) })}
-                    {...((block.props.scrollable) === undefined ? {} : { scrollable: (block.props.scrollable) })}
-                    aria-labelledby={`${controlId}-title`}
-                >
-                    <Modal.Header
-                        {...(block.props.closeButton === undefined
-                            ? {}
-                            : { closeButton: block.props.closeButton })}
-                        data-content-edit-guide={runtime.authoring || undefined}
-                    >
-                        <Modal.Title id={`${controlId}-title`}>{block.props.title}</Modal.Title>
-                    </Modal.Header>
-                    <Modal.Body {...shared} className={`${shared.className ?? ''} lesson-slide`}>
-                        {children}
-                    </Modal.Body>
-                </Modal>
-            );
+            return renderModalBlock({
+                block,
+                children,
+                shared,
+                runtime,
+                controlId,
+                open,
+                close,
+                palette,
+                container,
+            });
         case 'Offcanvas':
-            return runtime.authoring ? (
-                <section {...shared} aria-label={block.props.title}>
-                    <h3 className="h6" data-content-edit-guide={runtime.authoring || undefined}>
-                        {block.props.title}
-                    </h3>
-                    {children}
-                </section>
-            ) : (
-                <Offcanvas
-                    container={container}
-                    {...palette}
-                    className={`lesson-slides ${palette.className}`}
-                    show={open}
-                    onHide={close}
-                    {...(block.props.placement === undefined
-                        ? {}
-                        : { placement: block.props.placement })}
-                    backdrop={block.props.backdrop}
-                    aria-labelledby={`${controlId}-title`}
-                >
-                    <Offcanvas.Header
-                        {...(block.props.closeButton === undefined
-                            ? {}
-                            : { closeButton: block.props.closeButton })}
-                    >
-                        <Offcanvas.Title id={`${controlId}-title`}>
-                            {block.props.title}
-                        </Offcanvas.Title>
-                    </Offcanvas.Header>
-                    <Offcanvas.Body
-                        {...shared}
-                        className={`${shared.className ?? ''} lesson-slide`}
-                    >
-                        {children}
-                    </Offcanvas.Body>
-                </Offcanvas>
-            );
+            return renderOffcanvasBlock({
+                block,
+                children,
+                shared,
+                runtime,
+                controlId,
+                open,
+                close,
+                palette,
+                container,
+            });
         case 'Dropdown':
-            return (
-                <Dropdown
-                    key={runtime.revision}
-                    {...shared}
-                    data-content-edit-guide-root={runtime.authoring || undefined}
-                    as={block.props.split ? ButtonGroup : 'div'}
-                    className={`${shared.className ?? ''}${block.props.nav ? ' nav-item' : ''}`}
-
-                    {...(open === undefined ? {} : { show: open })}
-                    onToggle={(show) => runtime.update(block.props.id, { open: show })}
-                >
-                    {block.props.split && (
-                        <Button
-                            data-content-edit-guide={runtime.authoring || undefined}
-                            {...(block.props.variant === undefined
-                                ? {}
-                                : { variant: block.props.variant })}
-                            {...(block.props.size == null ? {} : { size: block.props.size })}
-                        >
-                            {block.props.text}
-                        </Button>
-                    )}
-                    <Dropdown.Toggle
-                        as={block.props.nav ? Nav.Link : ReadableDropdownToggle}
-                        id={controlId}
-                        {...(block.props.split == null ? {} : { split: block.props.split })}
-                        {...(block.props.variant === undefined
-                            ? {}
-                            : { variant: block.props.variant })}
-                        {...(block.props.size == null ? {} : { size: block.props.size })}
-                        aria-label={
-                            block.props.split
-                                ? 'Toggle dropdown'
-                                : block.props.text || 'Toggle options'
-                        }
-                        data-puck-overlay-portal={runtime.authoring || undefined}
-                        data-content-edit-guide={runtime.authoring || undefined}
-                        onClickCapture={(event) => {
-                            if (runtime.authoring) {
-                                event.preventDefault();
-                                event.stopPropagation();
-                                runtime.update(block.props.id, { open: !open });
-                            }
-                        }}
-                        onPointerDownCapture={(event) => {
-                            if (runtime.authoring) event.stopPropagation();
-                        }}
-                        onKeyDownCapture={(event) => {
-                            if (runtime.authoring && (event.key === ' ' || event.key === 'Enter')) {
-                                event.preventDefault();
-                                event.stopPropagation();
-                                runtime.update(block.props.id, { open: !open });
-                            }
-                        }}
-                    >
-                        {block.props.split ? (
-                            <span className="visually-hidden">Toggle dropdown</span>
-                        ) : (
-                            block.props.text
-                        )}
-                    </Dropdown.Toggle>
-                    <Dropdown.Menu
-                        as={ReadableDropdownSurface}
-                        renderOnMount
-                        popperConfig={CANVAS_OVERLAY_POSITION}
-                    >
-                        {children}
-                    </Dropdown.Menu>
-                </Dropdown>
-            );
+            return renderDropdownBlock({
+                block,
+                children,
+                shared,
+                runtime,
+                controlId,
+                open,
+                close,
+                palette,
+                container,
+            });
         case 'Toast':
-            return (
-                <Toast
-                    {...shared}
-                    show={runtime.authoring || (open ?? false)}
-                    onClose={close}
-                    autohide={
-                        !runtime.authoring &&
-                        runtime.playbackActive &&
-                        (block.props.autohide ?? false)
-                    }
-                    {...(block.props.delay === undefined ? {} : { delay: block.props.delay })}
-                >
-                    <Toast.Header
-                        closeButton={!runtime.authoring}
-                        data-content-edit-guide={runtime.authoring || undefined}
-                    >
-                        <strong className="me-auto">{block.props.title}</strong>
-                        {block.props.subtitle && <small>{block.props.subtitle}</small>}
-                    </Toast.Header>
-                    <Toast.Body>{children}</Toast.Body>
-                </Toast>
-            );
+            return renderToastBlock({
+                block,
+                children,
+                shared,
+                runtime,
+                controlId,
+                open,
+                close,
+                palette,
+                container,
+            });
     }
 }
 function renderPracticeBlock({
     block,
+    children,
     shared,
     runtime,
     controlId,
@@ -1042,28 +829,7 @@ function renderPracticeBlock({
                 />
             );
         case 'FormSelect':
-            return (
-                <Form.Select
-                    {...shared}
-                    id={controlId}
-                    multiple={block.props.multiple ?? false}
-                    {...(block.props.size == null ? {} : { size: block.props.size })}
-                    defaultValue={
-                        block.props.multiple
-                            ? [block.props.defaultValue ?? '']
-                            : block.props.defaultValue
-                    }
-                    disabled={block.props.disabled}
-                    required={block.props.required}
-                    aria-label={block.props.ariaLabel || block.props.label || 'Select'}
-                >
-                    {block.props.options?.map((option) => (
-                        <option key={option.value} value={option.value} disabled={option.disabled}>
-                            {option.label}
-                        </option>
-                    ))}
-                </Form.Select>
-            );
+            return renderPracticeSelect({ block, children, shared, runtime, controlId });
         case 'FormRange':
             return (
                 <Form.Range
@@ -1078,89 +844,9 @@ function renderPracticeBlock({
                 />
             );
         case 'PracticeSelect':
-            return (
-                <Form.Group
-                    key={runtime.revision}
-                    {...shared}
-                    data-content-edit-guide={runtime.authoring || undefined}
-                    controlId={controlId}
-                >
-                    <Form.Label>{block.props.label}</Form.Label>
-                    <Form.Select
-                        defaultValue={
-                            block.props.multiple
-                                ? [block.props.defaultValue ?? '']
-                                : block.props.defaultValue
-                        }
-                        multiple={block.props.multiple ?? false}
-                        {...(block.props.size == null ? {} : { size: block.props.size })}
-                        required={block.props.required}
-                        disabled={block.props.disabled}
-                    >
-                        {(block.props.options ?? []).map((option) => (
-                            <option
-                                key={option.value}
-                                value={option.value}
-                                disabled={option.disabled}
-                            >
-                                {option.label}
-                            </option>
-                        ))}
-                    </Form.Select>
-                </Form.Group>
-            );
+            return renderPracticeSelect({ block, children, shared, runtime, controlId });
         case 'PracticeCheck':
-            if (block.props.cssClasses?.split(' ').includes('btn-check'))
-                return (
-                    <>
-                        <input
-                            className="btn-check"
-                            id={controlId}
-                            type={block.props.type === 'radio' ? 'radio' : 'checkbox'}
-                            name={`${runtime.scopeId}-${block.props.name || block.props.id}`}
-                            defaultChecked={block.props.defaultChecked}
-                            disabled={block.props.disabled}
-                            autoComplete="off"
-                        />
-                        <label
-                            {...shared}
-                            className={block.props.cssClasses
-                                .split(' ')
-                                .filter((name) => name !== 'btn-check')
-                                .join(' ')}
-                            htmlFor={controlId}
-                        >
-                            {block.props.label}
-                        </label>
-                    </>
-                );
-            return (
-                <div
-                    {...shared}
-                    key={runtime.revision}
-                    tabIndex={-1}
-                    data-content-edit-guide={runtime.authoring || undefined}
-                    className={[
-                        'form-check',
-                        block.props.type === 'switch' ? 'form-switch' : '',
-                        shared.className,
-                    ]
-                        .filter(Boolean)
-                        .join(' ')}
-                >
-                    <Form.Check.Input
-                        id={controlId}
-                        type={block.props.type === 'radio' ? 'radio' : 'checkbox'}
-                        role={block.props.type === 'switch' ? 'switch' : undefined}
-                        tabIndex={shared.tabIndex}
-                        aria-label={shared['aria-label']}
-                        defaultChecked={block.props.defaultChecked}
-                        disabled={block.props.disabled}
-                        name={`${runtime.scopeId}-${block.props.name || block.props.id}`}
-                    />
-                    <Form.Check.Label htmlFor={controlId}>{block.props.label}</Form.Check.Label>
-                </div>
-            );
+            return renderPracticeCheck({ block, children, shared, runtime, controlId });
         case 'PracticeRange':
             return (
                 <Form.Group
@@ -1279,16 +965,503 @@ function overlayPlacement(placement: 'top' | 'bottom' | 'start' | 'end' | undefi
 function safeEmbedUrl(value: string): string | undefined {
     try {
         const url = new URL(value);
-        return !url.username &&
+        if (
+            !url.username &&
             !url.password &&
             !url.port &&
             !url.hash &&
             url.protocol === 'https:' &&
             ((url.hostname === 'www.youtube-nocookie.com' && url.pathname.startsWith('/embed/')) ||
                 (url.hostname === 'player.vimeo.com' && url.pathname.startsWith('/video/')))
-            ? url.href
-            : undefined;
+        )
+            return url.href;
+        return undefined;
     } catch {
         return undefined;
     }
+}
+
+type OverlayBlockProps<Block extends InteractiveBlock> = Readonly<{
+    block: Block;
+    children: ReactNode;
+    shared: Omit<BlockSurface, 'onSelect'>;
+    runtime: InteractiveRuntime;
+    controlId: string;
+    palette: Omit<ReturnType<typeof useOverlayPalette>, 'container'>;
+    container: HTMLElement | null;
+    open: boolean | undefined;
+    close: () => void;
+}>;
+
+type PracticeBlockProps<Block extends InteractiveBlock> = Readonly<{
+    block: Block;
+    children: ReactNode;
+    shared: BlockSurface;
+    runtime: InteractiveRuntime;
+    controlId: string;
+}>;
+
+function renderModalBlock({
+    block,
+    children,
+    shared,
+    runtime,
+    controlId,
+    open,
+    close,
+    palette,
+    container,
+}: OverlayBlockProps<Extract<InteractiveBlock, { type: 'Modal' }>>) {
+    if (block.props.inline)
+        return (
+            <div {...shared} className={`${shared.className ?? ''} modal-static`}>
+                <Modal.Dialog>
+                    <Modal.Header
+                        {...(block.props.closeButton === undefined
+                            ? {}
+                            : { closeButton: block.props.closeButton })}
+                        data-content-edit-guide={runtime.authoring || undefined}
+                    >
+                        <Modal.Title as="h5">{block.props.title}</Modal.Title>
+                    </Modal.Header>
+                    {children}
+                </Modal.Dialog>
+            </div>
+        );
+    if (runtime.authoring)
+        return (
+            <section {...shared} aria-label={block.props.title}>
+                <h3 className="h6" data-content-edit-guide={runtime.authoring || undefined}>
+                    {block.props.title}
+                </h3>
+                {children}
+            </section>
+        );
+    return (
+        <Modal
+            container={container}
+            {...palette}
+            className={`lesson-slides ${palette.className}`}
+            {...(open === undefined ? {} : { show: open })}
+            onHide={close}
+            {...(block.props.size && block.props.size !== 'fullscreen'
+                ? { size: block.props.size }
+                : {})}
+            {...(block.props.size === 'fullscreen' ? { fullscreen: true as const } : {})}
+            {...(block.props.centered === undefined ? {} : { centered: block.props.centered })}
+            {...(block.props.scrollable === undefined
+                ? {}
+                : { scrollable: block.props.scrollable })}
+            aria-labelledby={`${controlId}-title`}
+        >
+            <Modal.Header
+                {...(block.props.closeButton === undefined
+                    ? {}
+                    : { closeButton: block.props.closeButton })}
+                data-content-edit-guide={runtime.authoring || undefined}
+            >
+                <Modal.Title id={`${controlId}-title`}>{block.props.title}</Modal.Title>
+            </Modal.Header>
+            <Modal.Body {...shared} className={`${shared.className ?? ''} lesson-slide`}>
+                {children}
+            </Modal.Body>
+        </Modal>
+    );
+}
+
+function renderOffcanvasBlock({
+    block,
+    children,
+    shared,
+    runtime,
+    controlId,
+    open,
+    close,
+    palette,
+    container,
+}: OverlayBlockProps<Extract<InteractiveBlock, { type: 'Offcanvas' }>>) {
+    if (runtime.authoring)
+        return (
+            <section {...shared} aria-label={block.props.title}>
+                <h3 className="h6" data-content-edit-guide={runtime.authoring || undefined}>
+                    {block.props.title}
+                </h3>
+                {children}
+            </section>
+        );
+    return (
+        <Offcanvas
+            container={container}
+            {...palette}
+            className={`lesson-slides ${palette.className}`}
+            show={open}
+            onHide={close}
+            {...(block.props.placement === undefined ? {} : { placement: block.props.placement })}
+            backdrop={block.props.backdrop}
+            aria-labelledby={`${controlId}-title`}
+        >
+            <Offcanvas.Header
+                {...(block.props.closeButton === undefined
+                    ? {}
+                    : { closeButton: block.props.closeButton })}
+            >
+                <Offcanvas.Title id={`${controlId}-title`}>{block.props.title}</Offcanvas.Title>
+            </Offcanvas.Header>
+            <Offcanvas.Body {...shared} className={`${shared.className ?? ''} lesson-slide`}>
+                {children}
+            </Offcanvas.Body>
+        </Offcanvas>
+    );
+}
+
+function renderDropdownBlock({
+    block,
+    children,
+    shared,
+    runtime,
+    controlId,
+    open,
+}: OverlayBlockProps<Extract<InteractiveBlock, { type: 'Dropdown' }>>) {
+    return (
+        <Dropdown
+            key={runtime.revision}
+            {...shared}
+            data-content-edit-guide-root={runtime.authoring || undefined}
+            as={block.props.split ? ButtonGroup : 'div'}
+            className={`${shared.className ?? ''}${block.props.nav ? ' nav-item' : ''}`}
+
+            {...(open === undefined ? {} : { show: open })}
+            onToggle={(show) => runtime.update(block.props.id, { open: show })}
+        >
+            {block.props.split && (
+                <Button
+                    data-content-edit-guide={runtime.authoring || undefined}
+                    {...(block.props.variant === undefined ? {} : { variant: block.props.variant })}
+                    {...(block.props.size == null ? {} : { size: block.props.size })}
+                >
+                    {block.props.text}
+                </Button>
+            )}
+            <Dropdown.Toggle
+                as={block.props.nav ? Nav.Link : ReadableDropdownToggle}
+                id={controlId}
+                {...(block.props.split == null ? {} : { split: block.props.split })}
+                {...(block.props.variant === undefined ? {} : { variant: block.props.variant })}
+                {...(block.props.size == null ? {} : { size: block.props.size })}
+                aria-label={
+                    block.props.split ? 'Toggle dropdown' : block.props.text || 'Toggle options'
+                }
+                data-puck-overlay-portal={runtime.authoring || undefined}
+                data-content-edit-guide={runtime.authoring || undefined}
+                onClickCapture={(event) => {
+                    if (runtime.authoring) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        runtime.update(block.props.id, { open: !open });
+                    }
+                }}
+                onPointerDownCapture={(event) => {
+                    if (runtime.authoring) event.stopPropagation();
+                }}
+                onKeyDownCapture={(event) => {
+                    if (runtime.authoring && (event.key === ' ' || event.key === 'Enter')) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        runtime.update(block.props.id, { open: !open });
+                    }
+                }}
+            >
+                {block.props.split ? (
+                    <span className="visually-hidden">Toggle dropdown</span>
+                ) : (
+                    block.props.text
+                )}
+            </Dropdown.Toggle>
+            <Dropdown.Menu
+                as={ReadableDropdownSurface}
+                renderOnMount
+                popperConfig={CANVAS_OVERLAY_POSITION}
+            >
+                {children}
+            </Dropdown.Menu>
+        </Dropdown>
+    );
+}
+
+function renderToastBlock({
+    block,
+    children,
+    shared,
+    runtime,
+    open,
+    close,
+}: OverlayBlockProps<Extract<InteractiveBlock, { type: 'Toast' }>>) {
+    return (
+        <Toast
+            {...shared}
+            show={runtime.authoring || (open ?? false)}
+            onClose={close}
+            autohide={
+                !runtime.authoring && runtime.playbackActive && (block.props.autohide ?? false)
+            }
+            {...(block.props.delay === undefined ? {} : { delay: block.props.delay })}
+        >
+            <Toast.Header
+                closeButton={!runtime.authoring}
+                data-content-edit-guide={runtime.authoring || undefined}
+            >
+                <strong className="me-auto">{block.props.title}</strong>
+                {block.props.subtitle && <small>{block.props.subtitle}</small>}
+            </Toast.Header>
+            <Toast.Body>{children}</Toast.Body>
+        </Toast>
+    );
+}
+
+function renderPracticeCheck({
+    block,
+    shared,
+    runtime,
+    controlId,
+}: PracticeBlockProps<Extract<InteractiveBlock, { type: 'PracticeCheck' }>>) {
+    if (block.props.cssClasses?.split(' ').includes('btn-check'))
+        return (
+            <>
+                <input
+                    className="btn-check"
+                    id={controlId}
+                    type={block.props.type === 'radio' ? 'radio' : 'checkbox'}
+                    name={`${runtime.scopeId}-${block.props.name || block.props.id}`}
+                    defaultChecked={block.props.defaultChecked}
+                    disabled={block.props.disabled}
+                    autoComplete="off"
+                />
+                <label
+                    {...shared}
+                    className={block.props.cssClasses
+                        .split(' ')
+                        .filter((name) => name !== 'btn-check')
+                        .join(' ')}
+                    htmlFor={controlId}
+                >
+                    {block.props.label}
+                </label>
+            </>
+        );
+    return (
+        <div
+            {...shared}
+            key={runtime.revision}
+            tabIndex={-1}
+            data-content-edit-guide={runtime.authoring || undefined}
+            className={[
+                'form-check',
+                block.props.type === 'switch' ? 'form-switch' : '',
+                shared.className,
+            ]
+                .filter(Boolean)
+                .join(' ')}
+        >
+            <Form.Check.Input
+                id={controlId}
+                type={block.props.type === 'radio' ? 'radio' : 'checkbox'}
+                role={block.props.type === 'switch' ? 'switch' : undefined}
+                tabIndex={shared.tabIndex}
+                aria-label={shared['aria-label']}
+                defaultChecked={block.props.defaultChecked}
+                disabled={block.props.disabled}
+                name={`${runtime.scopeId}-${block.props.name || block.props.id}`}
+            />
+            <Form.Check.Label htmlFor={controlId}>{block.props.label}</Form.Check.Label>
+        </div>
+    );
+}
+
+function renderPracticeSelect({
+    block,
+    shared,
+    runtime,
+    controlId,
+}: PracticeBlockProps<Extract<InteractiveBlock, { type: 'FormSelect' | 'PracticeSelect' }>>) {
+    switch (block.type) {
+        case 'FormSelect':
+            return (
+                <Form.Select
+                    {...shared}
+                    id={controlId}
+                    multiple={block.props.multiple ?? false}
+                    {...(block.props.size == null ? {} : { size: block.props.size })}
+                    defaultValue={
+                        block.props.multiple
+                            ? [block.props.defaultValue ?? '']
+                            : block.props.defaultValue
+                    }
+                    disabled={block.props.disabled}
+                    required={block.props.required}
+                    aria-label={block.props.ariaLabel || block.props.label || 'Select'}
+                >
+                    {block.props.options?.map((option) => (
+                        <option key={option.value} value={option.value} disabled={option.disabled}>
+                            {option.label}
+                        </option>
+                    ))}
+                </Form.Select>
+            );
+        case 'PracticeSelect':
+            return (
+                <Form.Group
+                    key={runtime.revision}
+                    {...shared}
+                    data-content-edit-guide={runtime.authoring || undefined}
+                    controlId={controlId}
+                >
+                    <Form.Label>{block.props.label}</Form.Label>
+                    <Form.Select
+                        defaultValue={
+                            block.props.multiple
+                                ? [block.props.defaultValue ?? '']
+                                : block.props.defaultValue
+                        }
+                        multiple={block.props.multiple ?? false}
+                        {...(block.props.size == null ? {} : { size: block.props.size })}
+                        required={block.props.required}
+                        disabled={block.props.disabled}
+                    >
+                        {(block.props.options ?? []).map((option) => (
+                            <option
+                                key={option.value}
+                                value={option.value}
+                                disabled={option.disabled}
+                            >
+                                {option.label}
+                            </option>
+                        ))}
+                    </Form.Select>
+                </Form.Group>
+            );
+    }
+}
+
+type CompoundNavigationProps = Readonly<{
+    block: Extract<InteractiveBlock, { type: 'Tabs' | 'Carousel' }>;
+    runtime: InteractiveRuntime;
+    selected: string;
+    items: readonly Item[];
+    select: (key: string) => void;
+}>;
+
+function renderTabNavigation({ block, runtime, selected, items, select }: CompoundNavigationProps) {
+    if (block.type !== 'Tabs') return null;
+    return (
+        <Nav
+            activeKey={selected}
+            aria-label={block.props.ariaLabel || 'Tabs'}
+            {...(block.props.variant === undefined ? {} : { variant: block.props.variant })}
+            {...(block.props.fill === undefined ? {} : { fill: block.props.fill })}
+            {...(block.props.justify === undefined ? {} : { justify: block.props.justify })}
+            role="tablist"
+            onSelect={(key) => {
+                if (key) select(key);
+            }}
+        >
+            {items.map((item) => (
+                <Nav.Item key={item.key}>
+                    <Nav.Link
+                        as="button"
+                        type="button"
+                        id={`${runtime.scopeId}-${block.props.id}-${item.key}-tab`}
+                        eventKey={item.key}
+                        role="tab"
+                        data-puck-overlay-portal={runtime.authoring || undefined}
+                        data-content-edit-guide={runtime.authoring || undefined}
+                        aria-selected={selected === item.key}
+                        aria-controls={`${runtime.scopeId}-${block.props.id}-${item.key}`}
+                        disabled={item.disabled}
+                        active={selected === item.key}
+                        onClick={() => select(item.key)}
+                    >
+                        {item.title}
+                    </Nav.Link>
+                </Nav.Item>
+            ))}
+        </Nav>
+    );
+}
+
+function renderCarouselNavigation({
+    block,
+    runtime,
+    selected,
+    items,
+    select,
+    paused,
+    move,
+    onTogglePause,
+}: CompoundNavigationProps &
+    Readonly<{ paused: boolean; move: (offset: number) => void; onTogglePause: () => void }>) {
+    if (block.type !== 'Carousel' || runtime.authoring) return null;
+    return (
+        <ButtonGroup aria-label="Carousel navigation">
+            {(block.props.interval ?? 0) > 0 ? (
+                <Button aria-pressed={paused} onClick={onTogglePause}>
+                    {paused ? 'Resume slideshow' : 'Pause slideshow'}
+                </Button>
+            ) : null}
+            {block.props.controls ? (
+                <>
+                    <Button
+                        onClick={() => move(-1)}
+                        disabled={items.length < 2}
+                        aria-label="Previous slide"
+                    >
+                        Previous
+                    </Button>
+                    <Button
+                        onClick={() => move(1)}
+                        disabled={items.length < 2}
+                        aria-label="Next slide"
+                    >
+                        Next
+                    </Button>
+                </>
+            ) : null}
+            {block.props.indicators
+                ? items.map((item, index) => (
+                      <Button
+                          key={item.key}
+                          aria-label={`Show slide ${index + 1}`}
+                          aria-pressed={item.key === selected}
+                          onClick={() => select(item.key)}
+                      >
+                          {index + 1}
+                      </Button>
+                  ))
+                : null}
+        </ButtonGroup>
+    );
+}
+
+function accordionKeys(current: string | string[] | null | undefined): string[] {
+    if (Array.isArray(current)) return current;
+    return current ? [current] : [];
+}
+
+function hintOverlay(
+    block: Extract<InteractiveBlock, { type: 'Tooltip' | 'Popover' }>,
+    palette: Omit<ReturnType<typeof useOverlayPalette>, 'container'>,
+    controlId: string,
+) {
+    return block.type === 'Tooltip' ? (
+        <Tooltip {...palette} id={`${controlId}-hint`}>
+            {block.props.text}
+        </Tooltip>
+    ) : (
+        <Popover {...palette} id={`${controlId}-hint`}>
+            <Popover.Header>{block.props.title}</Popover.Header>
+            <Popover.Body>{block.props.text}</Popover.Body>
+        </Popover>
+    );
+}
+function hintTrigger(type: 'Tooltip' | 'Popover'): NonNullable<OverlayTriggerProps['trigger']> {
+    return type === 'Tooltip' ? ['hover', 'focus'] : ['click'];
 }

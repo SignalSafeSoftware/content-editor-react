@@ -35,7 +35,8 @@ export const NAVIGATION_BLOCK_TYPES = [
 ] as const;
 type NavigationBlock = Extract<BootstrapBlock, { type: (typeof NAVIGATION_BLOCK_TYPES)[number] }>;
 export function isNavigationBlock(block: BootstrapBlock): block is NavigationBlock {
-    return NAVIGATION_BLOCK_TYPES.some((type) => type === block.type);
+    const types: readonly BootstrapBlock['type'][] = NAVIGATION_BLOCK_TYPES;
+    return types.includes(block.type);
 }
 export function BootstrapNavigationBlock({
     block,
@@ -50,7 +51,9 @@ export function BootstrapNavigationBlock({
     const runtime = useContentRuntime();
     switch (block.type) {
         case 'FormLabel': {
-            const htmlFor = block.props.htmlFor ? `${runtime.scopeId}-${block.props.htmlFor}` : undefined;
+            const htmlFor = block.props.htmlFor
+                ? `${runtime.scopeId}-${block.props.htmlFor}`
+                : undefined;
             return (
                 <Form.Label
                     {...shared}
@@ -88,6 +91,70 @@ export function BootstrapNavigationBlock({
                 </Tab.Pane>
             );
         case 'Navbar':
+            return renderNavbarBlock({ block, children, shared, runtime });
+        case 'NavbarBrand':
+            return renderNavbarBlock({ block, children, shared, runtime });
+        case 'NavbarToggle':
+            return renderNavbarBlock({ block, children, shared, runtime });
+        case 'NavbarCollapse':
+            return renderNavbarBlock({ block, children, shared, runtime });
+        case 'Nav':
+            return renderNavBlock({ block, children, shared, runtime });
+        case 'NavLink':
+            return renderNavBlock({ block, children, shared, runtime });
+        case 'Pagination':
+            return renderPaginationBlock({ block, children, shared, runtime });
+        case 'PaginationItem':
+            return renderPaginationBlock({ block, children, shared, runtime });
+        case 'InputGroup':
+            return (
+                <InputGroup
+                    {...shared}
+                    {...(block.props.size == null ? {} : { size: block.props.size })}
+                >
+                    {children}
+                </InputGroup>
+            );
+        case 'InputGroupText':
+            return (
+                <InputGroup.Text {...shared}>
+                    {children ?? (
+                        <BootstrapInlineText text={block.props.text} format={block.props.format} />
+                    )}
+                </InputGroup.Text>
+            );
+        case 'ProgressGroup':
+            return <BootstrapProgressGroup {...shared}>{children}</BootstrapProgressGroup>;
+        case 'DropdownDivider':
+            return <Dropdown.Divider {...shared} />;
+        case 'DropdownHeader':
+            return (
+                <Dropdown.Header {...shared}>
+                    {children ?? (
+                        <BootstrapInlineText text={block.props.text} format={block.props.format} />
+                    )}
+                </Dropdown.Header>
+            );
+    }
+}
+
+type NavigationRenderProps<Block extends NavigationBlock> = Readonly<{
+    block: Block;
+    children: ReactNode;
+    shared: Omit<HTMLAttributes<HTMLElement>, 'onSelect'>;
+    runtime: ReturnType<typeof useContentRuntime>;
+}>;
+
+function renderNavbarBlock({
+    block,
+    children,
+    shared,
+    runtime,
+}: NavigationRenderProps<
+    Extract<NavigationBlock, { type: 'Navbar' | 'NavbarBrand' | 'NavbarToggle' | 'NavbarCollapse' }>
+>) {
+    switch (block.type) {
+        case 'Navbar':
             return (
                 <Navbar
                     {...shared}
@@ -118,6 +185,16 @@ export function BootstrapNavigationBlock({
                     {children}
                 </Navbar.Collapse>
             );
+    }
+}
+
+function renderNavBlock({
+    block,
+    children,
+    shared,
+    runtime,
+}: NavigationRenderProps<Extract<NavigationBlock, { type: 'Nav' | 'NavLink' }>>) {
+    switch (block.type) {
         case 'Nav':
             return (
                 <Nav
@@ -156,6 +233,15 @@ export function BootstrapNavigationBlock({
                 </Nav.Link>
             );
         }
+    }
+}
+
+function renderPaginationBlock({
+    block,
+    children,
+    shared,
+}: NavigationRenderProps<Extract<NavigationBlock, { type: 'Pagination' | 'PaginationItem' }>>) {
+    switch (block.type) {
         case 'Pagination':
             return (
                 <Pagination
@@ -177,35 +263,6 @@ export function BootstrapNavigationBlock({
                 >
                     {children ?? block.props.text}
                 </Pagination.Item>
-            );
-        case 'InputGroup':
-            return (
-                <InputGroup
-                    {...shared}
-                    {...(block.props.size == null ? {} : { size: block.props.size })}
-                >
-                    {children}
-                </InputGroup>
-            );
-        case 'InputGroupText':
-            return (
-                <InputGroup.Text {...shared}>
-                    {children ?? (
-                        <BootstrapInlineText text={block.props.text} format={block.props.format} />
-                    )}
-                </InputGroup.Text>
-            );
-        case 'ProgressGroup':
-            return <BootstrapProgressGroup {...shared}>{children}</BootstrapProgressGroup>;
-        case 'DropdownDivider':
-            return <Dropdown.Divider {...shared} />;
-        case 'DropdownHeader':
-            return (
-                <Dropdown.Header {...shared}>
-                    {children ?? (
-                        <BootstrapInlineText text={block.props.text} format={block.props.format} />
-                    )}
-                </Dropdown.Header>
             );
     }
 }

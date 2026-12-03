@@ -321,16 +321,7 @@ function renderContentBlock({
                 </Stack>
             );
         case 'Divider':
-            return block.props.direction === 'vertical' ? (
-                <hr
-                    {...shared}
-                    className={`${className} vr`}
-                    style={{ border: 0, margin: 0, ...shared.style }}
-                    aria-orientation="vertical"
-                />
-            ) : (
-                <hr {...shared} />
-            );
+            return renderContentStructure({ block, children, shared, className, runtime });
         case 'Alert':
             return (
                 <Alert
@@ -344,22 +335,15 @@ function renderContentBlock({
                 </Alert>
             );
         case 'ContentList':
-            return createElement(
-                block.props.ordered ? 'ol' : 'ul',
-                {
-                    ...shared,
-                    className: `${className} ${block.props.unstyled ? 'list-unstyled' : ''} ${block.props.inline ? 'list-inline' : ''}`,
-                },
-                children,
-            );
+            return renderContentStructure({ block, children, shared, className, runtime });
         case 'ContentListItem':
-            return <li {...shared}>{children}</li>;
+            return renderContentStructure({ block, children, shared, className, runtime });
         case 'DescriptionList':
-            return <dl {...shared}>{children}</dl>;
+            return renderContentStructure({ block, children, shared, className, runtime });
         case 'DescriptionTerm':
-            return <dt {...shared}>{children}</dt>;
+            return renderContentStructure({ block, children, shared, className, runtime });
         case 'DescriptionDetails':
-            return <dd {...shared}>{children}</dd>;
+            return renderContentStructure({ block, children, shared, className, runtime });
     }
 }
 function renderLayoutBlock({
@@ -454,27 +438,7 @@ function renderTableBlock({
 }>) {
     switch (block.type) {
         case 'Table':
-            return (
-                <Table
-                    {...shared}
-                    striped={
-                        block.props.stripedColumns ? 'columns' : (block.props.striped ?? false)
-                    }
-                    {...(block.props.compact ? { size: 'sm' } : {})}
-                    {...(block.props.borderless == null ? {} : { borderless: block.props.borderless })}
-                    {...(block.props.variant == null ? {} : { variant: block.props.variant })}
-                    className={`${className} ${block.props.captionTop ? 'caption-top' : ''}`}
-                    {...(block.props.bordered === undefined
-                        ? {}
-                        : { bordered: block.props.bordered })}
-                    {...((block.props.hover) === undefined ? {} : { hover: (block.props.hover) })}
-                    responsive={
-                        block.props.responsive ? (block.props.responsiveBreakpoint ?? true) : false
-                    }
-                >
-                    {children}
-                </Table>
-            );
+            return renderTableElement({ block, children, shared, className });
         case 'TableHead':
             return <thead {...shared}>{children}</thead>;
         case 'TableBody':
@@ -507,6 +471,7 @@ function renderTableBlock({
 function renderIndicatorBlock({
     block,
     children,
+    className,
     shared: surface,
 }: Readonly<{
     block: Extract<BootstrapBlock, { type: 'Indicator' | 'Badge' | 'ListGroup' | 'ListGroupItem' }>;
@@ -518,56 +483,21 @@ function renderIndicatorBlock({
     const shared = { ...attributes, ...(onClick === undefined ? {} : { onClick }) };
     switch (block.type) {
         case 'Indicator':
-            return (
-                <Badge
-                    {...shared}
-                    role="status"
-                    {...(block.props.element === undefined ? {} : { as: block.props.element })}
-                    {...(block.props.variant === undefined ? {} : { bg: block.props.variant })}
-                    {...(block.props.pill === undefined ? {} : { pill: block.props.pill })}
-                >
-                    {block.props.text}
-                </Badge>
-            );
+            return renderBadgeBlock({ block, children, shared, className });
         case 'Badge':
-            return (
-                <Badge
-                    {...shared}
-                    {...(block.props.element === undefined ? {} : { as: block.props.element })}
-                    {...(block.props.variant === undefined ? {} : { bg: block.props.variant })}
-                    {...(block.props.pill === undefined ? {} : { pill: block.props.pill })}
-                >
-                    {block.props.text}
-                </Badge>
-            );
-        case 'ListGroup': {
-            const { onSelect: _onSelect, ...groupSurface } = shared;
-            const horizontal = block.props.horizontalBreakpoint ?? block.props.horizontal;
-            return (
-                <ListGroup
-                    {...groupSurface}
-                    {...(horizontal === undefined ? {} : { horizontal })}
-                    {...((block.props.numbered) === undefined ? {} : { numbered: (block.props.numbered) })}
-                    as={block.props.numbered ? 'ol' : 'ul'}
-
-                    {...(block.props.flush &&
-                    !block.props.horizontal &&
-                    !block.props.horizontalBreakpoint
-                        ? { variant: 'flush' }
-                        : {})}
-                >
-                    {children}
-                </ListGroup>
-            );
-        }
+            return renderBadgeBlock({ block, children, shared, className });
+        case 'ListGroup':
+            return renderListGroupBlock({ block, children, shared, className });
         case 'ListGroupItem':
             return (
                 <ListGroup.Item
                     as="li"
                     {...shared}
                     {...(block.props.variant == null ? {} : { variant: block.props.variant })}
-                    {...((block.props.active) === undefined ? {} : { active: (block.props.active) })}
-                    {...((block.props.disabled) === undefined ? {} : { disabled: (block.props.disabled) })}
+                    {...(block.props.active === undefined ? {} : { active: block.props.active })}
+                    {...(block.props.disabled === undefined
+                        ? {}
+                        : { disabled: block.props.disabled })}
                 >
                     {children}
                 </ListGroup.Item>
@@ -684,4 +614,151 @@ function imageFitClass(
     fit: Extract<BootstrapBlock, { type: 'CardImage' }>['props']['objectFit'],
 ): string {
     return fit ? `object-fit-${fit}` : '';
+}
+
+type RenderBlockProps<Block extends BootstrapBlock> = Readonly<{
+    block: Block;
+    children: ReactNode;
+    shared: BlockSurface;
+    className: string;
+    runtime: ReturnType<typeof useContentRuntime>;
+}>;
+
+function renderContentStructure({
+    block,
+    children,
+    shared,
+    className,
+}: RenderBlockProps<
+    Extract<
+        BootstrapBlock,
+        {
+            type:
+                | 'Divider'
+                | 'ContentList'
+                | 'ContentListItem'
+                | 'DescriptionList'
+                | 'DescriptionTerm'
+                | 'DescriptionDetails';
+        }
+    >
+>) {
+    switch (block.type) {
+        case 'Divider':
+            return block.props.direction === 'vertical' ? (
+                <hr
+                    {...shared}
+                    className={`${className} vr`}
+                    style={{ border: 0, margin: 0, ...shared.style }}
+                    aria-orientation="vertical"
+                />
+            ) : (
+                <hr {...shared} />
+            );
+        case 'ContentList':
+            return createElement(
+                block.props.ordered ? 'ol' : 'ul',
+                {
+                    ...shared,
+                    className: `${className} ${block.props.unstyled ? 'list-unstyled' : ''} ${block.props.inline ? 'list-inline' : ''}`,
+                },
+                children,
+            );
+        case 'ContentListItem':
+            return <li {...shared}>{children}</li>;
+        case 'DescriptionList':
+            return <dl {...shared}>{children}</dl>;
+        case 'DescriptionTerm':
+            return <dt {...shared}>{children}</dt>;
+        case 'DescriptionDetails':
+            return <dd {...shared}>{children}</dd>;
+    }
+}
+
+type TableBlockProps<Block extends BootstrapBlock> = Readonly<{
+    block: Block;
+    children: ReactNode;
+    shared: BlockSurface;
+    className: string;
+}>;
+
+function renderTableElement({
+    block,
+    children,
+    shared,
+    className,
+}: TableBlockProps<Extract<BootstrapBlock, { type: 'Table' }>>) {
+    return (
+        <Table
+            {...shared}
+            striped={block.props.stripedColumns ? 'columns' : (block.props.striped ?? false)}
+            {...(block.props.compact ? { size: 'sm' } : {})}
+            {...(block.props.borderless == null ? {} : { borderless: block.props.borderless })}
+            {...(block.props.variant == null ? {} : { variant: block.props.variant })}
+            className={`${className} ${block.props.captionTop ? 'caption-top' : ''}`}
+            {...(block.props.bordered === undefined ? {} : { bordered: block.props.bordered })}
+            {...(block.props.hover === undefined ? {} : { hover: block.props.hover })}
+            responsive={block.props.responsive ? (block.props.responsiveBreakpoint ?? true) : false}
+        >
+            {children}
+        </Table>
+    );
+}
+
+function renderBadgeBlock({
+    block,
+    shared,
+}: TableBlockProps<Extract<BootstrapBlock, { type: 'Indicator' | 'Badge' }>>) {
+    switch (block.type) {
+        case 'Indicator':
+            return (
+                <Badge
+                    {...shared}
+                    role="status"
+                    {...(block.props.element === undefined ? {} : { as: block.props.element })}
+                    {...(block.props.variant === undefined ? {} : { bg: block.props.variant })}
+                    {...(block.props.pill === undefined ? {} : { pill: block.props.pill })}
+                >
+                    {block.props.text}
+                </Badge>
+            );
+        case 'Badge':
+            return (
+                <Badge
+                    {...shared}
+                    {...(block.props.element === undefined ? {} : { as: block.props.element })}
+                    {...(block.props.variant === undefined ? {} : { bg: block.props.variant })}
+                    {...(block.props.pill === undefined ? {} : { pill: block.props.pill })}
+                >
+                    {block.props.text}
+                </Badge>
+            );
+    }
+}
+
+function renderListGroupBlock({
+    block,
+    children,
+    shared,
+}: TableBlockProps<Extract<BootstrapBlock, { type: 'ListGroup' }>>) {
+    {
+        const { onSelect: _onSelect, ...groupSurface } = shared;
+        const horizontal = block.props.horizontalBreakpoint ?? block.props.horizontal;
+        return (
+            <ListGroup
+                {...groupSurface}
+                {...(horizontal === undefined ? {} : { horizontal })}
+                {...(block.props.numbered === undefined ? {} : { numbered: block.props.numbered })}
+                as={block.props.numbered ? 'ol' : 'ul'}
+
+                {...(block.props.flush &&
+                !block.props.horizontal &&
+                !block.props.horizontalBreakpoint
+                    ? { variant: 'flush' }
+                    : {})}
+            >
+                {children}
+            </ListGroup>
+        );
+    }
 }

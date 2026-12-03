@@ -270,11 +270,9 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
         return () => animation?.cancel();
     }, [canvas, slideId, transitionFrames, editing, tab]);
     const [localCanvasWidth, setLocalCanvasWidth] = useState<Viewport>(viewport.defaultValue);
-    const canvasWidth = onViewportChange
-        ? (previewViewport ?? viewport.defaultValue)
-        : !editing && previewViewport
-          ? previewViewport
-          : localCanvasWidth;
+    let canvasWidth = localCanvasWidth;
+    if (onViewportChange) canvasWidth = previewViewport ?? viewport.defaultValue;
+    else if (!editing && previewViewport) canvasWidth = previewViewport;
     const setCanvasWidth = onViewportChange ?? setLocalCanvasWidth;
     useContentOverflow(
         canvas,
@@ -436,13 +434,11 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
                             },
                             ...policy.groups,
                         ]}
-                        label={(type) =>
-                            coreTypes.includes(type) || type === extension?.label
-                                ? type
-                                : isBootstrapBlockType(type)
-                                  ? policy.definition(type).label
-                                  : type
-                        }
+                        label={(type) => {
+                            if (coreTypes.includes(type) || type === extension?.label) return type;
+                            if (isBootstrapBlockType(type)) return policy.definition(type).label;
+                            return type;
+                        }}
                         canInsert={(type) =>
                             coreTypes.includes(type) || type === extension?.label || canInsert(type)
                         }
@@ -543,14 +539,9 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
                                                     }
                                                 />
                                             }
-                                            width={
-                                                data.root.props?.container?.fluid === false
-                                                    ? 'fixed'
-                                                    : typeof data.root.props?.container?.fluid ===
-                                                        'string'
-                                                      ? data.root.props.container.fluid
-                                                      : 'fluid'
-                                            }
+                                            width={containerWidth(
+                                                data.root.props?.container?.fluid,
+                                            )}
                                             padding={data.root.props?.container?.padding ?? 3}
                                             background={
                                                 data.root.props?.container?.background ??
@@ -955,4 +946,12 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
             </div>
         </section>
     );
+}
+
+function containerWidth(
+    fluid: boolean | Exclude<EditorContainerWidth, 'fluid' | 'fixed'> | undefined,
+): EditorContainerWidth {
+    if (fluid === false) return 'fixed';
+    if (typeof fluid === 'string') return fluid;
+    return 'fluid';
 }
