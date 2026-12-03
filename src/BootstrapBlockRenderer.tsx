@@ -741,24 +741,20 @@ function renderListGroupBlock({
     children,
     shared,
 }: TableBlockProps<Extract<BootstrapBlock, { type: 'ListGroup' }>>) {
-    {
-        const { onSelect: _onSelect, ...groupSurface } = shared;
-        const horizontal = block.props.horizontalBreakpoint ?? block.props.horizontal;
-        return (
-            <ListGroup
-                {...groupSurface}
-                {...(horizontal === undefined ? {} : { horizontal })}
-                {...(block.props.numbered === undefined ? {} : { numbered: block.props.numbered })}
-                as={block.props.numbered ? 'ol' : 'ul'}
+    const { onSelect: _onSelect, ...groupSurface } = shared;
+    const horizontal = block.props.horizontalBreakpoint ?? block.props.horizontal;
+    return (
+        <ListGroup
+            {...groupSurface}
+            {...(horizontal === undefined ? {} : { horizontal })}
+            {...(block.props.numbered === undefined ? {} : { numbered: block.props.numbered })}
+            as={block.props.numbered ? 'ol' : 'ul'}
 
-                {...(block.props.flush &&
-                !block.props.horizontal &&
-                !block.props.horizontalBreakpoint
-                    ? { variant: 'flush' }
-                    : {})}
-            >
-                {children}
-            </ListGroup>
-        );
-    }
+            {...(block.props.flush && !block.props.horizontal && !block.props.horizontalBreakpoint
+                ? { variant: 'flush' }
+                : {})}
+        >
+            {children}
+        </ListGroup>
+    );
 }

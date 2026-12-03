@@ -249,34 +249,66 @@ it('autohides a learner toast only while playback is active', () => {
 });
 
 it('keeps learner dropdown toggling and resize positioning attached to its real canvas ancestors', async () => {
-    const notify: (()=>void)[]=[];
-    const observe=vi.fn(),disconnect=vi.fn();
+    const notify: (() => void)[] = [];
+    const observe = vi.fn(),
+        disconnect = vi.fn();
     class Observer implements ResizeObserver {
-        constructor(callback:ResizeObserverCallback) {notify.push(()=>callback([],this));}
-        observe=observe;unobserve=vi.fn();disconnect=disconnect;
+        constructor(callback: ResizeObserverCallback) {
+            notify.push(() => callback([], this));
+        }
+        observe = observe;
+        unobserve = vi.fn();
+        disconnect = disconnect;
     }
-    vi.stubGlobal('ResizeObserver',Observer);
-    const dropdown=createBootstrapBlock('Dropdown','dropdown');dropdown.props.text='Choices';
-    const view=render(<div className="editor-canvas-scroll"><div className="content-authoring-canvas"><ContentInteractionProvider><InteractiveBootstrapBlock block={dropdown} shared={{}}><span>Menu content</span></InteractiveBootstrapBlock></ContentInteractionProvider></div></div>);
-    const toggle=screen.getByRole('button',{name:'Choices'});
-    fireEvent.pointerDown(toggle);fireEvent.click(toggle);
-    await waitFor(()=>expect(view.container.querySelector('.dropdown-menu')).toHaveClass('show'));
-    await waitFor(()=>expect(notify.length).toBeGreaterThan(0));
-    await act(async()=>{notify.forEach(callback=>callback());});
+    vi.stubGlobal('ResizeObserver', Observer);
+    const dropdown = createBootstrapBlock('Dropdown', 'dropdown');
+    dropdown.props.text = 'Choices';
+    const view = render(
+        <div className="editor-canvas-scroll">
+            <div className="content-authoring-canvas">
+                <ContentInteractionProvider>
+                    <InteractiveBootstrapBlock block={dropdown} shared={{}}>
+                        <span>Menu content</span>
+                    </InteractiveBootstrapBlock>
+                </ContentInteractionProvider>
+            </div>
+        </div>,
+    );
+    const toggle = screen.getByRole('button', { name: 'Choices' });
+    fireEvent.pointerDown(toggle);
+    fireEvent.click(toggle);
+    await waitFor(() => expect(view.container.querySelector('.dropdown-menu')).toHaveClass('show'));
+    await waitFor(() => expect(notify.length).toBeGreaterThan(0));
+    await act(async () => {
+        notify.forEach((callback) => callback());
+    });
     expect(observe).toHaveBeenCalledWith(view.container.querySelector('.content-authoring-canvas'));
     expect(observe).toHaveBeenCalledWith(view.container.querySelector('.editor-canvas-scroll'));
     fireEvent.click(toggle);
-    await waitFor(()=>expect(view.container.querySelector('.dropdown-menu')).not.toHaveClass('show'));
-    view.unmount();expect(disconnect).toHaveBeenCalled();
+    await waitFor(() =>
+        expect(view.container.querySelector('.dropdown-menu')).not.toHaveClass('show'),
+    );
+    view.unmount();
+    expect(disconnect).toHaveBeenCalled();
 });
 it('opens authored dropdown guides with Enter without leaking pointer selection', async () => {
-    const dropdown=createBootstrapBlock('Dropdown','guide');dropdown.props.text='Guide';
-    const pointer=vi.fn();
-    const view=render(<div onPointerDown={pointer}><ContentInteractionProvider authoring><InteractiveBootstrapBlock block={dropdown} shared={{}}><span>Guide content</span></InteractiveBootstrapBlock></ContentInteractionProvider></div>);
-    const toggle=screen.getByRole('button',{name:'Guide'});
-    fireEvent.pointerDown(toggle);expect(pointer).not.toHaveBeenCalled();
-    fireEvent.keyDown(toggle,{key:'Enter'});
-    await waitFor(()=>expect(view.container.querySelector('.dropdown-menu')).toHaveClass('show'));
+    const dropdown = createBootstrapBlock('Dropdown', 'guide');
+    dropdown.props.text = 'Guide';
+    const pointer = vi.fn();
+    const view = render(
+        <div onPointerDown={pointer}>
+            <ContentInteractionProvider authoring>
+                <InteractiveBootstrapBlock block={dropdown} shared={{}}>
+                    <span>Guide content</span>
+                </InteractiveBootstrapBlock>
+            </ContentInteractionProvider>
+        </div>,
+    );
+    const toggle = screen.getByRole('button', { name: 'Guide' });
+    fireEvent.pointerDown(toggle);
+    expect(pointer).not.toHaveBeenCalled();
+    fireEvent.keyDown(toggle, { key: 'Enter' });
+    await waitFor(() => expect(view.container.querySelector('.dropdown-menu')).toHaveClass('show'));
 });
 
 it('preserves authored native select options and their disabled state', () => {
@@ -287,7 +319,11 @@ it('preserves authored native select options and their disabled state', () => {
         { value: 'ready', label: 'Ready' },
         { value: 'locked', label: 'Locked', disabled: true },
     ];
-    render(<ContentInteractionProvider><InteractiveBootstrapBlock block={select} shared={{}} /></ContentInteractionProvider>);
+    render(
+        <ContentInteractionProvider>
+            <InteractiveBootstrapBlock block={select} shared={{}} />
+        </ContentInteractionProvider>,
+    );
     expect(screen.getByRole('combobox', { name: 'Workflow status' })).toHaveValue('ready');
     expect(screen.getByRole('option', { name: 'Ready' })).toBeEnabled();
     expect(screen.getByRole('option', { name: 'Locked' })).toBeDisabled();
@@ -297,7 +333,11 @@ it('keeps button-style checks associated with a styled label and a native check 
     const check = createBootstrapBlock('PracticeCheck', 'button-check');
     check.props.label = 'Accept choice';
     check.props.cssClasses = 'btn-check btn btn-primary';
-    render(<ContentInteractionProvider><InteractiveBootstrapBlock block={check} shared={{}} /></ContentInteractionProvider>);
+    render(
+        <ContentInteractionProvider>
+            <InteractiveBootstrapBlock block={check} shared={{}} />
+        </ContentInteractionProvider>,
+    );
     const input = screen.getByRole('checkbox', { name: 'Accept choice' });
     const label = screen.getByText('Accept choice');
     expect(input).toHaveClass('btn-check');
@@ -307,3 +347,93 @@ it('keeps button-style checks associated with a styled label and a native check 
     fireEvent.click(label);
     expect(input).toBeChecked();
 });
+
+it.each([undefined, 'first'])(
+    'reveals selected accordion children without closing other open items: %s',
+    async (defaultActiveKey) => {
+        const first = {
+            type: 'AccordionItem',
+            props: {
+                id: 'first-item',
+                parentId: 'accordion',
+                eventKey: 'first',
+                title: 'First section',
+            },
+        } as const;
+        const second = {
+            type: 'AccordionItem',
+            props: {
+                id: 'second-item',
+                parentId: 'accordion',
+                eventKey: 'second',
+                title: 'Second section',
+            },
+        } as const;
+        const surface = (selectedId: string, alwaysOpen = true) => {
+            const accordion = {
+                type: 'Accordion',
+                props: {
+                    id: 'accordion',
+                    alwaysOpen,
+                    ...(defaultActiveKey === undefined ? {} : { defaultActiveKey }),
+                },
+            } as const;
+            return (
+                <ContentInteractionProvider
+                    authoring
+                    blocks={[accordion, first, second]}
+                    selectedId={selectedId}
+                >
+                    <InteractiveBootstrapBlock block={accordion} shared={{}}>
+                        <InteractiveBootstrapBlock block={first} shared={{}}>
+                            First content
+                        </InteractiveBootstrapBlock>
+                        <InteractiveBootstrapBlock block={second} shared={{}}>
+                            Second content
+                        </InteractiveBootstrapBlock>
+                    </InteractiveBootstrapBlock>
+                </ContentInteractionProvider>
+            );
+        };
+        const view = render(surface('first-item'));
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'First section' })).toHaveAttribute(
+                'aria-expanded',
+                'true',
+            ),
+        );
+        view.rerender(surface('second-item'));
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'Second section' })).toHaveAttribute(
+                'aria-expanded',
+                'true',
+            ),
+        );
+        expect(screen.getByRole('button', { name: 'First section' })).toHaveAttribute(
+            'aria-expanded',
+            'true',
+        );
+        view.rerender(surface('second-item', false));
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'First section' })).toHaveAttribute(
+                'aria-expanded',
+                'false',
+            ),
+        );
+        expect(screen.getByRole('button', { name: 'Second section' })).toHaveAttribute(
+            'aria-expanded',
+            'true',
+        );
+        view.rerender(surface('first-item'));
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'First section' })).toHaveAttribute(
+                'aria-expanded',
+                'true',
+            ),
+        );
+        expect(screen.getByRole('button', { name: 'Second section' })).toHaveAttribute(
+            'aria-expanded',
+            'true',
+        );
+    },
+);
