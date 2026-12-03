@@ -161,3 +161,61 @@ it('retains a visible native vertical scrollbar without adding a duplicate', () 
     render(<EditorCanvasScroll viewport="fluid" aria-label="Canvas"><div /></EditorCanvasScroll>);
     expect(screen.queryByRole('scrollbar', {name: 'Canvas vertical scroll'})).not.toBeInTheDocument();
 });
+
+it('reveals an offscreen outline row inside the fixed-header panel body', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        return this.dataset.outlineBlock === 'selected'
+            ? new DOMRect(0, 700, 100, 100)
+            : new DOMRect(0, 0, 600, 300);
+    });
+    function Host() {
+        const canvas = useRef<HTMLDivElement>(null);
+        useCanvasSelectionScroll(canvas, 'selected');
+        return <section className="content-editor-shell">
+            <aside><header>Nodes</header><div className="editor-panel-content" data-testid="panel-body">
+                <div className="editor-tree-list" data-testid="outline-list"><button data-outline-block="selected">Selected row</button></div>
+            </div></aside>
+            <EditorCanvasScroll viewport="600"><div ref={canvas}><div data-block-id="selected" /></div></EditorCanvasScroll>
+        </section>;
+    }
+    render(<Host />);
+    await waitFor(() => expect(screen.getByTestId('panel-body').scrollTop).toBe(500));
+    expect(screen.getByTestId('outline-list').scrollTop).toBe(0);
+});
+
+it('keeps the selected block visible when its toolbar reduces the canvas viewport after selection', async () => {
+    const originalObserver = ResizeObserver;
+    const callbacks: Array<() => void> = [];
+    const disconnect = vi.fn();
+    vi.stubGlobal('ResizeObserver', class {
+        constructor(callback: () => void) { callbacks.push(callback); }
+        observe = vi.fn();
+        disconnect = disconnect;
+    });
+    let viewportHeight = 300;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function(this: HTMLElement) {
+        if (this.dataset.blockId === 'selected')
+            return new DOMRect(0, 280 - (this.parentElement?.parentElement?.scrollTop ?? 0), 100, 20);
+        return new DOMRect(0, 0, 600, viewportHeight);
+    });
+    function Host() {
+        const canvas = useRef<HTMLDivElement>(null);
+        useCanvasSelectionScroll(canvas, 'selected');
+        return <div className="editor-canvas-scroll" data-testid="resizing-canvas"><div ref={canvas}><div data-block-id="selected" /></div></div>;
+    }
+    try {
+        const view = render(<Host />);
+        const scroller = screen.getByTestId('resizing-canvas');
+        await waitFor(() => expect(HTMLElement.prototype.getBoundingClientRect).toHaveBeenCalled());
+        expect(scroller.scrollTop).toBe(0);
+        viewportHeight = 289;
+        const resize = callbacks[0];
+        if (!resize) throw new Error('Missing canvas resize observer');
+        act(resize);
+        await waitFor(() => expect(scroller.scrollTop).toBe(11));
+        view.unmount();
+        expect(disconnect).toHaveBeenCalledOnce();
+    } finally {
+        vi.stubGlobal('ResizeObserver', originalObserver);
+    }
+});

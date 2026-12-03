@@ -5,15 +5,15 @@
 Use Node 24 and Yarn 1.22.22. From this repository:
 
 ```sh
-yarn install --frozen-lockfile --ignore-scripts
-yarn typecheck
-yarn lint
-yarn test:coverage
-yarn build
-yarn showcase:build
-yarn showcase:check
+npm ci --ignore-scripts --engine-strict
+npm run typecheck
+npm run lint
+npm run test:coverage
+npm run build
+npm run showcase:build
+npm run showcase:check
 node node_modules/@playwright/test/cli.js install chromium
-yarn showcase:test
+npm run showcase:test
 npm pack --ignore-scripts --dry-run
 ```
 

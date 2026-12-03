@@ -78,17 +78,16 @@ export function observeControlContrast(
             ancestors.unshift(node);
         for (const node of ancestors)
             surface = color(getComputedStyle(node).backgroundColor, surface);
-        const sample = (property: string) => {
+        const sample = (property: string, fallback: 'color' | 'backgroundColor') => {
             const style = getComputedStyle(menu);
             const value = style.getPropertyValue(property).trim();
-            return !value || value.toLowerCase() === 'currentcolor'
-                ? style.color
-                : value;
+            if (!value) return style[fallback];
+            return value.toLowerCase() === 'currentcolor' ? style.color : value;
         };
-        surface = color(sample(states[0][1]), surface);
+        surface = color(sample(states[0][1], 'backgroundColor'), surface);
         for (const [ink, fill, minimumContrast] of states) {
-            const background = color(sample(fill), surface);
-            const foreground = color(sample(ink), background);
+            const background = color(sample(fill, 'backgroundColor'), surface);
+            const foreground = color(sample(ink, 'color'), background);
             const corrected = readableDropdownColor(
                 foreground,
                 background,

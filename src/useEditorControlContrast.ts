@@ -129,7 +129,7 @@ export function useEditorControlContrast(
                 }
                 registrations.set(node, {
                     refresh: observer.refresh,
-                    removeClass,
+                    ...(removeClass === undefined ? {} : { removeClass }),
                     stop: () => {
                         observer.dispose();
                         delete node.dataset.editorContrastOwner;

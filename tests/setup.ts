@@ -1,3 +1,4 @@
+import failOnConsole from 'vitest-fail-on-console';
 /**
  * Shared test environment for the standalone content editor.
  */
@@ -21,3 +22,5 @@ Object.defineProperty(globalThis, 'matchMedia', {
 });
 
 vi.stubGlobal('ResizeObserver', class { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); });
+
+failOnConsole();

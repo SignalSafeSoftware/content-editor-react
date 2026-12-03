@@ -687,7 +687,7 @@
     .content-editor-columns .content-authoring-workspace { min-block-size: 12rem; }
     .content-editor-columns .content-authoring-workspace .editor-tabs,
     .content-editor-columns .center-playback-footer { flex: none; }
-    .content-editor-columns .editor-canvas-viewport { flex: 1; min-block-size: 0; block-size: auto; }
+    .content-editor-columns :is(.content-authoring-workspace, .slide-editor-content, .slide-editor-layout) .editor-canvas-viewport { flex: 1; min-block-size: 0; block-size: auto; }
 }
 
 

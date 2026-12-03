@@ -65,10 +65,10 @@ export default function JsonTextEditor({
         try {
             instance = new runtime.JSONEditor(host, {
                 mode: disabled ? 'view' : 'code',
-                modes: disabled || readOnly ? undefined : ['code', 'tree', 'text'],
+                ...(!disabled && !readOnly ? { modes: ['code', 'tree', 'text'] } : {}),
                 search: true,
                 history: !disabled && !readOnly,
-                onEditable: disabled || readOnly ? () => false : undefined,
+                ...(disabled || readOnly ? { onEditable: () => false } : {}),
                 onModeChange: labelInputs,
                 onChange: () => {
                     const active = editor.getSnapshot();

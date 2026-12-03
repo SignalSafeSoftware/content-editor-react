@@ -1,14 +1,15 @@
 import { ContentRuntimeProvider, type ContentAction } from './ContentRuntime';
-import {
-    useState,
-    useId,
-    useMemo,
-    useCallback,
-    type ReactNode,
-} from "react";
+import { useState, useId, useMemo, useCallback, type ReactNode } from 'react';
 
 type InteractionState = Readonly<{ open?: boolean; selected?: string }>;
-type InteractionBlock = Readonly<{ type?: string; props: Readonly<{ id: string; parentId?: string | null | undefined; eventKey?: string | null | undefined }> }>;
+type InteractionBlock = Readonly<{
+    type?: string;
+    props: Readonly<{
+        id: string;
+        parentId?: string | null | undefined;
+        eventKey?: string | null | undefined;
+    }>;
+}>;
 export function ContentInteractionProvider({
     children,
     authoring = false,
@@ -30,13 +31,13 @@ export function ContentInteractionProvider({
 }>) {
     return (
         <InteractionSession
-            resetKey={resetKey}
+            {...(resetKey === undefined ? {} : { resetKey: resetKey })}
             authoring={authoring}
             playbackActive={playbackActive}
-            onAction={onAction}
-            canExecute={canExecute}
-            blocks={blocks}
-            selectedId={selectedId}
+            {...(onAction === undefined ? {} : { onAction: onAction })}
+            {...(canExecute === undefined ? {} : { canExecute: canExecute })}
+            {...(blocks === undefined ? {} : { blocks: blocks })}
+            {...(selectedId === undefined ? {} : { selectedId: selectedId })}
         >
             {children}
         </InteractionSession>
@@ -61,13 +62,10 @@ function InteractionSession({
     blocks?: readonly InteractionBlock[];
     selectedId?: string;
 }>) {
-    const [state, setState] = useState<
-        Readonly<Record<string, InteractionState>>
-    >(() =>
+    const [state, setState] = useState<Readonly<Record<string, InteractionState>>>(() =>
         Object.fromEntries(
             (blocks ?? []).flatMap((block) =>
-                "defaultOpen" in block.props &&
-                typeof block.props.defaultOpen === "boolean"
+                'defaultOpen' in block.props && typeof block.props.defaultOpen === 'boolean'
                     ? [[block.props.id, { open: block.props.defaultOpen }]]
                     : [],
             ),
@@ -79,21 +77,27 @@ function InteractionSession({
     } else {
         const ancestors: InteractionBlock[] = [];
         const visited = new Set<string>();
-        let item = blocks?.find(block => block.props.id === selectedId);
+        let item = blocks?.find((block) => block.props.id === selectedId);
         while (item && !visited.has(item.props.id)) {
-            ancestors.push(item); visited.add(item.props.id);
-            item = blocks?.find(block => block.props.id === item?.props.parentId);
+            ancestors.push(item);
+            visited.add(item.props.id);
+            item = blocks?.find((block) => block.props.id === item?.props.parentId);
         }
         const patches: Record<string, InteractionState> = {};
-        const revealedDropdowns = new Set(ancestors.filter(block => block.type === 'Dropdown').map(block => block.props.id));
+        const revealedDropdowns = new Set(
+            ancestors.filter((block) => block.type === 'Dropdown').map((block) => block.props.id),
+        );
         for (const block of blocks ?? []) {
-            if (block.type === 'Dropdown') patches[block.props.id] = { open: revealedDropdowns.has(block.props.id) };
+            if (block.type === 'Dropdown')
+                patches[block.props.id] = { open: revealedDropdowns.has(block.props.id) };
         }
         for (const [index, block] of ancestors.entries()) {
             if (!block.props.eventKey) continue;
-            const ownerType = block.type === 'TabPane' ? 'TabContainer' : block.type === 'Tab' ? 'Tabs' : block.type === 'AccordionItem' ? 'Accordion' : undefined;
+            const ownerType = interactionOwnerType(block.type);
             if (!ownerType) continue;
-            const owner = ancestors.slice(index + 1).find(ancestor => ancestor.type === ownerType);
+            const owner = ancestors
+                .slice(index + 1)
+                .find((ancestor) => ancestor.type === ownerType);
             if (owner) patches[owner.props.id] = { selected: block.props.eventKey };
         }
         // Hosts may recreate their block array when native controls select a canvas node.
@@ -101,7 +105,7 @@ function InteractionSession({
         const revealKey = JSON.stringify([resetKey, selectedId, patches]);
         if (previousReveal !== revealKey) {
             setPreviousReveal(revealKey);
-            if (Object.keys(patches).length) setState(current => ({ ...current, ...patches }));
+            if (Object.keys(patches).length) setState((current) => ({ ...current, ...patches }));
         }
     }
     const scopeId = useId();
@@ -111,56 +115,85 @@ function InteractionSession({
         setState(
             Object.fromEntries(
                 (blocks ?? []).flatMap((block) =>
-                    "defaultOpen" in block.props &&
-                    typeof block.props.defaultOpen === "boolean"
+                    'defaultOpen' in block.props && typeof block.props.defaultOpen === 'boolean'
                         ? [[block.props.id, { open: block.props.defaultOpen }]]
                         : [],
                 ),
             ),
         );
     }
-    const update = useCallback((id: string, patch: InteractionState) =>
-        setState((current) => ({
-            ...current,
-            [id]: { ...current[id], ...patch },
-        })), []);
-    const execute = useCallback((action: ContentAction) => {
-        if (authoring) return;
-        onAction?.(action);
-        if (!action.targetId) return;
-        if (action.action === "select-tab" && action.targetKey)
-            update(action.targetId, { selected: action.targetKey });
-        if (
-            action.action === "show" ||
-            action.action === "hide" ||
-            action.action === "toggle"
-        ) {
-            const id = action.targetId;
+    const update = useCallback(
+        (id: string, patch: InteractionState) =>
             setState((current) => ({
                 ...current,
-                [id]: {
-                    ...current[id],
-                    open:
-                        action.action === "toggle"
-                            ? !(current[id]?.open ?? false)
-                            : action.action === "show",
-                },
-            }));
-        }
-    }, [authoring, onAction, update]);
-    const blockOrder = useMemo(() => (blocks ?? []).map((block) => block.props.id), [blocks]);
-    const value = useMemo(() => ({
-        authoring,
-        playbackActive,
-        canExecute,
-        scopeId,
-        revision: resetKey,
-        blockOrder,
-        state,
-        update,
-        execute,
-    }), [authoring, playbackActive, canExecute, scopeId, resetKey, blockOrder, state, update, execute]);
-    return (
-        <ContentRuntimeProvider value={value}>{children}</ContentRuntimeProvider>
+                [id]: { ...current[id], ...patch },
+            })),
+        [],
     );
+    const execute = useCallback(
+        (action: ContentAction) => {
+            if (authoring) return;
+            onAction?.(action);
+            if (!action.targetId) return;
+            if (action.action === 'select-tab' && action.targetKey)
+                update(action.targetId, { selected: action.targetKey });
+            if (
+                action.action === 'show' ||
+                action.action === 'hide' ||
+                action.action === 'toggle'
+            ) {
+                const id = action.targetId;
+                setState((current) => ({
+                    ...current,
+                    [id]: {
+                        ...current[id],
+                        open:
+                            action.action === 'toggle'
+                                ? !(current[id]?.open ?? false)
+                                : action.action === 'show',
+                    },
+                }));
+            }
+        },
+        [authoring, onAction, update],
+    );
+    const blockOrder = useMemo(() => (blocks ?? []).map((block) => block.props.id), [blocks]);
+    const value = useMemo(
+        () => ({
+            authoring,
+            playbackActive,
+            ...(canExecute === undefined ? {} : { canExecute }),
+            scopeId,
+            ...(resetKey === undefined ? {} : { revision: resetKey }),
+            blockOrder,
+            state,
+            update,
+            execute,
+        }),
+        [
+            authoring,
+            playbackActive,
+            canExecute,
+            scopeId,
+            resetKey,
+            blockOrder,
+            state,
+            update,
+            execute,
+        ],
+    );
+    return <ContentRuntimeProvider value={value}>{children}</ContentRuntimeProvider>;
+}
+
+function interactionOwnerType(type: string | undefined): string | undefined {
+    switch (type) {
+        case 'TabPane':
+            return 'TabContainer';
+        case 'Tab':
+            return 'Tabs';
+        case 'AccordionItem':
+            return 'Accordion';
+        default:
+            return undefined;
+    }
 }

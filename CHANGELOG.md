@@ -1,3 +1,7 @@
+## 0.1.15 — 2026-12-03
+
+Fix shared canvas scrolling, selection visibility and contrast; simplify typed renderers and regenerate contracts with api-philosophy 0.3.7. Enforce strict test console diagnostics and bounded CI checks.
+
 ## 0.1.14 — 2026-12-03
 
 Preserve sidebar disclosure when fixed-header panel layout styles are active. Collapsed inspectors remain hidden at mobile and desktop widths.

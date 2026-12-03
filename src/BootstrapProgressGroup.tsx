@@ -9,5 +9,5 @@ export const BootstrapProgressGroup = forwardRef<HTMLDivElement, HTMLAttributes<
 });
 export function BootstrapProgressBlock({ block, shared }: Readonly<{block: Extract<BootstrapBlock, {type: 'Progress'}>; shared: HTMLAttributes<HTMLElement>}>) {
     const nested = useContext(NestedProgress);
-    return <ProgressBar {...shared} isChild={nested} aria-label={block.props.ariaLabel || 'Progress'} now={block.props.value} min={block.props.min} max={block.props.max} label={block.props.label} variant={block.props.variant} striped={block.props.striped} animated={block.props.animated} />;
+    return <ProgressBar {...shared} isChild={nested} aria-label={block.props.ariaLabel || 'Progress'} {...(block.props.value === undefined ? {} : { now: block.props.value })} {...(block.props.min === undefined ? {} : { min: block.props.min })} {...(block.props.max === undefined ? {} : { max: block.props.max })} label={block.props.label} {...((block.props.variant) === undefined ? {} : { variant: (block.props.variant) })} {...((block.props.striped) === undefined ? {} : { striped: (block.props.striped) })} {...((block.props.animated) === undefined ? {} : { animated: (block.props.animated) })} />;
 }

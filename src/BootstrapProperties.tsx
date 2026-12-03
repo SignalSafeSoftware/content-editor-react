@@ -60,7 +60,7 @@ export function BootstrapProperties({
             {(block.type === "PracticeSelect" || block.type === "FormSelect") ? (
                 <PracticeOptionsEditor
                     key={`${block.props.id}-options`}
-                    options={block.props.options ?? []}
+                    options={(block.props.options ?? []).map(({ disabled, ...option }) => ({ ...option, ...(disabled === undefined ? {} : { disabled }) }))}
                     onChange={(options) => {
                         const selected = options.find((option) => option.value === block.props.defaultValue);
                         onChange({ options, defaultValue: selected?.value ?? "" });
