@@ -43,7 +43,7 @@ export function EditorSidebarLayout({ children, className = '', showRight = true
         };
     }, [statusTarget]);
     return <EditorToolbarTargetContext.Provider value={controlsTarget}><EditorStatusBarContext.Provider value={statusTarget}><div {...attributes} ref={contrast} id={id} className={className} data-left-collapsed={!left} data-right-collapsed={!showRight || !right}>
-        {controlsTarget && createPortal(<EditorLayoutMenu compact site={siteTheme} canvas={layoutCanvas} panels={{left, right, showRight, controls: id, toggleLeft: () => setLeft(value => !value), toggleRight: () => setRight(value => !value)}}>{layoutActions}</EditorLayoutMenu>, controlsTarget)}
+        {controlsTarget && createPortal(<EditorLayoutMenu compact {...(siteTheme === undefined ? {} : { site: siteTheme })} {...(layoutCanvas === undefined ? {} : { canvas: layoutCanvas })} panels={{left, right, showRight, controls: id, toggleLeft: () => setLeft(value => !value), toggleRight: () => setRight(value => !value)}}>{layoutActions}</EditorLayoutMenu>, controlsTarget)}
         {children}
     </div>
         <div className="editor-page-status-spacer" aria-hidden="true" style={{height: statusHeight}} />

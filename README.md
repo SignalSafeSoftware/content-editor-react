@@ -6,7 +6,7 @@ Version 0.1.6: React 18.3.1 and 19.3.1 are qualified with actual owner tests, st
 [Live demo](https://signalsafesoftware.github.io/content-editor-react/) ·
 [GitHub](https://github.com/SignalSafeSoftware/content-editor-react) · [MIT license](LICENSE)
 
-Install with `yarn add @signalsafe/content-editor-react` and provide the declared React, React DOM,
+Install with `npm install @signalsafe/content-editor-react` and provide the declared React, React DOM,
 React Bootstrap and Bootstrap peers. Node 24 is used for development and builds.
 The static demo uses synthetic example data and runs without a backend.
 Publication status and validation scope are recorded in the current-state summary.
@@ -130,8 +130,8 @@ transitions, simulator integration, publication and recovery. The saved slide fo
 unchanged. Other existing generic text fields may use their owning text primitives;
 there is no parallel slide editor in DeliveryPlus.
 
-Run `yarn install --frozen-lockfile`, `yarn typecheck`, `yarn lint`, `yarn test:coverage`
-and `yarn build`. `npm pack --ignore-scripts` produces portable ESM, declarations, CSS
+Run `npm ci --ignore-scripts`, `npm run typecheck`, `npm run lint`, `npm run test:coverage`
+and `npm run build`. `npm pack --ignore-scripts` produces portable ESM, declarations, CSS
 and a source fingerprint manifest. Local candidate archives are not published releases.
 
 ## Sandstone showcase

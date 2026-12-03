@@ -148,3 +148,20 @@ it('leaves native property fields usable when canvas sampling is unavailable', (
     expect(screen.getByRole('textbox')).toHaveValue('Draft');
     expect(screen.getByRole('textbox')).not.toHaveAttribute('data-editor-contrast-owner');
 });
+
+it('uses the painted background when link buttons omit hover and active fill tokens', () => {
+    document.body.style.backgroundColor = 'rgb(33, 37, 41)';
+    render(<ReadableDropdownToggle ref={node => {
+        if (!node) return;
+        node.style.color = 'rgb(255, 255, 255)';
+        node.style.backgroundColor = 'transparent';
+        for (const state of ['', '-hover', '-active']) {
+            node.style.setProperty(`--bs-btn${state}-color`, 'rgb(255, 255, 255)');
+        }
+    }}>Data</ReadableDropdownToggle>);
+    const toggle = screen.getByRole('button', {name: 'Data'});
+    for (const state of ['', '-hover', '-active']) {
+        expect(dropdownTextContrast(rgb(toggle.style.getPropertyValue(`--bs-btn${state}-color`)), [33, 37, 41])).toBeGreaterThanOrEqual(4.5);
+        expect(toggle.style.getPropertyValue(`--bs-btn${state}-bg`)).toBe('');
+    }
+});

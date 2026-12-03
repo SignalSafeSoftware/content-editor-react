@@ -9,7 +9,7 @@ export function EditorTemplateMenu({items, children}: Readonly<{items: readonly 
     return <Dropdown>
         <Dropdown.Toggle as={ReadableDropdownToggle} variant="outline-secondary" size="sm" aria-label="Templates" title="Templates"><EditorActionIcon action="templates" /></Dropdown.Toggle>
         <Dropdown.Menu as={ReadableDropdownSurface} role="menu" aria-label="Templates">
-            {items.map(item => <Dropdown.Item key={item.id} role="menuitem" disabled={item.disabled} as="button" type="button" onClick={item.onSelect}>
+            {items.map(item => <Dropdown.Item key={item.id} role="menuitem" {...(item.disabled === undefined ? {} : { disabled: item.disabled })} as="button" type="button" onClick={item.onSelect}>
                 {item.icon && <span className="me-2" aria-hidden="true">{item.icon}</span>}{item.label}
             </Dropdown.Item>)}
             {children}

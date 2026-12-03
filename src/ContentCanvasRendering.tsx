@@ -69,7 +69,7 @@ export function CanvasText({
         return (
             <InlineCanvasEditor
                 type={type}
-                headingLevel={headingLevel}
+                {...(headingLevel === undefined ? {} : { headingLevel: headingLevel })}
                 text={text}
                 onChange={(next) => inline.change(id, next)}
                 onClose={inline.close}
@@ -231,7 +231,7 @@ export function ReadOnlyContentBlock({ block }: Readonly<{ block: ContentBlock }
                     style={spacingStyles(block.props)}
                     className={textAppearance(block.props)}
                 >
-                    <CanvasText id={block.props.id} text={block.props.text} type="Heading" headingLevel={block.props.level ?? undefined}><MarkdownContent
+                    <CanvasText id={block.props.id} text={block.props.text} type="Heading" {...(block.props.level == null ? {} : { headingLevel: block.props.level })}><MarkdownContent
                         components={headingMarkdown(
                             block.props.level ?? undefined,
                             headingAppearance(block.props),

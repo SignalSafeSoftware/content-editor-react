@@ -11,6 +11,7 @@ const TEXT_STATES = [
 
 export const ReadableDropdownToggle = forwardRef<HTMLButtonElement, ButtonProps>(function ReadableDropdownToggle(props, forwardedRef) {
     const {element, ref} = useDropdownElementRef(forwardedRef);
+    const { as, ...buttonProps } = props;
     useDropdownContrast(element, true, TEXT_STATES);
-    return <Button data-editor-contrast-owned="true" {...props} className={`editor-readable-dropdown-toggle ${props.className ?? ''}`} ref={ref} />;
+    return <Button data-editor-contrast-owned="true" {...buttonProps} {...(as === undefined ? {} : { as })} className={`editor-readable-dropdown-toggle ${props.className ?? ''}`} ref={ref} />;
 });

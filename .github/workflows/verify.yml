@@ -10,21 +10,24 @@ permissions:
 jobs:
     verify:
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         steps:
             - uses: actions/checkout@v7
             - uses: actions/setup-node@v7
               with:
                   node-version: 24
-                  cache: yarn
-            - run: corepack enable
-            - run: corepack prepare yarn@1.22.22 --activate
-            - run: yarn install --frozen-lockfile --ignore-scripts
-            - run: yarn typecheck
-            - run: yarn lint
-            - run: yarn test:coverage
-            - run: yarn build
-            - run: yarn showcase:build
-            - run: yarn reference:check
+                  cache: npm
+
+
+            - run: npm ci --ignore-scripts --engine-strict
+            - name: Check strict types
+              timeout-minutes: 5
+              run: npm run typecheck
+            - run: npm run lint
+            - run: npm run test:coverage
+            - run: npm run build
+            - run: npm run showcase:build
+            - run: npm run reference:check
             - name: Pack verified release
               run: |
                   npm pack --ignore-scripts --json > "$RUNNER_TEMP/packed.json"

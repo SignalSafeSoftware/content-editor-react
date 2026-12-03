@@ -109,7 +109,7 @@ export function ContentEditor<C extends Config>({
                 data={data}
                 selectedId={selectedId}
                 onSelect={onSelect}
-                rejectionRevision={rejectionRevision}
+                {...(rejectionRevision === undefined ? {} : { rejectionRevision: rejectionRevision })}
             />
             <Puck.Preview />
         </Puck>

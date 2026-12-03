@@ -107,7 +107,7 @@ export function MarkdownEditor({
             <MDXEditor
                 ref={editor}
                 markdown={markdown}
-                readOnly={disabled}
+                {...(disabled === undefined ? {} : { readOnly: disabled })}
                 suppressHtmlProcessing={!onHtmlChange}
                 className={`content-text-editor ${portalClassName}${canvasTheme ? ` canvas-palette-${canvasTheme.theme} canvas-mode-${canvasTheme.colorMode}` : ''}`}
                 contentEditableClassName="content-text-content"

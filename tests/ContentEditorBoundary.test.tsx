@@ -19,9 +19,32 @@ const config: Config<BoundaryComponents, BoundaryRoot> = { components: {} };
 const valid: Data<BoundaryComponents, BoundaryRoot> = { root: { props: { title: 'Valid' } }, content: [] };
 const invalid: Data<BoundaryComponents, BoundaryRoot> = { root: { props: { metadata: { '2e1': 'Stored metadata' } } }, content: [] };
 
+function expectBoundaryError(action: () => void) {
+    const reported = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onError = (event: ErrorEvent) => {
+        expect(event.error).toBeInstanceOf(TypeError);
+        expect(event.error.message).toContain('expected a literal, nonnumeric object key');
+        event.preventDefault();
+    };
+    window.addEventListener('error', onError);
+    try {
+        expect(action).toThrow('expected a literal, nonnumeric object key');
+        expect(reported).toHaveBeenCalled();
+        for (const [message] of reported.mock.calls) {
+            if (message instanceof TypeError) {
+                expect(message.message).toContain('expected a literal, nonnumeric object key');
+            } else {
+                expect(message).toEqual(expect.stringContaining('The above error occurred in the <ContentEditor> component:'));
+            }
+        }
+    } finally {
+        window.removeEventListener('error', onError);
+        reported.mockRestore();
+    }
+}
+
 it('rejects invalid initial data before mounting the engine', () => {
-    expect(() => render(<ContentEditor config={config} data={invalid} selectedId="" onChange={vi.fn()} onSelect={vi.fn()} />))
-        .toThrow('expected a literal, nonnumeric object key');
+    expectBoundaryError(() => render(<ContentEditor config={config} data={invalid} selectedId="" onChange={vi.fn()} onSelect={vi.fn()} />));
     expect(engine).not.toHaveBeenCalled();
 });
 
@@ -29,8 +52,7 @@ it('rejects controlled updates before the engine sees them and accepts corrected
     const view = render(<ContentEditor config={config} data={valid} selectedId="" onChange={vi.fn()} onSelect={vi.fn()} />);
     expect(screen.getByLabelText('Engine mounted')).toHaveTextContent('Ready');
     engine.mockClear();
-    expect(() => view.rerender(<ContentEditor config={config} data={invalid} selectedId="" onChange={vi.fn()} onSelect={vi.fn()} />))
-        .toThrow('expected a literal, nonnumeric object key');
+    expectBoundaryError(() => view.rerender(<ContentEditor config={config} data={invalid} selectedId="" onChange={vi.fn()} onSelect={vi.fn()} />));
     expect(engine).not.toHaveBeenCalled();
     render(<ContentEditor config={config} data={valid} selectedId="" onChange={vi.fn()} onSelect={vi.fn()} />);
     expect(engine).toHaveBeenCalledWith(valid);
