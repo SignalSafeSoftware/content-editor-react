@@ -233,3 +233,5 @@ these tokens directly; the graph Bootstrap theme consumes the same values with
 standalone fallbacks. Field stacks own their gaps, so nested Markdown editors
 must not add Bootstrap margin utilities. Canvas-authored padding and selection
 outlines remain separate from editor chrome.
+
+`MarkdownEditor` accepts `showLinkControl={false}` to omit link insertion from compact field toolbars while preserving the default toolbar elsewhere.

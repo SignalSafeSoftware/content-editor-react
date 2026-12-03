@@ -45,14 +45,14 @@ function semanticEditorHtml(html: string): string {
     return document.body.innerHTML;
 }
 
-function MarkdownToolbar({ toolbarEnd, minimal }: Readonly<{ toolbarEnd?: ReactNode; minimal: boolean }>) {
+function MarkdownToolbar({ toolbarEnd, minimal, showLinkControl }: Readonly<{ toolbarEnd?: ReactNode; minimal: boolean; showLinkControl: boolean }>) {
     return <>
         <UndoRedo />
         {minimal ? null : <BlockTypeSelect />}
         <BoldItalicUnderlineToggles />
         <CodeToggle />
         {minimal ? null : <ListsToggle />}
-        <CreateLink />
+        {showLinkControl ? <CreateLink /> : null}
         {toolbarEnd}
     </>;
 }
@@ -64,6 +64,7 @@ export function MarkdownEditor({
     focusOnMount = false,
     hideLabel = false,
     minimal = false,
+    showLinkControl = true,
     toolbarEnd,
     onChange,
     onHtmlChange,
@@ -75,12 +76,14 @@ export function MarkdownEditor({
     hideLabel?: boolean;
     /** Inline formatting only; omit block and list toolbar controls. */
     minimal?: boolean;
+    /** Show the link insertion control in the toolbar. */
+    showLinkControl?: boolean;
     toolbarEnd?: ReactNode;
     onChange: (markdown: string) => void;
     onHtmlChange?: (html: string) => void;
 }>) {
     const canvasTheme = useCanvasTheme();
-    const toolbarContents = useCallback(() => <MarkdownToolbar toolbarEnd={toolbarEnd} minimal={minimal} />, [toolbarEnd, minimal]);
+    const toolbarContents = useCallback(() => <MarkdownToolbar toolbarEnd={toolbarEnd} minimal={minimal} showLinkControl={showLinkControl} />, [toolbarEnd, minimal, showLinkControl]);
     const labelId = useId();
     const contrast=useRef<HTMLElement>(null);
     const portalClassName=`editor-text-${labelId.replace(/[^a-z0-9_-]/gi,'')}`;
