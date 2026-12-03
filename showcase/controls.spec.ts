@@ -263,3 +263,22 @@ test('content panel bodies keep visible scrollbars beneath fixed headers', async
     }
     await page.screenshot({ path: '/tmp/content-fixed-panel-headers.png' });
 });
+
+
+test('panel layout retains right sidebar disclosure at mobile and desktop widths', async ({ page }) => {
+    for (const width of [430, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/');
+        const inspector = page.locator('.content-editor-inspector');
+        await expect(inspector).toBeVisible();
+        for (const collapsed of [true, false]) {
+            await page.getByRole('button', { name: 'Layout', exact: true }).click();
+            await page.getByRole('menuitem', { name: 'Panels', exact: true }).click();
+            await page.getByRole('menuitemcheckbox', { name: 'Right sidebar', exact: true }).click();
+            if (collapsed) await expect(inspector).toBeHidden();
+            else await expect(inspector).toBeVisible();
+            await page.getByRole('button', { name: 'Layout', exact: true }).press('Escape');
+        }
+        await expect(page.locator('.content-authoring-canvas')).toBeVisible();
+    }
+});
