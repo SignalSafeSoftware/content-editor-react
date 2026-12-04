@@ -1,3 +1,4 @@
+import { importBootstrapGrid } from '../src/bootstrapGridImport';
 import { expect, it } from 'vitest';
 import { createBootstrapBlock } from '../src/bootstrapRegistry';
 import { migrateBootstrapGrid } from '../src/bootstrapGridMigration';
@@ -93,4 +94,9 @@ it('retains nested row identities while creating the required intervening Column
     expect(migrated.find(block => block.props.id === 'inner')).toMatchObject({ type: 'Row', props: { parentId: 'inner-column' } });
     expect(migrated.find(block => block.props.id === 'inner-column')).toMatchObject({ type: 'Column', props: { parentId: 'outer' } });
     expect(migrated.find(block => block.props.id === 'leaf')).toMatchObject({ type: 'Column', props: { parentId: 'inner', mobileWidth: 6 } });
+});
+
+it('omits malformed nontext alignment classes during legacy grid conversion', () => {
+    const converted = importBootstrapGrid([{type: 'Group', props: {id: 'legacy', cssClasses: 'row', alignment: {value: 'center'}}}]);
+    expect(converted[0]).toMatchObject({type: 'Row', props: {id: 'legacy', alignment: 'stretch', cssClasses: ''}});
 });

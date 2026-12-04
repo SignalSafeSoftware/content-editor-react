@@ -40,7 +40,7 @@ export const responsiveRowProperties: readonly BootstrapPropertyDefinition[] = [
 export const responsiveColumnProperties: readonly BootstrapPropertyDefinition[] = SLIDE_BREAKPOINTS.flatMap(({ column, css }) => [
     { name: `${column}WidthMode`, label: `Column sizing (${css})`, kind: 'select', options: ['fixed', 'equal', 'auto'].map(value => ({ label: value, value })) },
     ...(css === 'xxl' ? [field('extraExtraLargeWidth', 'Column width (xxl)', 1, 12)] : []),
-    ...[field(`${column}Offset`, `Column offset (${css})`, 0, 11), field(`${column}Order`, `Column order (${css})`, css === 'xs' ? -1 : 0, css === 'xs' ? 6 : 5)],
+    field(`${column}Offset`, `Column offset (${css})`, 0, 11), field(`${column}Order`, `Column order (${css})`, css === 'xs' ? -1 : 0, css === 'xs' ? 6 : 5),
 ]);
 export const responsiveStackProperties: readonly BootstrapPropertyDefinition[] = SLIDE_BREAKPOINTS.filter(({ suffix }) => suffix).flatMap(({ suffix, css }) => [
     { name: `direction${suffix}`, label: `Stack direction (${css})`, kind: 'select', options: ['horizontal', 'vertical'].map(value => ({ label: value, value })) },

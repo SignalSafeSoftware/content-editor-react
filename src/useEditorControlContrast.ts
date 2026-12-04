@@ -54,42 +54,7 @@ export function useEditorControlContrast(
         const registrations = new Map<HTMLElement, Registration>();
         let frame = 0;
         const scan = () => {
-            const scopes = [
-                scope,
-                ...(portalClassName
-                    ? Array.from(
-                          document.querySelectorAll<HTMLElement>(
-                              `.mdxeditor-popup-container.${CSS.escape(portalClassName)}`,
-                          ),
-                      )
-                    : []),
-            ];
-            const visible = new Set(
-                scopes.flatMap((region) => {
-                    const bounds =
-                        region === scope
-                            ? region.getBoundingClientRect()
-                            : { top: 0, bottom: innerHeight };
-                    return Array.from(
-                        region.querySelectorAll<HTMLElement>(TARGETS),
-                    ).filter((node) => {
-                        if (
-                            excluded(node, portalClassName) ||
-                            (node.dataset.editorContrastOwner &&
-                                node.dataset.editorContrastOwner !== owner) ||
-                            !node.getClientRects().length
-                        )
-                            return false;
-                        const box = node.getBoundingClientRect();
-                        return (
-                            box.bottom >= Math.max(0, bounds.top) &&
-                            box.top <= Math.min(innerHeight, bounds.bottom) &&
-                            box.right >= 0 &&
-                            box.left <= innerWidth
-                        );
-                    });
-                }),
-            );
+            const visible = visibleContrastTargets(scope, portalClassName, owner);
             for (const [node, registration] of registrations)
                 if (!visible.has(node)) {
                     registration.stop();
@@ -106,36 +71,8 @@ export function useEditorControlContrast(
                     existing.refresh();
                     continue;
                 }
-                let states: ControlContrastStates = TEXT_STATES;
-                let removeClass: string | undefined;
-                if (node.matches('.btn')) {
-                    states = node.className
-                        .split(/\s+/)
-                        .some((name) => name.startsWith('btn-outline-'))
-                        ? BUTTON_OUTLINE_STATES
-                        : BUTTON_TEXT_STATES;
-                    if (!node.classList.contains('editor-readable-button')) {
-                        node.classList.add('editor-readable-button');
-                        removeClass = 'editor-readable-button';
-                    }
-                } else if (node.matches('button') && !node.textContent?.trim())
-                    states = ICON_STATES;
-                else if (node.matches('summary')) states = SUMMARY_STATES;
-                node.dataset.editorContrastOwner = owner;
-                const observer = observeControlContrast(node, states);
-                if (!observer) {
-                    delete node.dataset.editorContrastOwner;
-                    continue;
-                }
-                registrations.set(node, {
-                    refresh: observer.refresh,
-                    ...(removeClass === undefined ? {} : { removeClass }),
-                    stop: () => {
-                        observer.dispose();
-                        delete node.dataset.editorContrastOwner;
-                        if (removeClass) node.classList.remove(removeClass);
-                    },
-                });
+                const registration = registerContrastTarget(node, owner);
+                if (registration) registrations.set(node, registration);
             }
         };
         const schedule = () => {
@@ -214,4 +151,77 @@ export function useEditorControlContrast(
                 registration.stop();
         };
     }, [root, owner, portalClassName]);
+}
+
+function visibleContrastTargets(scope: HTMLElement, portalClassName: string | undefined, owner: string): Set<HTMLElement> {
+            const scopes = [
+                scope,
+                ...(portalClassName
+                    ? Array.from(
+                          document.querySelectorAll<HTMLElement>(
+                              `.mdxeditor-popup-container.${CSS.escape(portalClassName)}`,
+                          ),
+                      )
+                    : []),
+            ];
+            const visible = new Set(
+                scopes.flatMap((region) => {
+                    const bounds =
+                        region === scope
+                            ? region.getBoundingClientRect()
+                            : { top: 0, bottom: innerHeight };
+                    return Array.from(
+                        region.querySelectorAll<HTMLElement>(TARGETS),
+                    ).filter((node) => {
+                        if (
+                            excluded(node, portalClassName) ||
+                            (node.dataset.editorContrastOwner &&
+                                node.dataset.editorContrastOwner !== owner) ||
+                            !node.getClientRects().length
+                        )
+                            return false;
+                        const box = node.getBoundingClientRect();
+                        return (
+                            box.bottom >= Math.max(0, bounds.top) &&
+                            box.top <= Math.min(innerHeight, bounds.bottom) &&
+                            box.right >= 0 &&
+                            box.left <= innerWidth
+                        );
+                    });
+                }),
+            );
+    return visible;
+}
+
+function registerContrastTarget(node: HTMLElement, owner: string): Registration | undefined {
+                let states: ControlContrastStates = TEXT_STATES;
+                let removeClass: string | undefined;
+                if (node.matches('.btn')) {
+                    states = node.className
+                        .split(/\s+/)
+                        .some((name) => name.startsWith('btn-outline-'))
+                        ? BUTTON_OUTLINE_STATES
+                        : BUTTON_TEXT_STATES;
+                    if (!node.classList.contains('editor-readable-button')) {
+                        node.classList.add('editor-readable-button');
+                        removeClass = 'editor-readable-button';
+                    }
+                } else if (node.matches('button') && !node.textContent?.trim())
+                    states = ICON_STATES;
+                else if (node.matches('summary')) states = SUMMARY_STATES;
+                node.dataset.editorContrastOwner = owner;
+                const observer = observeControlContrast(node, states);
+                if (!observer) {
+                    delete node.dataset.editorContrastOwner;
+                    return undefined;
+                }
+                return {
+                    refresh: observer.refresh,
+                    ...(removeClass === undefined ? {} : { removeClass }),
+                    stop: () => {
+                        observer.dispose();
+                        delete node.dataset.editorContrastOwner;
+                        if (removeClass) node.classList.remove(removeClass);
+                    },
+                };
 }

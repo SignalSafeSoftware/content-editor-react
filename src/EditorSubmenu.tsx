@@ -58,7 +58,10 @@ export function useEditorSubmenus() {
         reset: () => setActive(null),
         item: (name: string) => ({
             open: active === name,
-            onToggle: (next: boolean) => setActive(current => next ? name : current === name ? null : current),
+            onToggle: (next: boolean) => setActive(current => {
+                if (next) return name;
+                return current === name ? null : current;
+            }),
         }),
     };
 }

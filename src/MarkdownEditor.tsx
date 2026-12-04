@@ -29,7 +29,7 @@ import './content-editor.css';
 /** Preserve Lexical theme formats as portable HTML before the display sanitizer strips editor classes. */
 function semanticEditorHtml(html: string): string {
     const document = new DOMParser().parseFromString(html, 'text/html');
-    const hasFormat = (node: Element, classes: string | undefined) => Boolean(classes && classes.split(/\s+/).every(name => node.classList.contains(name)));
+    const hasFormat = (node: Element, classes: string | undefined) => Boolean(classes?.split(/\s+/).every(name => node.classList.contains(name)));
     for (const span of document.querySelectorAll('span')) {
         const combined = hasFormat(span, lexicalTheme.text?.underlineStrikethrough);
         const tags = [
@@ -83,6 +83,7 @@ export function MarkdownEditor({
     onHtmlChange?: (html: string) => void;
 }>) {
     const canvasTheme = useCanvasTheme();
+    const paletteClasses = canvasTheme ? ` canvas-palette-${canvasTheme.theme} canvas-mode-${canvasTheme.colorMode}` : '';
     const toolbarContents = useCallback(() => <MarkdownToolbar toolbarEnd={toolbarEnd} minimal={minimal} showLinkControl={showLinkControl} />, [toolbarEnd, minimal, showLinkControl]);
     const labelId = useId();
     const contrast=useRef<HTMLElement>(null);
@@ -109,7 +110,7 @@ export function MarkdownEditor({
                 markdown={markdown}
                 {...(disabled === undefined ? {} : { readOnly: disabled })}
                 suppressHtmlProcessing={!onHtmlChange}
-                className={`content-text-editor ${portalClassName}${canvasTheme ? ` canvas-palette-${canvasTheme.theme} canvas-mode-${canvasTheme.colorMode}` : ''}`}
+                className={`content-text-editor ${portalClassName}${paletteClasses}`}
                 contentEditableClassName="content-text-content"
                 translation={(key, fallback, values) =>
                     key === 'contentArea.editableMarkdown'

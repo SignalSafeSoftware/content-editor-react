@@ -160,16 +160,7 @@ export const BootstrapSurface = forwardRef<HTMLElement, BootstrapSurfaceProps>(f
                 if (typeof ref === 'function') ref(node); else if (ref) ref.current = node;
             }}
         >
-            {editable && isBootstrapInlineTextBlock(block) ? (
-                <BootstrapInlineCanvasEditor
-                    text={block.props.text}
-                    format={block.props.format}
-                    onChange={(text) => inline?.change(block.props.id, text)}
-                    onClose={() => inline?.close()}
-                />
-            ) : inline && isBootstrapInlineTextBlock(block) && !hasBootstrapInlineTextContent(block) ? (
-                <span className="content-empty-text">Add text</span>
-            ) : empty ? <EmptyContent type={block.type} onClick={() => tools.onAdd?.(block.props.id)} /> : children}
+            {renderBootstrapCanvasContent(block, inline, editable, empty, tools.onAdd, children)}
         </BootstrapBlockRenderer>
     );
 });
@@ -256,4 +247,15 @@ export function ReadOnlyContentBlock({ block }: Readonly<{ block: ContentBlock }
         case 'Callout':
             return <TimedCallout {...block.props} editing={layout.editing} selectedId={layout.selectedId ?? ''} />;
     }
+}
+
+function renderBootstrapCanvasContent(block: BootstrapBlock, inline: ContentCanvasRendering['inline'], editable: boolean,
+    empty: boolean, onAdd: ContentCanvasRendering['onAdd'], children: ReactNode): ReactNode {
+    if (editable && isBootstrapInlineTextBlock(block)) return (
+        <BootstrapInlineCanvasEditor text={block.props.text} format={block.props.format}
+            onChange={text => inline?.change(block.props.id, text)} onClose={() => inline?.close()} />
+    );
+    if (inline && isBootstrapInlineTextBlock(block) && !hasBootstrapInlineTextContent(block)) return <span className="content-empty-text">Add text</span>;
+    if (empty) return <EmptyContent type={block.type} onClick={() => onAdd?.(block.props.id)} />;
+    return children;
 }

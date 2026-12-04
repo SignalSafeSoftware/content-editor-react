@@ -23,5 +23,6 @@ export function ContentKeyboardHelp({ children, active = true }: Readonly<{ chil
             <Modal.Footer><Button onClick={() => setOpen(false)}>Close</Button></Modal.Footer>
         </Modal>
     </>;
-    return target === undefined ? content : target ? createPortal(content, target) : null;
+    if (target === undefined) return content;
+    return target ? createPortal(content, target) : null;
 }

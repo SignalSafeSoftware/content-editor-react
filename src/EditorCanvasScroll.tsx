@@ -79,9 +79,7 @@ function CanvasScrollbar({ axis, controls, geometry, position, onChange }: Reado
         aria-valuemin={0} aria-valuemax={Math.round(geometry.maximum)} aria-valuenow={Math.round(position)} tabIndex={0}
         className={`editor-canvas-${axis}-scrollbar`}
         onKeyDown={event => {
-            const next = event.key === 'Home' ? 0 : event.key === 'End' ? geometry.maximum
-                : event.key === (horizontal ? 'ArrowLeft' : 'ArrowUp') ? position - SCROLL_STEP : event.key === (horizontal ? 'ArrowRight' : 'ArrowDown') ? position + SCROLL_STEP
-                : event.key === 'PageUp' ? position - geometry.viewport : event.key === 'PageDown' ? position + geometry.viewport : undefined;
+            const next = scrollbarKeyPosition(event.key, horizontal, geometry, position);
             if (next !== undefined) { event.preventDefault(); onChange(next); }
         }}
         onPointerDown={event => {
@@ -91,7 +89,9 @@ function CanvasScrollbar({ axis, controls, geometry, position, onChange }: Reado
             const handle = thumb.current?.getBoundingClientRect();
             if (!handle) return;
             if (event.target !== thumb.current) {
-                onChange(position + ((horizontal ? event.clientX < handle.left : event.clientY < handle.top) ? -geometry.viewport : geometry.viewport));
+                const pointer = horizontal ? event.clientX : event.clientY;
+                const origin = horizontal ? handle.left : handle.top;
+                onChange(position + (pointer < origin ? -geometry.viewport : geometry.viewport));
                 return;
             }
             drag.current = { start: horizontal ? event.clientX : event.clientY, position, travel: horizontal ? track.width - handle.width : track.height - handle.height };
@@ -104,4 +104,16 @@ function CanvasScrollbar({ axis, controls, geometry, position, onChange }: Reado
         onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
         <div ref={thumb} className={`editor-canvas-${axis}-thumb`} style={{ [horizontal ? 'width' : 'height']: `${fraction * 100}%`, [horizontal ? 'left' : 'top']: `${geometry.maximum ? position / geometry.maximum * (1 - fraction) * 100 : 0}%` }} />
     </div>;
+}
+
+function scrollbarKeyPosition(key: string, horizontal: boolean, geometry: Geometry, position: number): number | undefined {
+    switch (key) {
+        case 'Home': return 0;
+        case 'End': return geometry.maximum;
+        case horizontal ? 'ArrowLeft' : 'ArrowUp': return position - SCROLL_STEP;
+        case horizontal ? 'ArrowRight' : 'ArrowDown': return position + SCROLL_STEP;
+        case 'PageUp': return position - geometry.viewport;
+        case 'PageDown': return position + geometry.viewport;
+        default: return undefined;
+    }
 }

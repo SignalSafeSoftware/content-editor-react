@@ -39,7 +39,7 @@ export function assertContentEditorInput(data: unknown, config: Config): void {
         if (!isObject(value) || (value.props !== undefined && !isObject(value.props))) {
             throw new TypeError(`Invalid content editor data at ${path}: expected a component with object properties.`);
         }
-        const fields = root ? config.root?.fields : typeof value.type === 'string' ? config.components[value.type]?.fields : undefined;
+        const fields = componentFields(value, root, config);
         pending.push({ value: value.props, path: `${path}.props`, fields: fields ?? {}, propsRoot: true });
     }
     function addNodes(value: unknown, path: string) {
@@ -55,37 +55,56 @@ export function assertContentEditorInput(data: unknown, config: Config): void {
     }
     while (pending.length) {
         const next = pending.pop();
-        if (!next) continue;
-        const { value, path } = next;
-        if (value === null || typeof value !== 'object') continue;
-        if (next.leaving) {
-            ancestors.delete(value);
+        if (next) visitPropertyValue(next, ancestors, pending, addNodes);
+    }
+}
+
+function componentFields(value: Record<string, unknown>, root: boolean, config: Config) {
+    if (root) return config.root?.fields;
+    if (typeof value.type === 'string') return config.components[value.type]?.fields;
+    return undefined;
+}
+
+function nestedFields(child: unknown, field: Field | undefined, inherited: PropertyFields): PropertyFields {
+    if (Array.isArray(child)) return field?.type === 'array' ? field.arrayFields : {};
+    return field?.type === 'object' ? field.objectFields : inherited;
+}
+
+function assertLiteralKey(key: string, array: boolean, propsRoot: boolean | undefined, path: string) {
+    const numericKey = !Number.isNaN(Number(key));
+    if (!array && (key.includes('.') || (numericKey && (!propsRoot || String(Number(key)) !== key)))) {
+        throw new TypeError(`Invalid content editor data at ${path}: expected a literal, nonnumeric object key.`);
+    }
+}
+
+type AddNodes = (value: unknown, path: string) => void;
+
+function visitPropertyChildren(next: PendingValue, value: object, array: boolean, pending: PendingValue[], addNodes: AddNodes) {
+    for (const key of Object.keys(value)) {
+        const childPath = `${next.path}[${JSON.stringify(key)}]`;
+        assertLiteralKey(key, array, next.propsRoot, childPath);
+        const child: unknown = Reflect.get(value, key);
+        const field = array ? undefined : next.fields[key];
+        if (field?.type === 'slot') {
+            if (child != null) addNodes(child, childPath);
             continue;
         }
-        const array = Array.isArray(value);
-        if (!array && Object.prototype.toString.call(value) !== '[object Object]') continue;
-        if (ancestors.has(value)) {
-            throw new TypeError(`Invalid content editor data at ${path}: circular mapping.`);
-        }
-        if (array) assertDenseArray(value, path);
-        ancestors.add(value);
-        pending.push({ ...next, leaving: true });
-        for (const key of Object.keys(value)) {
-            const childPath = `${path}[${JSON.stringify(key)}]`;
-            const numericKey = !Number.isNaN(Number(key));
-            if (!array && (key.includes('.') || (numericKey && (!next.propsRoot || String(Number(key)) !== key)))) {
-                throw new TypeError(`Invalid content editor data at ${childPath}: expected a literal, nonnumeric object key.`);
-            }
-            const child: unknown = Reflect.get(value, key);
-            const field = array ? undefined : next.fields[key];
-            if (field?.type === 'slot') {
-                if (child != null) addNodes(child, childPath);
-                continue;
-            }
-            const fields = Array.isArray(child)
-                ? field?.type === 'array' ? field.arrayFields : {}
-                : field?.type === 'object' ? field.objectFields : next.fields;
-            pending.push({ value: child, path: childPath, fields });
-        }
+        pending.push({ value: child, path: childPath, fields: nestedFields(child, field, next.fields) });
     }
+}
+
+function visitPropertyValue(next: PendingValue, ancestors: Set<object>, pending: PendingValue[], addNodes: AddNodes) {
+    const {value, path} = next;
+    if (value === null || typeof value !== 'object') return;
+    if (next.leaving) {
+        ancestors.delete(value);
+        return;
+    }
+    const array = Array.isArray(value);
+    if (!array && Object.prototype.toString.call(value) !== '[object Object]') return;
+    if (ancestors.has(value)) throw new TypeError(`Invalid content editor data at ${path}: circular mapping.`);
+    if (array) assertDenseArray(value, path);
+    ancestors.add(value);
+    pending.push({...next, leaving: true});
+    visitPropertyChildren(next, value, array, pending, addNodes);
 }

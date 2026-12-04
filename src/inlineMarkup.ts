@@ -28,9 +28,15 @@ export const INLINE_ELEMENTS: ReadonlySet<string> = new Set([
     'var',
     'wbr',
 ]);
+const INLINE_TEXT_COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark', 'body', 'muted', 'white'];
+const INLINE_CLASS_TOKENS: ReadonlySet<string> = new Set([
+    'alert-link', 'visually-hidden', 'fw-bold', 'fw-normal', 'fst-italic', 'small',
+    ...INLINE_TEXT_COLORS.flatMap(color => ['', '-emphasis', '-secondary', '-tertiary'].map(suffix => `text-${color}${suffix}`)),
+]);
 export function validInlineClasses(value: string): boolean {
-    return value.length <= 1024 && value.split(/\s+/).filter(Boolean).every(token => /^(?:text-(?:primary|secondary|success|danger|warning|info|light|dark|body|muted|white)(?:-emphasis|-secondary|-tertiary)?|alert-link|visually-hidden|fw-bold|fw-normal|fst-italic|small)$/.test(token));
+    return value.length <= 1024 && value.split(/\s+/).filter(Boolean).every(token => INLINE_CLASS_TOKENS.has(token));
 }
+
 function invalidUrlCharacters(value: string): boolean {
     return /\s/u.test(value) || value.includes('\u0085') || value.includes('\\');
 }

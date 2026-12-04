@@ -79,13 +79,13 @@ it('uses shared property controls and preserves invalid numeric draft input',()=
  fireEvent.change(screen.getByRole('combobox'),{target:{value:'one'}});expect(change).toHaveBeenCalledWith('one');
 });
 
-function PortalWorkspace({ initialData=initial, reject=false, parseReject=false, maxBlocks=100 }: { initialData?: CanvasData<Root>; reject?:boolean;parseReject?:boolean;maxBlocks?:number }) {
+function PortalWorkspace({ initialData=initial, reject=false, parseReject=false, maxBlocks=100, onParse }: { initialData?: CanvasData<Root>; reject?:boolean;parseReject?:boolean;maxBlocks?:number;onParse?:(candidate:unknown)=>void }) {
  const [data,change]=useState(initialData),[tree,setTree]=useState<HTMLDivElement|null>(null),[inspector,setInspector]=useState<HTMLDivElement|null>(null),[open,setOpen]=useState(false);
  return <><button onClick={()=>setOpen(true)}>Open palette</button><output aria-label="Saved document">{JSON.stringify(data)}</output><div data-content-collection-tree ref={setTree}/><div ref={setInspector}/>
  <ContentAuthoringWorkspace data={data} onChange={change} editing addOpen={open} onCloseAdd={()=>setOpen(false)} slideId="page" slideSelectionKey="page" inspectorTarget={inspector} treeTarget={tree}
  properties={<span>Metadata</span>} settings={null} settingsTitle="Document settings" jsonEditor={<p>Document source</p>}
  validate={()=>reject?{success:false,message:'Rejected by host'}:{success:true}}
- parse={()=>parseReject?{success:false,message:'Rejected field'}:{success:true,data}}
+ parse={candidate=>{onParse?.(candidate);return parseReject?{success:false,message:'Rejected field'}:{success:true,data};}}
  policy={policy} coreTypes={['Paragraph']} paletteLabel="Custom" actions={['none','link']}
  createBlock={(_type,id,parent)=>({type:'Paragraph',props:{id,text:'Added paragraph',parentId:parent?.props.id}})}
  renderCanvas={({data,selectBlock,inline,addContent,inspectImage})=><div>{data.content.map(block=><div key={block.props.id} data-block-id={block.props.id}><button onClick={()=>selectBlock(block.props.id)}>Select {block.props.id}</button></div>)}<button onClick={()=>inline.change('first','Changed')}>Change inline text</button><button onClick={inline.close}>Close inline text</button><button onClick={()=>addContent('first')}>Add child content</button><button onClick={inspectImage}>Inspect image</button></div>}
@@ -192,7 +192,8 @@ it('shares the core and Bootstrap inspector callbacks for headings, callouts, im
  {type:'Image',props:{id:'image',...IMAGE_DEFAULT_PROPS}},
  {type:'Row',props:{id:'row',gap:3,alignment:'stretch'}},
  {type:'Column',props:{id:'column',parentId:'row',width:6,mobileWidth:12}}];
- render(<PortalWorkspace initialData={{root:{props:{title:'Controls'}},content}}/>);
+ const parsed = vi.fn();
+ render(<PortalWorkspace initialData={{root:{props:{title:'Controls'}},content}} onParse={parsed}/>);
  fireEvent.click(screen.getByRole('button',{name:'Select heading'}));
  fireEvent.change(screen.getByLabelText('Heading level'),{target:{value:'3'}});
  fireEvent.click(screen.getByText('Appearance and spacing'));
@@ -203,6 +204,15 @@ it('shares the core and Bootstrap inspector callbacks for headings, callouts, im
  fireEvent.change(screen.getByLabelText('Mobile layout'),{target:{value:'keep'}});
  fireEvent.click(screen.getByRole('button',{name:'Select row'}));
  const spacing=screen.getAllByLabelText('Spacing')[0];if(spacing)fireEvent.change(spacing,{target:{value:'2'}});
+ // This host parser deliberately retains its controlled data; verify the proposed edits
+ // at that boundary and the layout command that updates the document directly.
+ expect(parsed).toHaveBeenCalledWith(expect.objectContaining({content:expect.arrayContaining([
+  expect.objectContaining({type:'Heading',props:expect.objectContaining({level:3})}),
+ ])}));
+ expect(parsed).toHaveBeenCalledWith(expect.objectContaining({content:expect.arrayContaining([
+  expect.objectContaining({type:'Callout',props:expect.objectContaining({variant:'warning'})}),
+ ])}));
+ expect(screen.getByLabelText('Saved document').textContent).toContain('"mobileWidth":6');
 });
 it('creates Bootstrap families through the owning policy and preserves image-factory defaults',()=>{
  render(<PortalWorkspace/>);fireEvent.click(screen.getByRole('button',{name:'Open palette'}));

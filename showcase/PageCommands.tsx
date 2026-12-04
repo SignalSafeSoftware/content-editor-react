@@ -11,7 +11,7 @@ import type { ShowcaseEditor } from './useShowcaseEditor';
 export function PageSwitcher({ editor }: Readonly<{ editor: ShowcaseEditor }>) {
     const commit = useCommitInspectorDrafts();
     if (editor.document.pages.length < 2) return null;
-    return <label className="d-inline-flex align-items-center gap-2">Current page
+    return <label className="d-inline-flex align-items-center gap-2">Current page{' '}
         <select className="form-select form-select-sm" value={editor.activePageId}
             onChange={event => {
                 const id = event.currentTarget.value;

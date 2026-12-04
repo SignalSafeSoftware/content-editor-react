@@ -1,6 +1,7 @@
 export const EDITOR_THEMES = ['Sandstone', 'Bootstrap', 'Flatly', 'Darkly', 'Litera', 'Lux', 'Minty', 'Slate', 'Superhero', 'Cyborg'] as const;
 export type EditorTheme = typeof EDITOR_THEMES[number];
-export function isEditorTheme(value: string): value is EditorTheme { return EDITOR_THEMES.some(theme => theme === value); }
+const KNOWN_THEMES: ReadonlySet<string> = new Set(EDITOR_THEMES);
+export function isEditorTheme(value: string): value is EditorTheme { return KNOWN_THEMES.has(value); }
 export function themeStylesheet(theme: EditorTheme): string { return `${theme.toLowerCase()}.min.css`; }
 const DARK_THEMES: ReadonlySet<EditorTheme> = new Set(['Darkly', 'Slate', 'Superhero', 'Cyborg']);
 export function themeColorMode(theme: EditorTheme): 'light' | 'dark' { return DARK_THEMES.has(theme) ? 'dark' : 'light'; }

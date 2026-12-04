@@ -26,14 +26,19 @@ export function EditorWorkflowActions({onReview, onSave, onCancel, onCommitBlock
         if (!accepted) latest.current.onCommitBlocked?.();
         return accepted;
     };
+    const saveLabel = saving ? 'Saving…' : saveActionLabel(failed);
     return <>
         <ReadableButton type={reviewType} className="btn btn-outline-secondary btn-sm" aria-label="Review" title="Review" disabled={reviewDisabled} onClick={event => {
             if (ready()) latest.current.onReview?.(); else event.preventDefault();
         }}><EditorActionIcon action="review" /></ReadableButton>
-        <ReadableButton type="button" className="btn btn-outline-secondary btn-sm" aria-label={saving ? 'Saving…' : failed ? 'Retry save' : 'Save draft'} title={saving ? 'Saving…' : failed ? 'Retry save' : 'Save draft'} disabled={saveDisabled} onClick={() => {
+        <ReadableButton type="button" className="btn btn-outline-secondary btn-sm" aria-label={saveLabel} title={saveLabel} disabled={saveDisabled} onClick={() => {
             if (ready()) latest.current.onSave();
         }}><EditorActionIcon action="save" /></ReadableButton>
         {onCancel && <ReadableButton type="button" className="btn btn-outline-secondary btn-sm" aria-label="Cancel" title="Cancel" disabled={cancelDisabled} onClick={onCancel}><EditorActionIcon action="cancel" /></ReadableButton>}
         {blocked && <span role="alert">Correct the highlighted property before saving or reviewing.</span>}
     </>;
+}
+
+function saveActionLabel(failed: boolean): string {
+    return failed ? 'Retry save' : 'Save draft';
 }

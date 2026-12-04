@@ -1,3 +1,7 @@
+## 0.1.16 — 2026-12-03
+
+Complete the full-main Sonar cleanup across validation, Bootstrap rendering and import, copied references, selection, contrast observers and the authored showcase converter. Preserve exact reference output, strengthen inspector/import regressions, and use Blob text reads with retained error handling.
+
 ## 0.1.15 — 2026-12-03
 
 Fix shared canvas scrolling, selection visibility and contrast; simplify typed renderers and regenerate contracts with api-philosophy 0.3.7. Enforce strict test console diagnostics and bounded CI checks.

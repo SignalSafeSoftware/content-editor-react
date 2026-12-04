@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useState, type ReactNode, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Button, Form, Modal } from 'react-bootstrap';
 import type { ContentBlock } from './contentModel';
-import type { EditorContainerWidth } from './EditorContainerFields';
-import { EDITOR_BACKGROUNDS } from './EditorContainerFields';
 import type { createComponentPolicy } from './componentPolicy';
 import { EditorCanvasMenu } from './EditorCanvasMenu';
 import { EditorCanvasScroll } from './EditorCanvasScroll';
@@ -12,7 +10,7 @@ import {
     isCanvasInteractionTarget,
     isCanvasPointerInteractionTarget,
 } from './contentEditingCommands';
-import { EditorContainerFields, editorContainerFluid } from './EditorContainerFields';
+import { EditorContainerFields, editorContainerFluid, EDITOR_BACKGROUNDS, type EditorContainerWidth } from './EditorContainerFields';
 import { isBootstrapInlineTextBlock } from './BootstrapInlineCanvasEditor';
 import { EditorPanel } from './EditorPanel';
 import { EditorTabs } from './EditorTabs';
@@ -193,19 +191,15 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
     const canvasThemeAttributes = useCanvasThemeAttributes();
     const tabs: readonly EditorTab[] =
         jsonEditor == null ? EDITOR_TABS.filter((name) => name !== 'Source') : EDITOR_TABS;
-    const [requestedTab, setTab] = useState<EditorTab>('Canvas');
+    const [requestedTab, setRequestedTab] = useState<EditorTab>('Canvas');
     const tab = !readOnly && tabs.includes(requestedTab) ? requestedTab : 'Canvas';
 
     const tabId = useId();
     const addTitleId = useId();
-    const requestInputs1 = [editing] as const;
-    const [previousRequestInputs1, setPreviousRequestInputs1] = useState<typeof requestInputs1>();
-    if (
-        !previousRequestInputs1 ||
-        requestInputs1.some((value, index) => !Object.is(value, previousRequestInputs1[index]))
-    ) {
-        setPreviousRequestInputs1(requestInputs1);
-        setTab('Canvas');
+    const [previousEditing, setPreviousEditing] = useState<boolean>();
+    if (!Object.is(previousEditing, editing)) {
+        setPreviousEditing(editing);
+        setRequestedTab('Canvas');
     }
     const [error, setError] = useState('');
     const onChange = useCallback(
@@ -245,7 +239,7 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
         data,
         editing,
         tab,
-        setTab,
+        setTab: setRequestedTab,
         selectionKey: slideSelectionKey,
         ...(issueTarget === undefined ? {} : { issueTarget }),
         inspectorTarget,
@@ -270,9 +264,7 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
         return () => animation?.cancel();
     }, [canvas, slideId, transitionFrames, editing, tab]);
     const [localCanvasWidth, setLocalCanvasWidth] = useState<Viewport>(viewport.defaultValue);
-    let canvasWidth = localCanvasWidth;
-    if (onViewportChange) canvasWidth = previewViewport ?? viewport.defaultValue;
-    else if (!editing && previewViewport) canvasWidth = previewViewport;
+    const canvasWidth = resolvedCanvasWidth(localCanvasWidth, viewport.defaultValue, previewViewport, editing, Boolean(onViewportChange));
     const setCanvasWidth = onViewportChange ?? setLocalCanvasWidth;
     useContentOverflow(
         canvas,
@@ -381,7 +373,7 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
         closeAdd();
     };
     const addCore = (type: string) => {
-        if (extension && type === extension.label) {
+        if (extension?.label === type) {
             extension.enable(onChange);
             selectBlock(extension.id);
         } else {
@@ -500,7 +492,7 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
                     panelId={`${tabId}-panel`}
                     onChange={(name) => {
                         setError('');
-                        setTab(name);
+                        setRequestedTab(name);
                     }}
                 />
             </div>
@@ -883,42 +875,9 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
                                     const id = canvasBlockId(event.target);
                                     if (id && editing) selectionKey(event, id);
                                 }}
-                                onClickCapture={(event) => {
-                                    const node = event.target;
-                                    if (
-                                        node instanceof Element &&
-                                        editing &&
-                                        node.closest('[role="tab"], .accordion-button')
-                                    ) {
-                                        const owner = node.closest('.accordion-button')
-                                            ? node.closest('.accordion')
-                                            : node.closest('[role="tablist"]');
-                                        selectBlock(canvasBlockId(owner) ?? '');
-                                        return;
-                                    }
-                                    if (
-                                        node instanceof Element &&
-                                        !isCanvasPointerInteractionTarget(node)
-                                    ) {
-                                        const id = canvasBlockId(node);
-                                        if (id && editing) {
-                                            revealCanvasSelection(id);
-                                            event.stopPropagation();
-                                            if (node.closest('a')) event.preventDefault();
-                                            const block = data.content.find(
-                                                (item) => item.props.id === id,
-                                            );
-                                            if (
-                                                block &&
-                                                (isBootstrapBlock(block)
-                                                    ? isBootstrapInlineTextBlock(block)
-                                                    : 'text' in block.props)
-                                            )
-                                                startInline(id);
-                                            else selectBlock(id);
-                                        }
-                                    }
-                                }}
+                                onClickCapture={event => handleCanvasSelectionClick(event, {
+                                    editing, blocks: data.content, selectBlock, revealCanvasSelection, startInline,
+                                })}
                             >
                                 {editing
                                     ? renderCanvas({
@@ -954,4 +913,38 @@ function containerWidth(
     if (fluid === false) return 'fixed';
     if (typeof fluid === 'string') return fluid;
     return 'fluid';
+}
+
+function canEditInline(block: ContentBlock): boolean {
+    if (isBootstrapBlock(block)) return isBootstrapInlineTextBlock(block);
+    return 'text' in block.props;
+}
+
+function handleCanvasSelectionClick(event: MouseEvent<HTMLElement>, {
+    editing, blocks, selectBlock, revealCanvasSelection, startInline,
+}: Readonly<{editing: boolean; blocks: readonly ContentBlock[]; selectBlock: (id: string) => void;
+    revealCanvasSelection: (id: string) => void; startInline: (id: string) => void;}>) {
+    const node = event.target;
+    if (!(node instanceof Element)) return;
+    if (editing && node.closest('[role="tab"], .accordion-button')) {
+        const owner = node.closest('.accordion-button') ? node.closest('.accordion') : node.closest('[role="tablist"]');
+        selectBlock(canvasBlockId(owner) ?? '');
+        return;
+    }
+    if (isCanvasPointerInteractionTarget(node)) return;
+    const id = canvasBlockId(node);
+    if (!id || !editing) return;
+    revealCanvasSelection(id);
+    event.stopPropagation();
+    if (node.closest('a')) event.preventDefault();
+    const block = blocks.find(item => item.props.id === id);
+    if (block && canEditInline(block)) startInline(id);
+    else selectBlock(id);
+}
+
+function resolvedCanvasWidth<Viewport extends string>(local: Viewport, fallback: Viewport,
+    preview: Viewport | undefined, editing: boolean, controlled: boolean): Viewport {
+    if (controlled) return preview ?? fallback;
+    if (!editing && preview) return preview;
+    return local;
 }

@@ -169,7 +169,7 @@
     color: var(--bs-emphasis-color);
     font-weight: 600;
     list-style: none;
-    cursor: pointer;
+    cursor: pointer; flex: none;
 }
 .content-editor-shell .editor-panel > summary::-webkit-details-marker {
     display: none;
@@ -250,11 +250,13 @@
 .content-editor-shell .editor-tab-content { border: 1px solid var(--bs-border-color); border-top: 0; border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius); }
 .content-editor-shell .editor-selection-toolbar { position: relative; z-index: 5; flex: 0 0 auto; background: var(--bs-body-bg); display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .25rem .5rem; border-top: 1px solid var(--bs-border-color); font-size: .875rem; }
 .content-editor-shell .editor-selection-toolbar .editor-viewport { margin-left: auto; }
-.content-editor-shell .editor-collection-row { display: flex; flex-wrap: wrap; align-items: center; padding: 0; border-bottom: 1px solid var(--bs-border-color); }
+.content-editor-shell .editor-collection-row { display: flex; flex-wrap: wrap; align-items: center; padding: 0; border-bottom: 1px solid var(--bs-border-color); width: 100%; }
 .content-editor-shell .editor-collection-row.selected { background: var(--bs-tertiary-bg); color: var(--bs-emphasis-color); }
 .content-editor-shell .editor-collection-select { flex: 1 1 0; min-width: 0; padding: .5rem; border: 0; background: transparent; color: inherit; text-align: left; font-weight: 600; }
 .content-editor-shell .editor-collection-actions { display: flex; flex-shrink: 0; flex-wrap: wrap; max-width: 100%; margin-left: auto; }
-.content-editor-shell .editor-tree-list { max-block-size: min(60vh, 36rem); overflow-y: scroll; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.content-editor-shell .editor-tree-list { max-block-size: min(60vh, 36rem); overflow-y: scroll; overscroll-behavior: contain; scrollbar-gutter: stable;
+    font-size: inherit;
+    line-height: inherit; }
 .content-editor-toolbar { position: sticky; top: var(--editor-toolbar-top, 0px); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .25rem 0; margin-bottom: .5rem; background: var(--bs-body-bg); border-bottom: 1px solid var(--bs-border-color); }
 .content-editor-toolbar > .content-editor-title { margin: 0 auto 0 0; font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
 .content-editor-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: .5rem; margin-left: auto; max-width: 100%; }
@@ -313,7 +315,6 @@
 .content-editor-shell .editor-panel-title::after { content: '\25B2'; margin-left: .4rem; color: var(--bs-secondary-color); font-size: .8em; }
 .content-editor-shell .editor-panel:not([open]) .editor-panel-title::after { content: '\25BC'; }
 .content-editor-shell .panel-header-actions { display: inline-flex; align-items: center; gap: .25rem; }
-.content-editor-shell .editor-collection-row { width: 100%; }
 .content-editor-shell .editor-viewport { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; min-width: 0; max-width: 100%; }
 
 .content-editor-shell .editor-selection-toolbar .btn {
@@ -330,7 +331,7 @@
 
 .content-editor-shell .editor-selection-path { flex: 1; align-self: stretch; display: flex; align-items: center; gap: .35rem; min-width: 0; max-width: 100%; }
 .content-editor-shell .editor-path-item { display: flex; align-items: center; gap: .35rem; min-width: 0; }
-.content-editor-shell .editor-path-link { border: 0; padding: 0; background: none; color: var(--bs-link-color); font: inherit; text-transform: none; white-space: nowrap; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
+.content-editor-shell .editor-path-link { border: 0; padding: 0; background: none; color: var(--bs-link-color); font: inherit; text-transform: none; white-space: nowrap; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 0.35rem; }
 .content-editor-shell .editor-path-link:hover { text-decoration: underline; }
 .content-editor-shell .editor-path-link[aria-current] { color: var(--bs-body-color); font-weight: 600; }
 .content-editor-shell .editor-path-ancestors { position: relative; align-self: stretch; display: flex; align-items: center; }
@@ -343,8 +344,11 @@
 .content-editor-shell :is(.editor-list-item, .editor-collection-select, .editor-icon-action) { font-family: inherit; font-size: 1rem; line-height: var(--bs-body-line-height, 1.5); text-transform: none; }
 .content-editor-shell .editor-viewport-select { margin: 0; }
 .content-editor-shell .editor-container-fields { display: grid; gap: .75rem; min-width: 0; }
-.content-editor-shell .editor-canvas-scroll { block-size: clamp(18rem, calc(100dvh - 15rem), 65rem); overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; max-width: 100%; min-width: 0; }
-.content-editor-shell .editor-selection-toolbar { background: var(--bs-body-bg); }
+.content-editor-shell .editor-canvas-scroll { block-size: clamp(18rem, calc(100dvh - 15rem), 65rem); overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; max-width: 100%; min-width: 0;
+    display: block;
+    overflow-anchor: none;
+    scroll-behavior: auto;
+    scrollbar-width: auto; }
 
 .content-editor-shell .editor-collection-add { color: var(--bs-primary); padding: .25rem; line-height: 1; }
 
@@ -444,10 +448,6 @@
 }
 
 /* Themes may resize list-group containers; shared outline rows have one owner. */
-.content-editor-shell .editor-tree-list {
-    font-size: inherit;
-    line-height: inherit;
-}
 
 .editor-theme-select { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; font-size: .875rem; }
 .editor-theme-select select { width: auto; }
@@ -494,12 +494,6 @@
 }
 
 /* A fixed-width canvas starts at the scroll origin, never at a centered negative edge. */
-.content-editor-shell .editor-canvas-scroll {
-    display: block;
-    overflow-anchor: none;
-    scroll-behavior: auto;
-    scrollbar-width: auto;
-}
 .content-editor-shell .editor-canvas-scroll[data-horizontal-overflow='true'] { overflow-x: scroll; }
 .content-editor-shell .editor-canvas-scroll > .content-authoring-canvas {
     box-sizing: border-box;
@@ -543,8 +537,6 @@
 .content-editor-shell .content-outline-icon { display: inline-flex; flex: 0 0 1rem; }
 .content-editor-shell .content-outline-icon > svg { display: block; width: 1rem; height: 1rem; }
 .content-editor-shell .content-outline-selector { min-width: 0; }
-
-.content-editor-shell .editor-path-link { display: inline-flex; align-items: center; gap: 0.35rem; }
 .content-editor-shell .editor-path-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Fieldset canvases must measure the same viewport as div canvases. */
@@ -723,7 +715,6 @@
     margin-block: 0;
     overflow: hidden;
 }
-.content-editor-shell .editor-panel > summary { flex: none; }
 .content-editor-shell .editor-panel::details-content {
     display: flex;
     flex-direction: column;

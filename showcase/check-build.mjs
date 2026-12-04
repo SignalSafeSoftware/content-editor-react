@@ -12,16 +12,17 @@ export async function checkContentSite(directory) {
     const references = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map(match => match[1]);
     const local = references.filter(reference => !/^(?:https?:|data:|#)/.test(reference));
     assert.ok(local.some(reference => /\.js(?:\?|$)/.test(reference)), 'Missing JavaScript entry');
-    for (const reference of local) {
+    await Promise.all(local.map(async reference => {
         assert.ok(!reference.startsWith('/'), `Asset URL escapes a GitHub Pages project path: ${reference}`);
         const file = path.resolve(root, decodeURIComponent(reference.split(/[?#]/)[0]));
         assert.ok(file.startsWith(root + path.sep), `Asset escapes the site directory: ${reference}`);
         assert.ok((await stat(file)).isFile(), `Missing built asset: ${reference}`);
-    }
-    for (const name of ['sandstone.min.css', 'bootstrap.min.css', 'flatly.min.css', 'darkly.min.css', 'litera.min.css', 'lux.min.css', 'minty.min.css', 'slate.min.css', 'superhero.min.css', 'cyborg.min.css']) {
+    }));
+    const themes = ['sandstone.min.css', 'bootstrap.min.css', 'flatly.min.css', 'darkly.min.css', 'litera.min.css', 'lux.min.css', 'minty.min.css', 'slate.min.css', 'superhero.min.css', 'cyborg.min.css'];
+    await Promise.all(themes.map(async name => {
         const css = await readFile(path.join(root, name), 'utf8');
         assert.match(css, /\.btn[\s{.:]/, `Missing Bootstrap component styles in ${name}`);
-    }
+    }));
     assert.ok((await readFile(path.join(root, 'THEME-LICENSE.txt'), 'utf8')).length > 0, 'Missing theme licenses');
     return local;
 }

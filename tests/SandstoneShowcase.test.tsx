@@ -616,15 +616,14 @@ it('imports toolbar JSON as one undoable document change and retains the current
     expect(screen.getByRole('menuitem', { name: 'Import JSON', exact: true })).toHaveAttribute('aria-disabled', 'true');
 });
 it('rejects an asynchronous import if authored content changed while reading the file', async () => {
-    const readers: FileReader[] = [];
-    vi.spyOn(FileReader.prototype, 'readAsText').mockImplementation(function(this: FileReader) { readers.push(this); });
+    let completeRead: ((text: string) => void) | undefined;
+    vi.spyOn(File.prototype, 'text').mockImplementation(() => new Promise<string>(resolve => {completeRead = resolve;}));
     render(<App />);
     fireEvent.change(screen.getByLabelText('Import JSON file'), { target: { files: [new File(['{}'], 'content.json')] } });
     openSettings();
     fireEvent.change(screen.getByRole('textbox', { name: 'Page name' }), { target: { value: 'Edited while reading' } });
-    const reader = readers[0]; if (!reader) throw new Error('Missing reader');
-    Object.defineProperty(reader, 'result', { value: JSON.stringify(createContentDocument()) });
-    await act(async () => { reader.dispatchEvent(new ProgressEvent('load')); });
+    const resolveRead = completeRead; if (!resolveRead) throw new Error('Missing file read');
+    await act(async () => { resolveRead(JSON.stringify(createContentDocument())); });
     expect(screen.getByRole('alert')).toHaveTextContent('document changed');
     expect(screen.getByRole('textbox', { name: 'Page name' })).toHaveValue('Edited while reading');
 });

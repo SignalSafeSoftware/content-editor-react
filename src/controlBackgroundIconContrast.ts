@@ -60,9 +60,22 @@ export function correctControlBackgroundIcon(
                 : [255, 255, 255];
     if (!replacement) return;
     const color = `rgb(${replacement.join(', ')})`;
-    if (dropdownTextContrast(filtered(color), background) < 3) {
-        if (dropdownTextContrast(filtered(color, 1), background) < 3) return;
-        let low = Number(style.opacity),
+    if (!ensureIconOpacity(element, color, background, filtered, Number(style.opacity))) return;
+    const corrected = svg.replace(
+        /((?:fill|stroke)=)(["'])(#[\da-f]{3,8}|white|black)\2/gi,
+        (_match: string, prefix: string, quote: string) =>
+            `${prefix}${quote}${color}${quote}`,
+    );
+    element.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(corrected)}")`;
+}
+
+function ensureIconOpacity(element: HTMLElement, color: string, background: DropdownRgb,
+    filtered: (color: string, opacity?: number) => DropdownRgb, opacity: number): boolean {
+    const insufficientContrast = dropdownTextContrast(filtered(color), background) < 3;
+    if (!insufficientContrast) return true;
+
+        if (dropdownTextContrast(filtered(color, 1), background) < 3) return false;
+        let low = opacity,
             high = 1;
         for (let step = 0; step < 12; step++) {
             const middle = (low + high) / 2;
@@ -71,11 +84,5 @@ export function correctControlBackgroundIcon(
             else low = middle;
         }
         element.style.opacity = String(high);
-    }
-    const corrected = svg.replace(
-        /((?:fill|stroke)=)(["'])(#[\da-f]{3,8}|white|black)\2/gi,
-        (_match: string, prefix: string, quote: string) =>
-            `${prefix}${quote}${color}${quote}`,
-    );
-    element.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(corrected)}")`;
+        return true;
 }

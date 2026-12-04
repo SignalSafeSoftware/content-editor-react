@@ -48,8 +48,8 @@ export function observeControlContrast(
         priority: menu.style.getPropertyPriority(property),
     }));
     const restore = () => {
-        menu.removeAttribute('data-editor-placeholder-adjusted');
-        menu.removeAttribute('data-editor-file-button-adjusted');
+        delete menu.dataset.editorPlaceholderAdjusted;
+        delete menu.dataset.editorFileButtonAdjusted;
         originals.forEach(({ property, value, priority }) => {
             if (value) menu.style.setProperty(property, value, priority);
             else menu.style.removeProperty(property);

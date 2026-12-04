@@ -53,6 +53,7 @@ export function ContentImage({
 }: Readonly<Omit<SlideImageProps, 'id' | 'parentId'> & { surfaceProps?: HTMLAttributes<HTMLElement>; elementRef?: (node: HTMLElement | null) => void }>) {
     const [failedSource, setFailedSource] = useState<string | null>(null);
     const source = imageSource(src);
+    const roundingClass = rounded ? `rounded-${rounded}` : "";
     return (
         <figure
             {...surfaceProps}
@@ -65,7 +66,7 @@ export function ContentImage({
                 <Image
                     rounded={Boolean(rounded && rounded !== "0")} roundedCircle={roundedCircle === true || rounded === "circle"}
                     key={src}
-                    className={`figure-img img-fluid w-100 ${thumbnail ? 'img-thumbnail' : ''} ${imageFitClass(objectFit)} ${rounded ? `rounded-${rounded}` : ""}`}
+                    className={`figure-img img-fluid w-100 ${thumbnail ? 'img-thumbnail' : ''} ${imageFitClass(objectFit)} ${roundingClass}`}
                     style={{ objectPosition: objectPosition ?? undefined, ...(aspectRatio ? { aspectRatio: aspectRatio.replace('x', ' / '), objectFit: objectFit ?? 'cover' } : {}) }}
                     src={source}
                     alt={alt}

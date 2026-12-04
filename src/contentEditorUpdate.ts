@@ -1,11 +1,16 @@
 import { assertContentEditorInput } from './contentEditorInput';
 import { walkTree, type ComponentData, type Config, type Data, type UiState, type PuckAction, type RootData } from '@puckeditor/core';
 
+function compareKeys(left: string, right: string): number {
+    if (left < right) return -1;
+    return left > right ? 1 : 0;
+}
+
 /** Compare saved JSON semantics while ignoring object key order, as Puck's field walker does. */
 function serialized(value: unknown): string | undefined {
     return JSON.stringify(value, (_key, child: unknown) => {
         if (child !== null && typeof child === 'object' && !Array.isArray(child)) {
-            return Object.fromEntries(Object.entries(child).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0));
+            return Object.fromEntries(Object.entries(child).sort(([left], [right]) => compareKeys(left, right)));
         }
         return child;
     });
@@ -63,16 +68,20 @@ export function contentEditorUpdate(
             return { type: 'replaceRoot', root: next.root, recordHistory: false };
         }
         if (!rootChanged && changed.length === 1) {
-            const entry = changed[0];
-            const selector = entry && selectorForId(entry[0]);
-            const node = entry && findNode(next, config, entry[0]);
-            if (selector && node) {
-                return { type: 'replace', destinationIndex: selector.index, destinationZone: selector.zone ?? 'root:default-zone', data: node, recordHistory: false };
-            }
+            const update = singleNodeUpdate(changed[0], next, config, selectorForId);
+            if (update) return update;
         }
     }
     // Imports, structural/history restores and multiple-node edits are one intentional bulk
     // transaction. The functional public API still walks the complete document; it is not an
     // atomic optimization. An explicit empty zones map clears previously authored legacy zones.
     return { type: 'setData', data: () => ({ ...next, zones: next.zones ?? {} }), recordHistory: false };
+}
+
+function singleNodeUpdate(entry: [string, ComponentData] | undefined, next: Data, config: Config,
+    selectorForId: (id: string) => UiState['itemSelector'] | undefined): PuckAction | undefined {
+    const selector = entry && selectorForId(entry[0]);
+    const node = entry && findNode(next, config, entry[0]);
+    if (selector && node) return { type: 'replace', destinationIndex: selector.index, destinationZone: selector.zone ?? 'root:default-zone', data: node, recordHistory: false };
+    return undefined;
 }

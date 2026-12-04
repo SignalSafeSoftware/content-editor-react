@@ -30,7 +30,7 @@ export function DocumentTransfer({ editor, exampleId }: Readonly<{ editor: Showc
             latest.current.changeDocument(result.data, 'JSON imported');
             latest.current.restoreOutlineFocus();
         } catch (error) {
-            if (mounted.current) setError(error instanceof SyntaxError ? 'Enter valid JSON. Your current pages were kept.' : error instanceof Error ? error.message : 'Could not import the JSON file. Your current pages were kept.');
+            if (mounted.current) setError(importFailureMessage(error));
         } finally { if (mounted.current) setBusy(false); }
     };
     return <>
@@ -45,4 +45,9 @@ export function DocumentTransfer({ editor, exampleId }: Readonly<{ editor: Showc
         </Dropdown>
         {error && <p role="alert" className="transfer-error text-danger m-0">{error}</p>}
     </>;
+}
+
+function importFailureMessage(error: unknown): string {
+    if (error instanceof SyntaxError) return 'Enter valid JSON. Your current pages were kept.';
+    return error instanceof Error ? error.message : 'Could not import the JSON file. Your current pages were kept.';
 }
