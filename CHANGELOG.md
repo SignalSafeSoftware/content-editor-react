@@ -1,3 +1,7 @@
+## 0.1.18 — 2026-12-03
+
+Render empty and rejected media embeds as static placeholders with the default player bounds. Create sandboxed iframes only for validated, allowlisted external players, avoiding unnecessary blank documents and Chromium diagnostics during editing and screenshots.
+
 ## 0.1.17 — 2026-12-03
 
 Restore Bootstrap Card Title and Subtitle default typography when the authored element is omitted. Preserve heading semantics in authoring mode and add owner-package regressions.

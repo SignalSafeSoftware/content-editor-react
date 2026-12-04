@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { BootstrapBlockRenderer } from '@signalsafe/content-editor-react/BootstrapBlockRenderer';
 import { createBootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
 import { ContentInteractionProvider } from '../src/ContentInteractionProvider';
@@ -150,16 +150,44 @@ it.each([
     ['https://player.vimeo.com/profile/123', false],
     ['https://evil.test/embed/video', false],
     ['invalid URL', false],
+    ['', false],
 ])('keeps the embed allowlist boundary for %s', (src, allowed) => {
     const embed = createBootstrapBlock('Embed', 'embed');
     embed.props.src = src;
     embed.props.title = 'External media';
     render(<BootstrapBlockRenderer block={embed} />);
     const frame = screen.getByTitle('External media');
-    if (allowed) expect(frame).toHaveAttribute('src', src);
-    else expect(frame).not.toHaveAttribute('src');
-    expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
-    expect(frame).toHaveAttribute('referrerpolicy', 'no-referrer');
+    if (allowed) {
+        expect(frame.tagName).toBe('IFRAME');
+        expect(frame).toHaveAttribute('src', src);
+        expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+        expect(frame).toHaveAttribute('referrerpolicy', 'no-referrer');
+    } else {
+        expect(frame).toBe(screen.getByRole('img', { name: 'External media' }));
+        expect(frame).toHaveStyle({ width: '300px', height: '150px', maxWidth: '100%' });
+        expect(frame).not.toHaveAttribute('src');
+        expect(document.querySelector('iframe')).toBeNull();
+    }
+});
+
+it('preserves authored labels and interactive surface overrides on an empty embed', () => {
+    const embed = createBootstrapBlock('Embed', 'empty-media');
+    embed.props.ariaLabel = 'Authored media';
+    const select = vi.fn();
+    const elementRef = vi.fn();
+    render(
+        <BootstrapBlockRenderer block={embed} elementRef={elementRef} surfaceProps={{
+            role: 'button', tabIndex: 0, className: 'custom-media',
+            style: { width: 220, height: 100 }, onClick: select,
+        }} />
+    );
+    const placeholder = screen.getByRole('button', { name: 'Authored media' });
+    expect(placeholder).toHaveClass('custom-media', 'border');
+    expect(placeholder).toHaveStyle({ width: '220px', height: '100px' });
+    expect(placeholder).toHaveAttribute('tabindex', '0');
+    expect(elementRef).toHaveBeenCalledWith(placeholder);
+    fireEvent.click(placeholder);
+    expect(select).toHaveBeenCalledOnce();
 });
 
 it('preserves native default presentation for omitted padding, unconstrained image fit and nonwrapping layouts', () => {
