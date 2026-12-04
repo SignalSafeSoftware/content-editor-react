@@ -289,6 +289,11 @@ function renderUtilitySpinner({block, shared, runtime}: Readonly<{block: Extract
 type BlockSurface = HTMLAttributes<HTMLElement> &
     Readonly<{ ref?: (node: HTMLElement | null) => void }>;
 type TextSurfaceElement = Extract<BootstrapBlock, { type: 'Text' }>['props']['element'];
+type CardTextElement = NonNullable<Extract<BootstrapBlock, { type: 'CardTitle' }>['props']['element']>;
+function cardTextElement(authoring: boolean, element: CardTextElement | undefined): { as?: CardTextElement | 'div' } {
+    if (authoring) return { as: 'div' };
+    return element === undefined ? {} : { as: element };
+}
 function authoringTextSurface(
     shared: BlockSurface,
     element: TextSurfaceElement,
@@ -575,7 +580,7 @@ function renderCardBlock({
             return (
                 <Card.Title
                     {...authoringTextSurface(shared, block.props.element ?? 'h5', authoring)}
-                    as={authoring ? 'div' : (block.props.element ?? 'div')}
+                    {...cardTextElement(authoring, block.props.element)}
                 >
                     {children ?? (
                         <BootstrapInlineText text={block.props.text} format={block.props.format} />
@@ -586,7 +591,7 @@ function renderCardBlock({
             return (
                 <Card.Subtitle
                     {...authoringTextSurface(shared, block.props.element ?? 'h6', authoring)}
-                    as={authoring ? 'div' : (block.props.element ?? 'div')}
+                    {...cardTextElement(authoring, block.props.element)}
                 >
                     {children ?? (
                         <BootstrapInlineText text={block.props.text} format={block.props.format} />
