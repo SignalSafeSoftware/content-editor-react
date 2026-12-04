@@ -1,3 +1,7 @@
+## 0.1.18 — 2026-12-03
+
+Keep empty and rejected media embeds fully sandboxed. Preserve script and presentation capabilities only for validated, allowlisted external players, avoiding Chromium sandbox warnings on blank frames.
+
 ## 0.1.17 — 2026-12-03
 
 Restore Bootstrap Card Title and Subtitle default typography when the authored element is omitted. Preserve heading semantics in authoring mode and add owner-package regressions.

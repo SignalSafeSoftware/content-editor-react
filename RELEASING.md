@@ -2,7 +2,7 @@
 
 ## Verify locally
 
-Use Node 24 and Yarn 1.22.22. From this repository:
+Use Node 24 and the locked npm 11.21.2 toolchain. From this repository:
 
 ```sh
 npm ci --ignore-scripts --engine-strict

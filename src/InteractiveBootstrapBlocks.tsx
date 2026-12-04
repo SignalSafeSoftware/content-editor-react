@@ -939,18 +939,20 @@ function ContentBlock({
                 </MediaElement>
             );
         }
-        case 'Embed':
+        case 'Embed': {
+            const embedUrl = safeEmbedUrl(block.props.src ?? '');
             return (
                 <iframe
                     {...shared}
-                    src={safeEmbedUrl(block.props.src ?? '')}
+                    src={embedUrl}
                     title={block.props.title}
                     allowFullScreen={block.props.allowFullScreen}
-                    sandbox="allow-scripts allow-same-origin allow-presentation"
+                    sandbox={embedUrl ? 'allow-scripts allow-same-origin allow-presentation' : ''}
                     referrerPolicy="no-referrer"
                     loading="lazy"
                 />
             );
+        }
     }
 }
 

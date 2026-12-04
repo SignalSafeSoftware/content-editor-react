@@ -150,6 +150,7 @@ it.each([
     ['https://player.vimeo.com/profile/123', false],
     ['https://evil.test/embed/video', false],
     ['invalid URL', false],
+    ['', false],
 ])('keeps the embed allowlist boundary for %s', (src, allowed) => {
     const embed = createBootstrapBlock('Embed', 'embed');
     embed.props.src = src;
@@ -158,7 +159,10 @@ it.each([
     const frame = screen.getByTitle('External media');
     if (allowed) expect(frame).toHaveAttribute('src', src);
     else expect(frame).not.toHaveAttribute('src');
-    expect(frame).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+    expect(frame).toHaveAttribute(
+        'sandbox',
+        allowed ? 'allow-scripts allow-same-origin allow-presentation' : ''
+    );
     expect(frame).toHaveAttribute('referrerpolicy', 'no-referrer');
 });
 
