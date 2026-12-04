@@ -20,6 +20,7 @@ test('an empty embed stays fully sandboxed without browser diagnostics', async (
     await expect(frame).toHaveCount(1);
     await expect(frame).not.toHaveAttribute('src');
     await expect(frame).toHaveAttribute('sandbox', '');
-    // Inspect the parent element without injecting scripts into its sandboxed document.
+    // Exercise the screenshot path used by the full editor visual matrix.
+    await page.screenshot();
     expect(diagnostics).toEqual([]);
 });
