@@ -25,7 +25,9 @@
         "reference:check": "node showcase/reference/convert.mjs --check",
         "reference:update": "node showcase/reference/convert.mjs",
         "showcase:check": "node showcase/check-build.mjs",
-        "showcase:test": "playwright test --config showcase/playwright.config.ts"
+        "showcase:test": "playwright test --config showcase/playwright.config.ts",
+        "showcase:contrast:check": "node --test showcase/check-contrast-matrix.test.mjs && node showcase/check-contrast-matrix.mjs",
+        "showcase:contrast:results": "node showcase/check-contrast-matrix.mjs --results test-results/results.json"
     },
     "peerDependencies": {
         "bootstrap": "^5.3.3",

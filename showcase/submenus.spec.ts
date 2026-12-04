@@ -1,0 +1,56 @@
+import { expect } from '@playwright/test';
+import { test } from './visual-test.js';
+import { overlayEditors, prepareOverlays, expectUnclipped } from './overlay-browser.js';
+import { selectSiteChoice } from './site-menu.js';
+
+for (const editor of overlayEditors) for (const variant of ['Light', 'Dark']) {
+    test(`${editor.name}: compact ${variant} submenus fit and retain keyboard focus`, async ({page}, info) => {
+        await prepareOverlays(page, editor, 'Sandstone');
+        await selectSiteChoice(page, variant);
+        const site = page.getByRole('button', {name: 'Layout', exact: true});
+        await site.click();
+        const siteMenu = page.getByRole('menu', {name: 'Layout', exact: true});
+        await expect(siteMenu.getByRole('menuitem')).toHaveCount(6);
+        expect((await siteMenu.boundingBox())?.height).toBeLessThan(350);
+        await site.press('Escape');
+        const canvas = site;
+        await canvas.focus();
+        await canvas.press('ArrowDown');
+        const root = page.getByRole('menu', {name: 'Layout', exact: true});
+        const theme = root.getByRole('menuitem', {name: 'Theme', exact: true});
+        await expect(theme).toBeFocused();
+        await expect(root.getByRole('menuitem')).toHaveCount(6);
+        await theme.press('ArrowRight');
+        const choices = root.getByRole('menu', {name: 'Theme', exact: true});
+        await expectUnclipped(choices);
+        const anchor = await theme.boundingBox(), flyout = await choices.boundingBox();
+        if (!anchor || !flyout) throw new Error('Missing submenu geometry');
+        expect(Math.min(Math.abs(flyout.x + flyout.width - anchor.x), Math.abs(flyout.x - anchor.x - anchor.width))).toBeLessThanOrEqual(8);
+        await expect(choices.getByRole('menuitemradio', {name: 'Sandstone', exact: true})).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        await expect(choices.getByRole('menuitemradio', {name: 'Bootstrap', exact: true})).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        await expect(choices).toBeHidden();
+        await expect(theme).toBeFocused();
+        await theme.press('ArrowDown');
+        await expect(root.getByRole('menuitem', {name: 'Variant', exact: true})).toBeFocused();
+        const variantToggle = root.getByRole('menuitem', {name: 'Variant', exact: true});
+        await variantToggle.press('ArrowRight');
+        const variantMenu = root.getByRole('menu', {name: 'Variant', exact: true});
+        await expect(variantMenu).toBeVisible();
+        await theme.click();
+        await expect(choices).toBeVisible();
+        await expect(variantMenu).toBeHidden();
+        await theme.press('ArrowRight');
+        await page.setViewportSize({width: 480, height: 640});
+        await expectUnclipped(choices);
+        await page.screenshot({path: info.outputPath('compact-submenu.png')});
+        await page.keyboard.press('Escape');
+        await expect(choices).toBeHidden();
+        await expect(root).toBeVisible();
+        await expect(theme).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(root).toBeHidden();
+        await expect(canvas).toBeFocused();
+    });
+}
