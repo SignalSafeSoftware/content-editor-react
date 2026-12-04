@@ -216,3 +216,21 @@ it.each([true, 'sm', 'lg'] as const)('gives authored horizontal layout %s preced
     expect(surface).not.toHaveClass('list-group-flush');
     expect(JSON.stringify(list)).toBe(saved);
 });
+
+it.each(['CardTitle', 'CardSubtitle'] as const)(
+    'preserves omitted %s typography in reading and authoring modes',
+    (type) => {
+        const block = createBootstrapBlock(type, 'default-card-heading');
+        delete block.props.element;
+        const headingClass = type === 'CardTitle' ? 'h5' : 'h6';
+        const view = render(<BootstrapBlockRenderer block={block} />);
+        expect(screen.getByText(block.props.text)).toHaveClass(headingClass);
+        expect(screen.getByText(block.props.text).tagName).toBe('DIV');
+        view.rerender(
+            <ContentInteractionProvider authoring blocks={[block]}>
+                <BootstrapBlockRenderer block={block} />
+            </ContentInteractionProvider>,
+        );
+        expect(screen.getByRole('heading', { level: type === 'CardTitle' ? 5 : 6 })).toHaveClass(headingClass);
+    },
+);

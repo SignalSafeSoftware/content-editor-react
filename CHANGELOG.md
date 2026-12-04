@@ -1,3 +1,7 @@
+## 0.1.17 — 2026-12-03
+
+Restore Bootstrap Card Title and Subtitle default typography when the authored element is omitted. Preserve heading semantics in authoring mode and add owner-package regressions.
+
 ## 0.1.16 — 2026-12-03
 
 Complete the full-main Sonar cleanup across validation, Bootstrap rendering and import, copied references, selection, contrast observers and the authored showcase converter. Preserve exact reference output, strengthen inspector/import regressions, and use Blob text reads with retained error handling.
