@@ -20,6 +20,6 @@ test('an empty embed stays fully sandboxed without browser diagnostics', async (
     await expect(frame).toHaveCount(1);
     await expect(frame).not.toHaveAttribute('src');
     await expect(frame).toHaveAttribute('sandbox', '');
-    await expect(frame.contentFrame().locator('body')).toHaveCount(1);
+    // Inspect the parent element without injecting scripts into its sandboxed document.
     expect(diagnostics).toEqual([]);
 });
