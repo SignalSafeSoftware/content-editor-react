@@ -1,6 +1,6 @@
 ## 0.1.18 — 2026-12-03
 
-Keep empty and rejected media embeds fully sandboxed. Preserve script and presentation capabilities only for validated, allowlisted external players, avoiding Chromium sandbox warnings on blank frames.
+Render empty and rejected media embeds as static placeholders with the default player bounds. Create sandboxed iframes only for validated, allowlisted external players, avoiding unnecessary blank documents and Chromium diagnostics during editing and screenshots.
 
 ## 0.1.17 — 2026-12-03
 

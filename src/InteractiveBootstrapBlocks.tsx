@@ -38,6 +38,9 @@ import type { BootstrapBlock } from './bootstrapRegistry';
 import { safeBootstrapUrl } from './BootstrapInlineText';
 import { useContentRuntime } from './ContentRuntime';
 import { useCanvasThemeAttributes } from './CanvasTheme';
+const DEFAULT_EMBED_WIDTH = 300;
+const DEFAULT_EMBED_HEIGHT = 150;
+
 type BlockSurface = HTMLAttributes<HTMLElement> &
     Readonly<{ ref?: (node: HTMLElement | null) => void }>;
 export const INTERACTIVE_BLOCK_TYPES = [
@@ -941,13 +944,30 @@ function ContentBlock({
         }
         case 'Embed': {
             const embedUrl = safeEmbedUrl(block.props.src ?? '');
+            if (!embedUrl)
+                return (
+                    <div
+                        {...shared}
+                        className={`${shared.className ?? ''} border`}
+                        title={block.props.title}
+                        role={shared.role ?? 'img'}
+                        aria-label={shared['aria-label'] ?? block.props.title}
+                        style={{
+                            display: 'inline-block',
+                            width: DEFAULT_EMBED_WIDTH,
+                            height: DEFAULT_EMBED_HEIGHT,
+                            maxWidth: '100%',
+                            ...shared.style,
+                        }}
+                    />
+                );
             return (
                 <iframe
                     {...shared}
                     src={embedUrl}
                     title={block.props.title}
                     allowFullScreen={block.props.allowFullScreen}
-                    sandbox={embedUrl ? 'allow-scripts allow-same-origin allow-presentation' : ''}
+                    sandbox="allow-scripts allow-same-origin allow-presentation"
                     referrerPolicy="no-referrer"
                     loading="lazy"
                 />
