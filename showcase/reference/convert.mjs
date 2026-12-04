@@ -199,7 +199,7 @@ export function convertSandstone(html) {
         const c = element.classList;
         if (c.contains('alert')) { const block = add('Alert', element, parentId, { variant: variant(element, 'alert-'), dismissible: c.contains('alert-dismissible') }); const clone = element.cloneNode(true); clone.querySelectorAll('.btn-close').forEach(node => node.remove()); if (isInline(clone)) {contentText(clone, block.props.id);} else {walkChildren(clone, block.props.id);} return true; }
         if (c.contains('badge')) { add('Badge', element, parentId, { text: whitespace(element.textContent), variant: variant(element, 'bg-'), pill: c.contains('rounded-pill') }); return true; }
-        if (c.contains('progress')) { const bars = [...element.querySelectorAll(':scope > .progress-bar')]; if (bars.length > 1) { const group = add('ProgressGroup', element, parentId); bars.forEach(bar => progress(bar, group.props.id)); } else if (bars[0]) {progress(bars[0], parentId);} return true; }
+        if (c.contains('progress')) { const bars = [...element.querySelectorAll(':scope > .progress-bar')]; if (bars.length > 1) { const group = add('ProgressGroup', element, parentId); bars.forEach(bar => progress(bar, group.props.id)); } else { if (bars[0]) {progress(bars[0], parentId);} } return true; }
         return false;
     }
     function walkFormGroups(element, parentId) {

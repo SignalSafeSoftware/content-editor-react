@@ -72,17 +72,19 @@ export function correctControlBackgroundIcon(
 function ensureIconOpacity(element: HTMLElement, color: string, background: DropdownRgb,
     filtered: (color: string, opacity?: number) => DropdownRgb, opacity: number): boolean {
     const insufficientContrast = dropdownTextContrast(filtered(color), background) < 3;
-    if (!insufficientContrast) return true;
+    if (!insufficientContrast) { return true; }
 
-        if (dropdownTextContrast(filtered(color, 1), background) < 3) return false;
-        let low = opacity,
-            high = 1;
-        for (let step = 0; step < 12; step++) {
-            const middle = (low + high) / 2;
-            if (dropdownTextContrast(filtered(color, middle), background) >= 3.05)
-                high = middle;
-            else low = middle;
+    if (dropdownTextContrast(filtered(color, 1), background) < 3) { return false; }
+    let low = opacity,
+        high = 1;
+    for (let step = 0; step < 12; step++) {
+        const middle = (low + high) / 2;
+        if (dropdownTextContrast(filtered(color, middle), background) >= 3.05) {
+            high = middle;
+        } else {
+            low = middle;
         }
-        element.style.opacity = String(high);
-        return true;
+    }
+    element.style.opacity = String(high);
+    return true;
 }
