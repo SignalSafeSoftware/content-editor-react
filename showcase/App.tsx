@@ -62,7 +62,7 @@ export function ExampleEditor({ example, sessions, siteTheme, sourceReadOnly = t
                 <DocumentTransfer editor={editor} exampleId={example.id} />
         </EditorCommandBar>
         <DraftStatus editor={editor} exampleId={example.id} />
-        <EditorSidebarLayout className="showcase-editor content-editor-columns" role="group" aria-label="Content composition" showRight={!preview} controlsTarget={sidebarControlsTarget} siteTheme={siteTheme} layoutCanvas>
+        <EditorSidebarLayout className="showcase-editor content-editor-columns" role="group" aria-label="Content composition" showRight={!preview} controlsTarget={sidebarControlsTarget} {...(siteTheme === undefined ? {} : { siteTheme })} layoutCanvas>
             <PageTree editor={editor} />
             <section className="example-canvas" aria-label="Live component preview">
                 <div className="nav nav-tabs editor-workspace-tabs">
