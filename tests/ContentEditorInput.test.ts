@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { assertContentEditorInput } from '../src/contentEditorInput';
 const config: Config = {components:{}};
 
-it.each(['2', '02', '2e1', '0x10', 'Infinity', '', ' ', 'items.2'])('rejects the ambiguous object mapping key %j', key => {
+it.each(['2', '02', '2e1', '0x10', 'Infinity', '', ' ', 'items.2', 'a.4294967294', '4294967294', '4.294967294e9'])('rejects the ambiguous object mapping key %j', key => {
     expect(() => assertContentEditorInput({ root: { props: { metadata: { [key]: 'stored value' } } }, content: [] },config))
         .toThrow('expected a literal, nonnumeric object key');
 });
@@ -23,7 +23,8 @@ it('rejects sparse and named-property arrays by their own keys', () => {
     sparse[1] = 'Middle';
     const named = Object.assign(['First'], { label: 'Metadata' });
     const fractional = Object.assign(new Array(2), { 0: 'First', '0.5': 'Fractional' });
-    for (const items of [sparse, named, fractional]) {
+    const oversizedSparse = new Array(4_294_967_295);
+    for (const items of [sparse, named, fractional, oversizedSparse]) {
         expect(() => assertContentEditorInput({root:{props:{items}},content:[]},config)).toThrow('expected a dense array without named properties');
     }
 });
