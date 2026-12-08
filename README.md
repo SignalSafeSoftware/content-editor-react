@@ -123,7 +123,7 @@ styles; the embedding application supplies Bootstrap CSS and its surrounding lay
 The reusable [slide-editor-react](https://github.com/SignalSafeSoftware/slide-editor-react)
 package owns deck editing, playback and narration. Its
 [live demo](https://signalsafesoftware.github.io/slide-editor-react/) exercises generic slides.
-DeliveryPlus owns its lesson editor for lesson-specific authoring. The lesson editor selects its
+[learning-react](https://github.com/SignalSafeSoftware/learning-react) owns lesson-specific editor composition. The lesson editor selects its
 palette through `slideContentPolicy`, adds its core slide components, adapts navigation
 and playback to content interactions, and retains slide validation, narration, timing,
 transitions, simulator integration, publication and recovery. The saved slide format is
@@ -157,7 +157,7 @@ the shared editing guides. See [the parity matrix](showcase/EDITING_PARITY.md).
 
 JsonTextEditor and JsonEditor.css own the shared raw JSON surface used by lesson authoring and the standalone content editor. Hosts supply the JSONEditor global; the standalone showcase bundles the pinned runtime locally. Incomplete drafts and the fallback textarea retain exact source text.
 
-Shared editor chrome is rendered by `EditorPanel`, `EditorTabs`, `EditorCollectionRow` and `EditorCanvasToolbar`. Both page and lesson editors consume these components; document policy, workflow actions, content and persistence remain host-owned. Visual regression scenarios in DeliveryPlus exercise both real showcases. Successful local draft saves are silent; recovery failures retain their actions.
+Shared editor chrome is rendered by `EditorPanel`, `EditorTabs`, `EditorCollectionRow` and `EditorCanvasToolbar`. Both page and lesson editors consume these components; document policy, workflow actions, content and persistence remain host-owned. Package-owned browser regressions exercise the canonical galleries; DeliveryPlus retains its real host integration tests. See the [browser ownership record](docs/deliveryplus-regression-migration.md). Successful local draft saves are silent; recovery failures retain their actions.
 
 ## Shared editor layout
 

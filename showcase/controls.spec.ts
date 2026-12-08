@@ -1,34 +1,15 @@
+import { COMMAND_HEIGHT, expectToolbarGeometry } from './toolbar-geometry';
 import { expect, test, type Page } from '@playwright/test';
-import { EDITOR_THEMES } from '../src/editorThemes';
 import { dropdownTextContrast, mixDropdownColor, type DropdownRgb } from '../src/dropdownContrast';
 
-const COMMAND_LABELS = ['Layout', 'Preview', 'Templates', 'Undo', 'Redo', 'Review', 'Save draft', 'Cancel', 'Data'] as const;
-const COMMAND_HEIGHT = 36;
 
-async function expectToolbarGeometry(page: Page, height: number) {
-    const toolbar = page.getByRole('toolbar', { name: 'Content actions', exact: true });
-    const heights: number[] = [];
-    for (const label of COMMAND_LABELS) {
-        const button = toolbar.getByRole('button', { name: label, exact: true });
-        await expect(button).toHaveClass(/btn-outline-secondary/);
-        await expect(button.locator('svg')).toHaveAttribute('aria-hidden', 'true');
-        const geometry = await button.evaluate(element => {
-            const style = getComputedStyle(element);
-            return {
-                height: element.getBoundingClientRect().height,
-                borders: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
-            };
-        });
-        expect(geometry.height, label).toBeCloseTo(height, 1);
-        expect(geometry.borders, label).toEqual(['1px', '1px', '1px', '1px']);
-        heights.push(geometry.height);
-    }
-    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(0.1);
-}
+
+
+
 
 async function chooseSiteAppearance(page: Page, theme: string, mode: 'light' | 'dark') {
     const layout = page.getByRole('button', { name: 'Layout', exact: true });
-    await layout.click();
+    if (await layout.getAttribute('aria-expanded') !== 'true') await layout.click();
     await page.getByRole('menuitem', { name: 'Theme', exact: true }).click();
     await page.getByRole('menu', { name: 'Theme', exact: true })
         .getByRole('menuitemradio', { name: theme, exact: true }).click();
@@ -40,42 +21,10 @@ async function chooseSiteAppearance(page: Page, theme: string, mode: 'light' | '
     await expect(page.locator('html')).toHaveAttribute('data-bs-theme', mode);
     await expect(page.locator('style[data-site-theme]')).toHaveAttribute('data-site-theme', theme);
     await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
 }
 
-async function expectTabRow(page: Page, dark: boolean) {
-    const row = page.locator('.editor-workspace-tabs');
-    const controls = row.locator('button');
-    await expect(controls).toHaveCount(3);
-    const metrics = await controls.evaluateAll(elements => elements.map(element => {
-        const rect = element.getBoundingClientRect();
-        return {name: element.getAttribute('aria-label') ?? element.textContent, left: rect.left, right: rect.right, top: rect.top, height: rect.height, background: getComputedStyle(element).backgroundColor};
-    }));
-    expect(metrics.map(item => item.name)).toEqual(['Canvas', 'Settings', 'Source']);
-    const first = metrics[0];
-    if (!first) throw new Error('Canvas tab is required');
-    for (const item of metrics) {
-        expect(item.top).toBeCloseTo(first.top, 0);
-        expect(item.height).toBeCloseTo(first.height, 0);
-    }
-    for (let index = 1; index < metrics.length; index++) {
-        const previous = metrics[index - 1];
-        const current = metrics[index];
-        if (previous && current) expect(Math.abs(current.left - previous.right)).toBeLessThanOrEqual(1);
-    }
-    const baseline = await row.evaluate(element => {
-        const style = getComputedStyle(element);
-        return {actual: Number.parseFloat(style.borderBottomWidth), theme: Number.parseFloat(style.getPropertyValue('--bs-nav-tabs-border-width'))};
-    });
-    expect(baseline.actual).toBe(baseline.theme);
-    expect(new Set(metrics.filter(item => item.name !== 'Canvas').map(item => item.background)).size).toBe(1);
-    if (dark) {
-        for (const item of metrics.filter(item => item.name !== 'Canvas')) {
-            const channels = item.background.match(/[\d.]+/g)?.slice(0, 3).map(Number);
-            expect(channels?.length).toBe(3);
-            expect(Math.max(...(channels ?? []))).toBeLessThan(180);
-        }
-    }
-}
+
 
 function rgbColor(value: string): {rgb: DropdownRgb; alpha: number} {
     if (!/^rgba?\(/.test(value)) throw new Error(`Expected computed RGB color, received ${value}`);
@@ -101,16 +50,7 @@ test('switching from light to dark preserves readable inactive tab text', async 
     }
 });
 
-for (const theme of EDITOR_THEMES) {
-    for (const mode of ['light', 'dark'] as const) {
-        test(`${theme} ${mode} keeps all toolbar commands equally sized and outlined`, async ({ page }) => {
-            await page.goto('/');
-            await chooseSiteAppearance(page, theme, mode);
-            await expectToolbarGeometry(page, COMMAND_HEIGHT);
-            await expectTabRow(page, mode === 'dark');
-        });
-    }
-}
+
 
 async function chooseCanvas(page: Page, name: string, choice: string) {
     const layout = page.getByRole('button', {name: 'Layout', exact: true});
@@ -118,11 +58,16 @@ async function chooseCanvas(page: Page, name: string, choice: string) {
     await page.getByRole('menuitem', {name, exact: true}).click();
     await page.getByRole('menu', {name, exact: true}).getByRole('menuitemradio', {name: choice, exact: true}).click();
     await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
 }
 
 test('Layout owns canvas preferences and project links share the selection status bar', async ({page}) => {
     await page.goto('/');
     await expect(page.getByRole('button', {name: 'Canvas settings', exact: true})).toHaveCount(0);
+    const toolbar=page.getByRole('toolbar',{name:'Content actions',exact:true});
+    await expect(toolbar.getByRole('button',{name:'Canvas',exact:true})).toHaveCount(0);
+    await expect(page.getByLabel('Issues',{exact:true})).toBeVisible();
+    await expect(page.getByRole('navigation',{name:'Component selection',exact:true}).getByRole('combobox')).toHaveCount(0);
     await chooseCanvas(page, 'Canvas width', 'xs (<576px)');
     await expect(page.getByRole('menuitem', {name: 'Site width', exact: true})).toHaveCount(0);
     await expect(page.locator('.preview-surface')).toHaveAttribute('data-viewport', '375');
@@ -177,32 +122,9 @@ for (const key of ['Enter', 'ArrowDown']) {
     });
 }
 
-test('canvas theme and variant choices remain independent from the site', async ({page}) => {
-    await page.goto('/');
-    await chooseSiteAppearance(page, 'Sandstone', 'light');
-    await chooseCanvas(page, 'Canvas theme', 'Flatly');
-    await chooseCanvas(page, 'Canvas variant', 'Dark');
-    await expect(page.locator('.preview-surface')).toHaveAttribute('data-canvas-theme', 'Flatly');
-    await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'light');
-    await expect(page.locator('style[data-site-theme]')).toHaveAttribute('data-site-theme', 'Sandstone');
-});
 
-test('overflowing canvas keeps both scroll directions visible and usable', async ({page}) => {
-    await page.goto('/');
-    await chooseCanvas(page, 'Canvas width', 'xxl (1400px)');
-    const canvas = page.getByRole('region', {name: 'Page canvas', exact: true});
-    await expect.poll(() => canvas.evaluate(element => element.scrollHeight > element.clientHeight && element.scrollWidth > element.clientWidth)).toBe(true);
-    for (const axis of ['horizontal', 'vertical'] as const) {
-        const bar = page.getByRole('scrollbar', {name: `Canvas ${axis} scroll`, exact: true});
-        if (await bar.count()) {
-            await expect(bar).toBeVisible();
-            await bar.press('End');
-            await expect.poll(() => canvas.evaluate((element, direction) => direction === 'horizontal' ? element.scrollLeft : element.scrollTop, axis)).toBeGreaterThan(0);
-        } else {
-            expect(await canvas.evaluate((element, direction) => element instanceof HTMLElement ? (direction === 'horizontal' ? element.offsetHeight - element.clientHeight : element.offsetWidth - element.clientWidth) : 0, axis)).toBeGreaterThan(1);
-        }
-    }
-});
+
+
 
 test('Source uses the full JSON editor in read-only mode', async ({page}) => {
     await page.goto('/');

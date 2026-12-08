@@ -1,0 +1,32 @@
+import { readFile } from 'node:fs/promises';
+import { expect } from '@playwright/test';
+import { test } from './visual-test.js';
+
+test('Data menu exports and imports JSON as an undoable edit', async ({page}) => {
+    await page.goto('http://127.0.0.1:4286');
+    const data = page.getByRole('button', {name: 'Data', exact: true});
+    await data.click();
+    const downloadReady = page.waitForEvent('download');
+    await page.getByRole('menuitem', {name: 'Export JSON', exact: true}).click();
+    const download = await downloadReady;
+    expect(download.suggestedFilename()).toMatch(/\.json$/);
+    const path = await download.path();
+    if (!path) throw new Error('Missing exported JSON file');
+    const document: unknown = JSON.parse(await readFile(path, 'utf8'));
+    if (!document || typeof document !== 'object' || !('pages' in document) || !Array.isArray(document.pages)) throw new Error('Missing exported pages');
+    const first: unknown = document.pages[0];
+    if (!first || typeof first !== 'object' || !('title' in first)) throw new Error('Missing first page');
+    first.title = 'Imported document';
+    await data.click();
+    const chooserReady = page.waitForEvent('filechooser');
+    await page.getByRole('menuitem', {name: 'Import JSON', exact: true}).click();
+    const chooser = await chooserReady;
+    await chooser.setFiles({name: 'imported.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(document))});
+    await page.getByRole('tab', {name:'Settings',exact:true}).click();
+    await expect(page.getByRole('textbox', {name:'Page name',exact:true})).toHaveValue('Imported document');
+    await page.getByRole('button', {name: 'Undo', exact: true}).click();
+    await expect(page.getByRole('textbox', {name:'Page name',exact:true})).toHaveValue('Page 1');
+    await page.getByRole('button', {name: 'Preview', exact: true}).click();
+    await data.click();
+    await expect(page.getByRole('menuitem', {name: 'Import JSON', exact: true})).toBeDisabled();
+});

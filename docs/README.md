@@ -3,6 +3,7 @@
 - [Package usage and ownership](../README.md)
 - [Current state and verification](current-state-summary.md)
 - [Local demo and GitHub Pages](../showcase/README.md)
+- [Package-owned browser regressions and DeliveryPlus migration](deliveryplus-regression-migration.md)
 - [Release and demo publication](../RELEASING.md)
 - [Changes](../CHANGELOG.md)
 - [MIT license](../LICENSE)
