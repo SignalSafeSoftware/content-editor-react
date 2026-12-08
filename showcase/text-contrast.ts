@@ -15,22 +15,23 @@ async function expectReadableColor(target: Locator, property: string, minimum: n
             context.fillRect(0, 0, 1, 1);
             return Array.from(context.getImageData(0, 0, 1, 1).data);
         }
-        function composite(front: number[], back: number[]) {
+        const ancestors: Element[] = [];
+        for (let node: Element | null = element; node; node = node.parentElement) ancestors.unshift(node);
+        const colors = ancestors.map(node => rgba(getComputedStyle(node).backgroundColor));
+        const background = colors.reduce((back, front) => {
             const alpha = (front[3] ?? 0) / 255;
             return [0, 1, 2].map(index => (front[index] ?? 0) * alpha + (back[index] ?? 0) * (1 - alpha)).concat(255);
-        }
-        function luminance(color: number[]) {
+        }, [255, 255, 255, 255]);
+        const ink = rgba(getComputedStyle(element).getPropertyValue(property));
+        const alpha = (ink[3] ?? 0) / 255;
+        const foreground = [0, 1, 2].map(index => (ink[index] ?? 0) * alpha + (background[index] ?? 0) * (1 - alpha));
+        const [a = 0, b = 0] = [foreground, background].map(color => {
             const linear = color.slice(0, 3).map(value => {
                 const channel = value / 255;
                 return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
             });
             return (linear[0] ?? 0) * 0.2126 + (linear[1] ?? 0) * 0.7152 + (linear[2] ?? 0) * 0.0722;
-        }
-        const ancestors: Element[] = [];
-        for (let node: Element | null = element; node; node = node.parentElement) ancestors.unshift(node);
-        const background = ancestors.reduce((back, node) => composite(rgba(getComputedStyle(node).backgroundColor), back), [255, 255, 255, 255]);
-        const foreground = composite(rgba(getComputedStyle(element).getPropertyValue(property)), background);
-        const a = luminance(foreground), b = luminance(background);
+        });
         return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     }, property);
     expect(ratio, `${property} contrast for ${await target.textContent()}`).toBeGreaterThanOrEqual(minimum);

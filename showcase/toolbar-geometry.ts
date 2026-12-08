@@ -6,8 +6,7 @@ export const COMMAND_HEIGHT = 36;
 
 export async function expectToolbarGeometry(page: Page, height: number) {
     const toolbar = page.getByRole('toolbar', { name: 'Content actions', exact: true });
-    const heights: number[] = [];
-    for (const label of COMMAND_LABELS) {
+    const heights = await Promise.all(COMMAND_LABELS.map(async label => {
         const button = toolbar.getByRole('button', { name: label, exact: true });
         await expect(button).toHaveClass(/btn-outline-secondary/);
         await expect(button.locator('svg')).toHaveAttribute('aria-hidden', 'true');
@@ -20,8 +19,8 @@ export async function expectToolbarGeometry(page: Page, height: number) {
         });
         expect(geometry.height, label).toBeCloseTo(height, 1);
         expect(geometry.borders, label).toEqual(['1px', '1px', '1px', '1px']);
-        heights.push(geometry.height);
-    }
+        return geometry.height;
+    }));
     expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(0.1);
 }
 

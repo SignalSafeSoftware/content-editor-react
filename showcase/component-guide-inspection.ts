@@ -9,7 +9,7 @@ export function inspectComponentGuides(root: Element, blocks: readonly Bootstrap
     };
     const guide = (node: Element) => {
         const css = getComputedStyle(node);
-        if (['dashed','dotted','solid'].includes(css.outlineStyle) && parseFloat(css.outlineWidth) > 0) return true;
+        if (['dashed','dotted','solid'].includes(css.outlineStyle) && Number.parseFloat(css.outlineWidth) > 0) return true;
         if (['dashed','dotted'].includes(css.borderTopStyle)) return true;
         const after = getComputedStyle(node,'::after');
         return after.content !== 'none' && after.content !== 'normal' && ['dashed','dotted'].includes(after.borderTopStyle);

@@ -5,6 +5,38 @@ import { insertContentFamily } from '../src/contentInsertion';
 import { contentBlockSchema } from '../src/componentValidation';
 import { reusableContentIssues } from '../src/contentTreeValidation';
 
+type AppendBlock = (type: typeof BOOTSTRAP_BLOCK_TYPES[number], parent?: BootstrapBlock) => BootstrapBlock;
+
+function appendControlVariants(append: AppendBlock) {
+    const grow = append('Spinner'); if (grow.type === 'Spinner') grow.props.animation = 'grow';
+    const wave = append('Placeholder'); if (wave.type === 'Placeholder') wave.props.animation = 'wave';
+    const floating = append('PracticeInput'); if (floating.type === 'PracticeInput') { floating.props.floating = true; floating.props.label = 'Floating response'; }
+    for (const type of ['switch', 'radio', 'checkbox'] as const) {
+        const check = append('PracticeCheck');
+        if (check.type === 'PracticeCheck') { check.props.type = type; check.props.label = `${type} response`; if (type === 'checkbox') check.props.cssClasses = 'btn-check btn btn-outline-primary'; }
+    }
+    const disabled = append('Button'); if (disabled.type === 'Button') disabled.props.disabled = true;
+    const area = append('FormControl'); if (area.type === 'FormControl') area.props.type = 'textarea';
+}
+
+function appendContainerVariants(append: AppendBlock, current: () => BootstrapBlock[]) {
+    const carousel = append('Carousel');
+    if (carousel.type === 'Carousel') { carousel.props.fade = true; for (const child of current()) if (child.type === 'CarouselItem' && child.props.parentId === carousel.props.id) { child.props.title = 'Editable slide'; child.props.caption = 'Editable caption'; } }
+    const modal = append('Modal'); if (modal.type === 'Modal') modal.props.inline = true;
+    const split = append('Dropdown'); if (split.type === 'Dropdown') split.props.split = true;
+    const nav = append('Nav');
+    if (nav.type === 'Nav') { nav.props.variant = 'tabs'; const dropdown = append('Dropdown', nav); if (dropdown.type === 'Dropdown') dropdown.props.nav = true; }
+    for (const block of current()) if (block.type === 'Progress') { block.props.value = 40; block.props.label = '40%'; }
+}
+
+function emptyContainerDescendants(blocks: BootstrapBlock[], empty: BootstrapBlock) {
+    const descendants = new Set([empty.props.id]);
+    for (const child of blocks) {
+        if (child.props.parentId && descendants.has(child.props.parentId)) descendants.add(child.props.id);
+    }
+    return blocks.filter(block => block.props.id === empty.props.id || !descendants.has(block.props.id));
+}
+
 function catalogBlocks(): BootstrapBlock[] {
     let blocks: BootstrapBlock[] = [];
     const append = (type: typeof BOOTSTRAP_BLOCK_TYPES[number], parent?: BootstrapBlock) => {
@@ -22,27 +54,11 @@ function catalogBlocks(): BootstrapBlock[] {
     }
     const row = blocks.find(block => block.type === 'Row');
     if (row) append('Column', row);
-    const grow = append('Spinner'); if (grow.type === 'Spinner') grow.props.animation = 'grow';
-    const wave = append('Placeholder'); if (wave.type === 'Placeholder') wave.props.animation = 'wave';
-    const floating = append('PracticeInput'); if (floating.type === 'PracticeInput') { floating.props.floating = true; floating.props.label = 'Floating response'; }
-    for (const type of ['switch', 'radio', 'checkbox'] as const) {
-        const check = append('PracticeCheck');
-        if (check.type === 'PracticeCheck') { check.props.type = type; check.props.label = `${type} response`; if (type === 'checkbox') check.props.cssClasses = 'btn-check btn btn-outline-primary'; }
-    }
-    const disabled = append('Button'); if (disabled.type === 'Button') disabled.props.disabled = true;
-    const area = append('FormControl'); if (area.type === 'FormControl') area.props.type = 'textarea';
-    const carousel = append('Carousel');
-    if (carousel.type === 'Carousel') { carousel.props.fade = true; for (const child of blocks) if (child.type === 'CarouselItem' && child.props.parentId === carousel.props.id) { child.props.title = 'Editable slide'; child.props.caption = 'Editable caption'; } }
-    const modal = append('Modal'); if (modal.type === 'Modal') modal.props.inline = true;
-    const split = append('Dropdown'); if (split.type === 'Dropdown') split.props.split = true;
-    const nav = append('Nav');
-    if (nav.type === 'Nav') { nav.props.variant = 'tabs'; const dropdown = append('Dropdown', nav); if (dropdown.type === 'Dropdown') dropdown.props.nav = true; }
-    for (const block of blocks) if (block.type === 'Progress') { block.props.value = 40; block.props.label = '40%'; }
+    appendControlVariants(append);
+    appendContainerVariants(append, () => blocks);
     for (const type of ['Group', 'Row', 'Table', 'ListGroup', 'DescriptionList', 'ContentList'] as const) {
         const empty = append(type);
-        const descendants = new Set([empty.props.id]);
-        for (const child of blocks) if (child.props.parentId && descendants.has(child.props.parentId)) descendants.add(child.props.id);
-        blocks = blocks.filter(block => block.props.id === empty.props.id || !descendants.has(block.props.id));
+        blocks = emptyContainerDescendants(blocks, empty);
     }
     const parsed = contentBlockSchema.array().parse(blocks);
     const issues = reusableContentIssues(parsed);

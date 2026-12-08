@@ -52,14 +52,14 @@ for (const editor of overlayEditors) for (const width of overlayWidths) test(`${
         await expect(right).toBeHidden();
         const expanded = await page.locator('.editor-canvas-viewport').boundingBox();
         expect(expanded?.width).toBeGreaterThan(before?.width ?? Infinity);
-        expect(await canvas.locator('[data-block-id]').count()).toBe(count);
+        await expect(canvas.locator('[data-block-id]')).toHaveCount(count);
         if (width === 1400) await page.screenshot({path: info.outputPath(`${editor.name}-sidebars-collapsed.png`)});
         await panelAction('Left sidebar');
         await expect(left).toBeVisible();
         await expect(right).toBeHidden();
         await panelAction('Right sidebar');
         await expect(right).toBeVisible();
-        expect(await canvas.locator('[data-block-id]').count()).toBe(count);
+        await expect(canvas.locator('[data-block-id]')).toHaveCount(count);
     
     await page.screenshot({path: info.outputPath(`${editor.name}-sidebars-expanded.png`)});
     await page.mouse.move(0,0);

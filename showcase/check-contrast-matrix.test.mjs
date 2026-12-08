@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync, existsSync, readFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { selectCIShard } from './ci-shards.mjs';
 import { test } from 'node:test';
 import {
     discoverContrastMatrix,
+    readContrastReport,
     verifyContrastMatrix,
     verifyContrastResults,
 } from './check-contrast-matrix.mjs';
@@ -126,7 +128,7 @@ test('balanced CI test lists schedule every Chromium case exactly once and sprea
                 selection.scheduled.suites[0].specs.map((spec) => spec.id).sort());
             for (const spec of cases) {
                 assert(expected.delete(spec.id), `Duplicated/unexpected case: ${spec.title}`);
-                if (!files.has(spec.file)) files.set(spec.file, Array(4).fill(0));
+                if (!files.has(spec.file)) files.set(spec.file, new Array(4).fill(0));
                 files.get(spec.file)[shard - 1]++;
             }
         }
@@ -141,3 +143,29 @@ for (const shard of ['0/4', '5/4', '1/0', '1', '1.5/4'])
     test(`rejects invalid balanced CI shard ${shard}`, () => {
         assert.throws(() => selectCIShard(inventory, shard), /CI shard/);
     });
+
+test('rejects report paths outside the fixed Playwright results file', () => {
+    for (const filename of ['../package.json', '/etc/passwd', 'test-results/other.json']) {
+        assert.throws(() => readContrastReport(filename), /Results must use/);
+    }
+});
+
+test('reads the fixed report and rejects a symlink to an external file', () => {
+    const report = fileURLToPath(new URL('../test-results/results.json', import.meta.url));
+    const previous = existsSync(report) ? readFileSync(report) : null;
+    const directory = mkdtempSync(join(tmpdir(), 'contrast-report-path-'));
+    const external = join(directory, 'external.json');
+    mkdirSync(dirname(report), { recursive: true });
+    try {
+        writeFileSync(report, '{"suites":[]}');
+        assert.deepEqual(readContrastReport(report), { suites: [] });
+        writeFileSync(external, '{"external":true}');
+        rmSync(report);
+        symlinkSync(external, report);
+        assert.throws(() => readContrastReport(report), /Results must not be a symbolic link/);
+    } finally {
+        rmSync(report, { force: true });
+        if (previous !== null) writeFileSync(report, previous);
+        rmSync(directory, { recursive: true, force: true });
+    }
+});

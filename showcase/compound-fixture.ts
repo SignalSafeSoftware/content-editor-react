@@ -1,3 +1,7 @@
+function paragraph(id: string, parentId: string, text: string) {
+    return { type: 'Text', props: { id, parentId, text, element: 'p', format: 'plain' } } as const;
+}
+
 // Portable component families shared by the two authoring hosts.
 export const compoundFamilies = [
  {
@@ -23,16 +27,7 @@ export const compoundFamilies = [
      "disabled": false
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "5fb7cfad-2a5a-4402-a9d9-5c1d2b68149a",
-     "parentId": "be56d5d1-60a7-4f21-aab8-33fd14627094",
-     "text": "Tabs body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   },
+   paragraph('5fb7cfad-2a5a-4402-a9d9-5c1d2b68149a', 'be56d5d1-60a7-4f21-aab8-33fd14627094', 'Tabs body 1'),
    {
     "type": "Tab",
     "props": {
@@ -43,16 +38,7 @@ export const compoundFamilies = [
      "disabled": false
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "32c007bb-4137-44cd-8c69-66555e8110f1",
-     "parentId": "657173b0-88bd-4ebc-b0be-e178a781fac2",
-     "text": "Tabs body 2",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('32c007bb-4137-44cd-8c69-66555e8110f1', '657173b0-88bd-4ebc-b0be-e178a781fac2', 'Tabs body 2')
   ]
  },
  {
@@ -102,16 +88,7 @@ export const compoundFamilies = [
      "eventKey": "home"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "13c65965-fd57-4228-a2f1-4f8061e2a8a2",
-     "parentId": "37f565b5-86c5-4fbd-be86-81c4a3b107ef",
-     "text": "TabContainer body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   },
+   paragraph('13c65965-fd57-4228-a2f1-4f8061e2a8a2', '37f565b5-86c5-4fbd-be86-81c4a3b107ef', 'TabContainer body 1'),
    {
     "type": "NavLink",
     "props": {
@@ -132,16 +109,7 @@ export const compoundFamilies = [
      "eventKey": "profile"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "904d0c02-fd0f-4e9a-a405-f5310d3c8edf",
-     "parentId": "7ffe0d63-f235-4103-a02d-5a67a9849d54",
-     "text": "TabContainer body 2",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('904d0c02-fd0f-4e9a-a405-f5310d3c8edf', '7ffe0d63-f235-4103-a02d-5a67a9849d54', 'TabContainer body 2')
   ]
  },
  {
@@ -165,16 +133,7 @@ export const compoundFamilies = [
      "title": "Section"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "49cd32dd-2381-4b78-908b-4353bc27dd8b",
-     "parentId": "778e11c9-a683-4131-8ec8-a6e5e044c7fb",
-     "text": "Accordion body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   },
+   paragraph('49cd32dd-2381-4b78-908b-4353bc27dd8b', '778e11c9-a683-4131-8ec8-a6e5e044c7fb', 'Accordion body 1'),
    {
     "type": "AccordionItem",
     "props": {
@@ -184,16 +143,7 @@ export const compoundFamilies = [
      "title": "Section"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "0af3173c-dce2-4c35-a253-2e72ce979193",
-     "parentId": "d8725e44-862f-4622-8729-72d08e4114b8",
-     "text": "Accordion body 2",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('0af3173c-dce2-4c35-a253-2e72ce979193', 'd8725e44-862f-4622-8729-72d08e4114b8', 'Accordion body 2')
   ]
  },
  {
@@ -327,16 +277,7 @@ export const compoundFamilies = [
      "scope": "col"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "06fb2001-f469-4d28-a36b-ed63e30f579c",
-     "parentId": "2022a7a3-63fd-40a4-adad-b2198e972eb7",
-     "text": "Table body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   },
+   paragraph('06fb2001-f469-4d28-a36b-ed63e30f579c', '2022a7a3-63fd-40a4-adad-b2198e972eb7', 'Table body 1'),
    {
     "type": "TableHeader",
     "props": {
@@ -347,16 +288,7 @@ export const compoundFamilies = [
      "scope": "col"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "99c11bc0-1c46-41b6-b226-d39ca3de0135",
-     "parentId": "43a6b55a-28be-41a1-b05d-4302cd1c2d84",
-     "text": "Table body 2",
-     "element": "p",
-     "format": "plain"
-    }
-   },
+   paragraph('99c11bc0-1c46-41b6-b226-d39ca3de0135', '43a6b55a-28be-41a1-b05d-4302cd1c2d84', 'Table body 2'),
    {
     "type": "TableBody",
     "props": {
@@ -380,16 +312,7 @@ export const compoundFamilies = [
      "rowSpan": 1
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "7eff92c2-25da-433b-a337-2e607229058b",
-     "parentId": "f2ccb3f3-0c1d-433e-b3e4-cf0bf40304b0",
-     "text": "Table body 3",
-     "element": "p",
-     "format": "plain"
-    }
-   },
+   paragraph('7eff92c2-25da-433b-a337-2e607229058b', 'f2ccb3f3-0c1d-433e-b3e4-cf0bf40304b0', 'Table body 3'),
    {
     "type": "TableCell",
     "props": {
@@ -399,16 +322,7 @@ export const compoundFamilies = [
      "rowSpan": 1
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "d1e920de-f637-48c1-bf69-37b4db830cb3",
-     "parentId": "6b61cf08-5bd0-42dc-a0f9-607aad16e233",
-     "text": "Table body 4",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('d1e920de-f637-48c1-bf69-37b4db830cb3', '6b61cf08-5bd0-42dc-a0f9-607aad16e233', 'Table body 4')
   ]
  },
  {
@@ -458,16 +372,7 @@ export const compoundFamilies = [
      "variant": "info"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "1008f3a7-8361-4602-8302-de57a1cb494d",
-     "parentId": "9c51c2cc-f280-43fb-b0a6-be61780d29de",
-     "text": "Alert body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('1008f3a7-8361-4602-8302-de57a1cb494d', '9c51c2cc-f280-43fb-b0a6-be61780d29de', 'Alert body 1')
   ]
  },
  {
@@ -568,16 +473,7 @@ export const compoundFamilies = [
      "delay": 5000
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "51cb0996-4a07-42e8-be17-a0e70795481f",
-     "parentId": "e1e81f75-ab0c-4af8-b15e-7bf348637764",
-     "text": "Toast body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('51cb0996-4a07-42e8-be17-a0e70795481f', 'e1e81f75-ab0c-4af8-b15e-7bf348637764', 'Toast body 1')
   ]
  },
  {
@@ -596,16 +492,7 @@ export const compoundFamilies = [
      "inline": true
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "c6130146-1885-41fe-8fdf-7bf8f7dd4f53",
-     "parentId": "34b88307-da6c-42ff-a2b1-a4f4ddac81e8",
-     "text": "Modal body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('c6130146-1885-41fe-8fdf-7bf8f7dd4f53', '34b88307-da6c-42ff-a2b1-a4f4ddac81e8', 'Modal body 1')
   ]
  },
  {
@@ -622,16 +509,7 @@ export const compoundFamilies = [
      "closeButton": true
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "fd341778-a4ac-4d99-a249-9b84d4128091",
-     "parentId": "168b702b-f9d9-4c3e-b8f2-8529879e311e",
-     "text": "Offcanvas body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('fd341778-a4ac-4d99-a249-9b84d4128091', '168b702b-f9d9-4c3e-b8f2-8529879e311e', 'Offcanvas body 1')
   ]
  },
  {
@@ -643,16 +521,7 @@ export const compoundFamilies = [
      "id": "6611a8d4-9f86-4a0a-a6db-359047631228"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "7f5a368e-8c44-4d9b-ab98-04115cc3d868",
-     "parentId": "6611a8d4-9f86-4a0a-a6db-359047631228",
-     "text": "Figure body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('7f5a368e-8c44-4d9b-ab98-04115cc3d868', '6611a8d4-9f86-4a0a-a6db-359047631228', 'Figure body 1')
   ]
  },
  {
@@ -674,16 +543,7 @@ export const compoundFamilies = [
      "parentId": "ffbdd26c-9f50-47c9-952b-6b9227a28011"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "696616ce-7389-486b-aee7-0ab68f2dc970",
-     "parentId": "bae1d6d7-aeb9-4a9c-bcc1-eb90fe1bbbcc",
-     "text": "ContentList body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('696616ce-7389-486b-aee7-0ab68f2dc970', 'bae1d6d7-aeb9-4a9c-bcc1-eb90fe1bbbcc', 'ContentList body 1')
   ]
  },
  {
@@ -702,16 +562,7 @@ export const compoundFamilies = [
      "parentId": "acc4d07b-4248-4092-8d73-0a23b85007c1"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "268aa080-d62c-444e-902c-76479733442c",
-     "parentId": "e696f82e-c72e-4872-a421-5de4dd9f1aa7",
-     "text": "DescriptionList body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   },
+   paragraph('268aa080-d62c-444e-902c-76479733442c', 'e696f82e-c72e-4872-a421-5de4dd9f1aa7', 'DescriptionList body 1'),
    {
     "type": "DescriptionDetails",
     "props": {
@@ -719,16 +570,7 @@ export const compoundFamilies = [
      "parentId": "acc4d07b-4248-4092-8d73-0a23b85007c1"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "8f63c26b-04df-46ad-bbf3-9701e69aac28",
-     "parentId": "8943be8a-73b3-4c97-ac92-e78b5a6623cd",
-     "text": "DescriptionList body 2",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('8f63c26b-04df-46ad-bbf3-9701e69aac28', '8943be8a-73b3-4c97-ac92-e78b5a6623cd', 'DescriptionList body 2')
   ]
  },
  {
@@ -794,16 +636,7 @@ export const compoundFamilies = [
      "caption": ""
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "34eeb5a1-7667-44cd-8fd8-6f9c5ab9217e",
-     "parentId": "86098f72-c511-4e72-bbec-7a4268950430",
-     "text": "Carousel body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   },
+   paragraph('34eeb5a1-7667-44cd-8fd8-6f9c5ab9217e', '86098f72-c511-4e72-bbec-7a4268950430', 'Carousel body 1'),
    {
     "type": "CarouselItem",
     "props": {
@@ -814,16 +647,7 @@ export const compoundFamilies = [
      "caption": ""
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "6bd9b3d2-1520-4951-bb8b-840ab6750535",
-     "parentId": "24886eb9-7bd8-4bf7-9dc0-616afabb7eb2",
-     "text": "Carousel body 2",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('6bd9b3d2-1520-4951-bb8b-840ab6750535', '24886eb9-7bd8-4bf7-9dc0-616afabb7eb2', 'Carousel body 2')
   ]
  },
  {
@@ -838,16 +662,7 @@ export const compoundFamilies = [
      "placement": "end"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "517bb26d-0d99-4e7d-a0a3-4be24a2e0c91",
-     "parentId": "eff7cd89-5719-463c-a600-0ae18db4d519",
-     "text": "Popover body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('517bb26d-0d99-4e7d-a0a3-4be24a2e0c91', 'eff7cd89-5719-463c-a600-0ae18db4d519', 'Popover body 1')
   ]
  },
  {
@@ -861,16 +676,7 @@ export const compoundFamilies = [
      "placement": "top"
     }
    },
-   {
-    "type": "Text",
-    "props": {
-     "id": "87b2f8e4-697b-4a47-a816-c6b3b18338b5",
-     "parentId": "b25f8eba-74f4-4e72-be3c-d2c8040740cf",
-     "text": "Tooltip body 1",
-     "element": "p",
-     "format": "plain"
-    }
-   }
+   paragraph('87b2f8e4-697b-4a47-a816-c6b3b18338b5', 'b25f8eba-74f4-4e72-be3c-d2c8040740cf', 'Tooltip body 1')
   ]
  },
  {

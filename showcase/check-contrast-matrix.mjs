@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { selectCIShard } from './ci-shards.mjs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, realpathSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { EDITOR_THEMES } from '@signalsafe/content-editor-react/editorThemes';
 import { EDITOR_VIEWPORT_PRESETS } from '@signalsafe/content-editor-react/EditorViewportSelect';
@@ -120,6 +120,13 @@ export function verifyContrastResults(report, scheduled) {
     assert.equal(expected.size, 0, 'Not every scheduled contrast case executed.');
     return actual.length;
 }
+export function readContrastReport(filename) {
+    const allowed = resolve(directory, '../test-results/results.json');
+    assert.equal(resolve(filename), allowed, 'Results must use test-results/results.json.');
+    assert.equal(realpathSync(allowed), allowed, 'Results must not be a symbolic link.');
+    return JSON.parse(readFileSync(allowed, 'utf8'));
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const { values } = parseArgs({
         options: { results: { type: 'string' }, shard: { type: 'string' }, 'ci-shard': { type: 'string' } },
@@ -127,15 +134,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     assert(!(values.shard && values['ci-shard']), 'Use native shard or CI shard, not both.');
     const shardLabel = values['ci-shard'] ?? values.shard;
     if (values.results) {
-        const report = JSON.parse(readFileSync(values.results, 'utf8'));
+        const report = readContrastReport(values.results);
         const count = verifyContrastResults(
             report,
             values['ci-shard']
                 ? selectCIShard(discoverContrastMatrix({ fullSuite: true }), values['ci-shard']).scheduled
                 : discoverContrastMatrix({ fullSuite: true, shard: values.shard })
         );
+        const shardSuffix = shardLabel ? ' on shard ' + shardLabel : '';
         console.log(
-            `Verified successful execution of all ${count} scheduled contrast cases${shardLabel ? ` on shard ${shardLabel}` : ''}.`
+            `Verified successful execution of all ${count} scheduled contrast cases${shardSuffix}.`
         );
     } else {
         const count = verifyContrastMatrix(discoverContrastMatrix());

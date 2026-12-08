@@ -180,13 +180,15 @@ for (const editor of overlayEditors)
                             );
                             expect(opacity).toBeGreaterThan(0);
                             expect(opacity).toBeLessThan(1);
-                            await disabled.hover({ force: true });
+                            const bounds = await disabled.boundingBox();
+                            if (!bounds) throw new Error('Missing disabled control bounds');
+                            await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
                             await readable(disabled);
                             await disabled.evaluate((node) => {
                                 if (node instanceof HTMLElement) node.focus();
                             });
                             await expect(disabled).not.toBeFocused();
-                            await disabled.click({ force: true });
+                            await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
                             await expect(dialog).toBeVisible();
                             await expect(page.locator('[data-outline-block]')).toHaveCount(1);
                         });

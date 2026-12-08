@@ -13,9 +13,10 @@ export function selectCIShard(report, shard) {
             assert.equal(spec.tests.length, 1, 'CI expects one Chromium project per case.');
             const project = spec.tests[0].projectName;
             const title = [...titles, spec.title].join(' › ');
+            const projectPrefix = project ? '[' + project + '] › ' : '';
             entries.push({
                 spec,
-                line: `${project ? `[${project}] › ` : ''}${spec.file}:${spec.line}:${spec.column} › ${title}`,
+                line: `${projectPrefix}${spec.file}:${spec.line}:${spec.column} › ${title}`,
             });
         }
         for (const child of suite.suites ?? []) visit(child, [...titles, child.title]);

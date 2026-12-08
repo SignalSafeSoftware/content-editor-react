@@ -33,9 +33,31 @@ for(const theme of themes)test(`${theme}: the editor retains the native Bootswat
  test.setTimeout(90000);
  const native=await context.newPage();
  const markup=await readFile(new URL('./reference/navbars.html',import.meta.url),'utf8');
- // Captured from https://bootswatch.com/darkly/; all four variants are shared by the theme demos.
+ await native.setContent(markup);
+ const reference = await native.locator('nav').evaluate(node => {
+  const variants = [
+   { background: 'primary', mode: 'dark' },
+   { background: 'dark', mode: 'dark' },
+   { background: 'light', mode: 'light' },
+   { background: 'body-tertiary', mode: null },
+  ];
+  return variants.map(({ background, mode }, index) => {
+   const clone = node.cloneNode(true);
+   if (!(clone instanceof HTMLElement)) throw new Error('Missing reference navbar');
+   clone.className = 'navbar navbar-expand-lg bg-' + background;
+   clone.setAttribute('aria-label', 'Reference navigation ' + (index + 1));
+   if (mode) clone.dataset.bsTheme = mode; else delete clone.dataset.bsTheme;
+   const identity = 'navbarColor0' + (index + 1);
+   const toggle = clone.querySelector('.navbar-toggler');
+   toggle?.setAttribute('data-bs-target', '#' + identity);
+   toggle?.setAttribute('aria-controls', identity);
+   clone.querySelector('.navbar-collapse')?.setAttribute('id', identity);
+   return clone.outerHTML;
+  }).join('');
+ });
+ // Adapted from https://bootswatch.com/darkly/; all four variants are shared by the theme demos.
  // The reference intentionally has no forced Bootstrap mode or editor stylesheet.
- await native.setContent(`<!doctype html><html><head><link rel="stylesheet" href="http://127.0.0.1:4286/${theme.toLowerCase()}.min.css"><style>body{margin:0}</style></head><body>${markup}</body></html>`);
+ await native.setContent(`<!doctype html><html><head><link rel="stylesheet" href="http://127.0.0.1:4286/${theme.toLowerCase()}.min.css"><style>body{margin:0}</style></head><body>${reference}</body></html>`);
  await expect.poll(()=>native.locator('link').evaluate(node=>(node instanceof HTMLLinkElement) && Boolean(node.sheet))).toBe(true);
  const expectedPalette=await palette(native);
  const blocks=await navbarBlocks();

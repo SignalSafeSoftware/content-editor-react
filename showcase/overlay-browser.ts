@@ -88,11 +88,13 @@ export async function expectAtAnchor(overlay: Locator, trigger: Locator) {
 }
 
 export async function resizeOpen(page: Page, overlay: Locator, trigger?: Locator) {
-    for (const viewport of [{ width: 1024, height: 640 }, { width: 1280, height: 720 }]) {
+    async function resize(viewport: { width: number; height: number }) {
         await page.setViewportSize(viewport);
         if (trigger) await expectAtAnchor(overlay, trigger);
         else await expectUnclipped(overlay);
     }
+    await resize({ width: 1024, height: 640 });
+    await resize({ width: 1280, height: 720 });
 }
 
 export async function expectHelpKeyboard(page: Page) {
