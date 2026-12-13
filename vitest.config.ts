@@ -27,7 +27,7 @@ export default defineConfig({
     test: {
         environment: 'jsdom',
         coverage: {
-            include: ['src/**/*.{ts,tsx}', 'scripts/**/*.mjs', 'showcase/**/*.{ts,tsx,mjs}'],
+            include: ['src/**/*.{ts,tsx}', 'scripts/**/*.mjs', 'showcase/**/*.{ts,tsx,mjs}', 'eslint.config.mjs'],
             exclude: [
                 '**/*.d.ts',
                 '**/*.test.*', '**/*.spec.*',
