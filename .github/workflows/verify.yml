@@ -20,6 +20,8 @@ jobs:
 
 
             - run: npm ci --ignore-scripts --engine-strict
+            - name: Audit the complete locked dependency graph
+              run: npm audit --audit-level=low
             - name: Check strict types
               timeout-minutes: 5
               run: npm run typecheck && npm run typecheck:tests
