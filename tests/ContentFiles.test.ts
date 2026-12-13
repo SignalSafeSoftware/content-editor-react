@@ -56,5 +56,7 @@ it.each([
 ])('preserves readable import failures for %s', async (failure, message) => {
     const file = new File(['{}'], 'document.json');
     vi.spyOn(file, 'text').mockRejectedValue(failure);
-    await expect(readImportFile(file)).rejects.toThrow(message);
+    const read = readImportFile(file);
+    await expect(read).rejects.toThrow(message);
+    await expect(read).rejects.toHaveProperty('cause', failure);
 });

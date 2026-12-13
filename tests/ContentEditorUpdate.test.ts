@@ -31,6 +31,19 @@ it('ignores object key order, engine-supplied empty slots and absent empty legac
     expect(contentEditorUpdate(before, after, config, selector)).toBeNull();
 });
 
+it('preserves distinct Unicode metadata keys regardless of insertion order', () => {
+    const entries: [string, string][] = [
+        ['é', 'Composed'], ['e\u0301', 'Decomposed'],
+        ['a\u200b', 'Zero-width space'], ['a\u200c', 'Zero-width non-joiner'],
+    ];
+    const before = document(), after = document();
+    before.root.props.metadata = Object.fromEntries(entries);
+    after.root.props.metadata = Object.fromEntries([...entries].reverse());
+    expect(contentEditorUpdate(before, after, config, selector)).toBeNull();
+    after.root.props.metadata['e\u0301'] = 'Changed';
+    expect(contentEditorUpdate(before, after, config, selector)).toEqual({ type: 'replaceRoot', root: after.root, recordHistory: false });
+});
+
 it('replaces a single component including readOnly metadata and cleared optional properties', () => {
     const before = document(), after = document();
     before.content[0] = { ...text(), readOnly: { text: true } };

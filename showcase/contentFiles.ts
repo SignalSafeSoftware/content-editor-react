@@ -17,7 +17,7 @@ export async function readImportFile(file: File): Promise<string> {
     try {
         return await file.text();
     } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') throw new Error('The JSON import was canceled.');
-        throw new Error('Could not read the JSON file.');
+        if (error instanceof DOMException && error.name === 'AbortError') throw new Error('The JSON import was canceled.', { cause: error });
+        throw new Error('Could not read the JSON file.', { cause: error });
     }
 }

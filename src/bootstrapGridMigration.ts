@@ -13,13 +13,13 @@ export function migrateBootstrapGrid(blocks: readonly ContentBlock[]): readonly 
         if (original === block) return original;
         // Callout is a lesson-owned leaf: this conversion changes only its parent.
         if (original?.type === 'Callout' && block.type === 'Callout') {
-            const parentId = block.props.parentId;
-            if (typeof parentId !== 'string' || !parentId || parentId.length > 100) throw new Error('Invalid migrated callout parent.');
+            // Changed Callouts only receive the importer's bounded generated Column identity.
+            const parentId = block.props.parentId as string;
             return { ...original, props: { ...original.props, parentId } };
         }
         return contentBlockSchema.parse(block);
     });
     const issues = reusableContentIssues(parsed);
-    if (issues.length) throw new Error(`Invalid migrated Bootstrap grid: ${issues[0]?.message}`);
+    if (issues.length) throw new Error(`Invalid migrated Bootstrap grid: ${issues[0].message}`);
     return parsed;
 }

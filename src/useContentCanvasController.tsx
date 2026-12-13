@@ -60,18 +60,17 @@ export function useContentCanvasController<Data extends { content: ContentBlock[
     }, []);
 
     useEffect(() => {
-        if (!pendingFocus.current) return;
+        const pending = pendingFocus.current;
+        if (!pending) return;
         // Puck projects newly selected/inserted content in its own effect. Focus after
         // that projection has mounted, rather than falling back to the slide button.
         const frame = requestAnimationFrame(() => {
-            // This effect owns one cancellable frame; only its completion clears the pending request.
-            // Read the latest request here so rapid selections never restore an older focus target.
-            const pending = pendingFocus.current;
-            if (!pending) return;
+            if (pendingFocus.current !== pending) return;
+            // Consume this request before focus can synchronously enqueue a newer one.
+            pendingFocus.current = null;
             const target = pendingFocusTarget(pending, canvas.current, inspectorTarget, treeTarget);
             const fallback = rootBreadcrumb.current;
             (target ?? fallback)?.focus();
-            pendingFocus.current = null;
         });
         return () => cancelAnimationFrame(frame);
     }, [data, selectedId, inlineId, treeTarget, inspectorTarget, focusRevision]);

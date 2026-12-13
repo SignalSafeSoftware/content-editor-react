@@ -1,16 +1,13 @@
 import { assertContentEditorInput } from './contentEditorInput';
 import { walkTree, type ComponentData, type Config, type Data, type UiState, type PuckAction, type RootData } from '@puckeditor/core';
 
-function compareKeys(left: string, right: string): number {
-    if (left < right) return -1;
-    return left > right ? 1 : 0;
-}
-
 /** Compare saved JSON semantics while ignoring object key order, as Puck's field walker does. */
 function serialized(value: unknown): string | undefined {
     return JSON.stringify(value, (_key, child: unknown) => {
         if (child !== null && typeof child === 'object' && !Array.isArray(child)) {
-            return Object.fromEntries(Object.entries(child).sort(([left], [right]) => compareKeys(left, right)));
+            const entries = new Map<string, unknown>(Object.entries(child));
+            // Canonical JSON uses UTF-16 key order; locale collation can equate distinct keys.
+            return Object.fromEntries([...entries.keys()].sort((left, right) => Number(left > right) - Number(left < right)).map(key => [key, entries.get(key)]));
         }
         return child;
     });
@@ -25,7 +22,7 @@ function describe(data: Data, config: Config) {
             if (nodes.has(item.props.id)) unique = false;
             nodes.set(item.props.id, item);
         }
-        return items.map(item => serialized([item.type, item.props.id]) ?? '');
+        return items.map(item => JSON.stringify([item.type, item.props.id]));
     }
     // The public walker follows slots inside configured objects/arrays and supplies empty slots.
     // Returning [] isolates each node's own fields from changes in its descendants.

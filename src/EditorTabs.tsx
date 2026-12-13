@@ -25,12 +25,13 @@ export function EditorTabs<T extends string>({ id, label, items, value, onChange
     useEditorControlContrast(contrast);
     function key(event: KeyboardEvent<HTMLButtonElement>, index: number) {
         const target = nextTab(event.key, index, items.length);
-        const next = target === undefined ? undefined : items[target];
+        if (target === undefined) return;
+        const next = items[target];
         if (next === undefined) return;
         event.preventDefault();
         onChange(next);
         const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-        buttons?.item(target ?? 0)?.focus();
+        buttons?.item(target)?.focus();
     }
     return <div ref={contrast} role="tablist" aria-label={label} className="nav nav-tabs editor-tabs">
         {items.map((name, index) => <button type="button" role="tab" key={name} id={`${id}-${index}`}

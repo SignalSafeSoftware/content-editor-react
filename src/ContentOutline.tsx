@@ -36,9 +36,11 @@ export function ContentOutline({visibleBlocks, orderedBlocks, blocks, selected, 
         for (const ancestor of selectionPath) {
             if (ancestor !== selected && collapsedBlocks.has(ancestor.props.id)) toggleBranch(ancestor.props.id);
         }
-        const row = Array.from(outline.current?.querySelectorAll<HTMLElement>('[data-outline-block]') ?? [])
+        // The unconditional owned div is attached before this synchronous effect setup.
+        const root = outline.current as HTMLDivElement;
+        const row = Array.from(root.querySelectorAll<HTMLElement>('[data-outline-block]'))
             .find(element => element.dataset.outlineBlock === selected.props.id);
-        const scroller = outline.current?.closest<HTMLElement>('.editor-tree-list, .slide-tree-list');
+        const scroller = root.closest<HTMLElement>('.editor-tree-list, .slide-tree-list');
         if (!row) return;
         revealedId.current = selected.props.id;
         if (!scroller) return;

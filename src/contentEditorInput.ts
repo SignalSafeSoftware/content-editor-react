@@ -53,9 +53,8 @@ export function assertContentEditorInput(data: unknown, config: Config): void {
         if (!isObject(data.zones)) throw new TypeError('Invalid content editor data at data.zones: expected a zone mapping.');
         for (const [zone, nodes] of Object.entries(data.zones)) addNodes(nodes, `data.zones[${JSON.stringify(zone)}]`);
     }
-    while (pending.length) {
-        const next = pending.pop();
-        if (next) visitPropertyValue(next, ancestors, pending, addNodes);
+    for (let next = pending.pop(); next; next = pending.pop()) {
+        visitPropertyValue(next, ancestors, pending, addNodes);
     }
 }
 

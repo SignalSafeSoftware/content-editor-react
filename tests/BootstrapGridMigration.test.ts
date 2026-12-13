@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { createBootstrapBlock } from '../src/bootstrapRegistry';
 import { migrateBootstrapGrid } from '../src/bootstrapGridMigration';
 import { contentBlockSchema } from '../src/componentValidation';
+import { reusableContentIssues } from '../src/contentTreeValidation';
 import { columnLayoutStyle } from '../src/responsiveLayout';
 
 function legacyGrid() {
@@ -99,4 +100,24 @@ it('retains nested row identities while creating the required intervening Column
 it('omits malformed nontext alignment classes during legacy grid conversion', () => {
     const converted = importBootstrapGrid([{type: 'Group', props: {id: 'legacy', cssClasses: 'row', alignment: {value: 'center'}}}]);
     expect(converted[0]).toMatchObject({type: 'Row', props: {id: 'legacy', alignment: 'stretch', cssClasses: ''}});
+});
+
+
+it('keeps generated callout parents bounded and collision-safe for maximum-length authored identities', () => {
+    const row = createBootstrapBlock('Group', 'row'); row.props.cssClasses = 'row';
+    const calloutId = `callout-${'x'.repeat(92)}`;
+    const prefix = `${calloutId.slice(0, 80)}-column`;
+    const firstCollision = createBootstrapBlock('Group', prefix);
+    const secondCollision = createBootstrapBlock('Group', `${prefix}-2`);
+    const callout = { type: 'Callout' as const, props: { id: calloutId, parentId: 'row', text: 'Timed notice', showAfterSeconds: 1, hideAfterSeconds: 5 } };
+    const original = [row, callout, firstCollision, secondCollision];
+    const snapshot = JSON.stringify(original);
+    const result = migrateBootstrapGrid(original);
+    const expectedParent = `${prefix}-3`;
+    expect(result.find(block => block.props.id === calloutId)).toEqual({ ...callout, props: { ...callout.props, parentId: expectedParent } });
+    expect(result.find(block => block.props.id === expectedParent)).toMatchObject({ type: 'Column', props: { parentId: 'row' } });
+    expect(expectedParent.length).toBeLessThanOrEqual(100);
+    expect(new Set(result.map(block => block.props.id)).size).toBe(result.length);
+    expect(reusableContentIssues(result)).toEqual([]);
+    expect(JSON.stringify(original)).toBe(snapshot);
 });

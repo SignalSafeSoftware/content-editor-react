@@ -257,7 +257,7 @@ function CompoundItem({
     const content = (
         <>
             {runtime.authoring && block.props.title ? (
-                <h3 className="h6" data-content-edit-guide={runtime.authoring || undefined}>
+                <h3 className="h6" data-content-edit-guide>
                     {block.props.title}
                 </h3>
             ) : null}
@@ -318,9 +318,11 @@ const CANVAS_OVERLAY_POSITION: NonNullable<OverlayTriggerProps['popperConfig']> 
 };
 function useOverlayPalette(enabled: boolean) {
     const attributes = useCanvasThemeAttributes();
-    const theme = attributes['data-canvas-theme'];
-    const colorScheme = attributes['data-editor-color-scheme'];
-    const colorMode = attributes['data-bs-theme'];
+    const {
+        'data-canvas-theme': theme,
+        'data-editor-color-scheme': colorScheme,
+        'data-bs-theme': colorMode,
+    } = attributes;
     const scoped = enabled && Boolean(theme);
     const [portal] = useState(() => createExternalSnapshot<HTMLDivElement | null>(null));
     const container = useSyncExternalStore(
@@ -1050,7 +1052,7 @@ function renderModalBlock({
     if (runtime.authoring)
         return (
             <section {...shared} aria-label={block.props.title}>
-                <h3 className="h6" data-content-edit-guide={runtime.authoring || undefined}>
+                <h3 className="h6" data-content-edit-guide>
                     {block.props.title}
                 </h3>
                 {children}
@@ -1102,7 +1104,7 @@ function renderOffcanvasBlock({
     if (runtime.authoring)
         return (
             <section {...shared} aria-label={block.props.title}>
-                <h3 className="h6" data-content-edit-guide={runtime.authoring || undefined}>
+                <h3 className="h6" data-content-edit-guide>
                     {block.props.title}
                 </h3>
                 {children}
@@ -1486,9 +1488,9 @@ function hintTrigger(type: 'Tooltip' | 'Popover'): NonNullable<OverlayTriggerPro
 }
 
 /** Apply presentation to the external DOM portal, outside React-owned state. */
-function applyOverlayTheme(container: HTMLElement, theme: string, colorMode: string | undefined, colorScheme: string | undefined) {
+function applyOverlayTheme(container: HTMLElement, theme: string, colorMode: string, colorScheme: string) {
     container.className = `content-canvas-portal canvas-palette-${theme}`;
     container.dataset.canvasTheme = theme;
-    container.dataset.bsTheme = colorMode ?? 'light';
+    container.dataset.bsTheme = colorMode;
     container.dataset.editorColorScheme = String(colorScheme);
 }
