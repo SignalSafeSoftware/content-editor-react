@@ -1,14 +1,37 @@
 // @vitest-environment node
 import { createHash } from 'node:crypto';
-import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { expect, it } from 'vitest';
+import { access, cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { expect, it, vi } from 'vitest';
+
+const fixture = vi.hoisted(() => ({ root: null }));
+// Execute the original build module against real disposable inputs and outputs.
+vi.mock('node:url', async importOriginal => {
+    const actual = await importOriginal();
+    return { ...actual, fileURLToPath: (value, ...args) => actual.fileURLToPath(
+        fixture.root && String(value) === new URL('../scripts/build.mjs', import.meta.url).href
+            ? new URL('scripts/build.mjs', fixture.root) : value, ...args) };
+});
+vi.mock('node:fs/promises', async importOriginal => {
+    const actual = await importOriginal();
+    return { ...actual, writeFile: (value, ...args) => actual.writeFile(
+        fixture.root && value instanceof URL && value.href === new URL('../src/themes/canvas-themes.css', import.meta.url).href
+            ? new URL('src/themes/canvas-themes.css', fixture.root) : value, ...args) };
+});
 
 it('builds portable modules and scoped themes, removes stale output and fingerprints every authority', async () => {
-    const root = new URL('../', import.meta.url);
+    const source = new URL('../', import.meta.url);
+    const root = pathToFileURL(await mkdtemp(join(tmpdir(), 'content-build-')) + '/');
+    fixture.root = root;
     const obsolete = new URL('dist/obsolete.js', root);
-    await mkdir(new URL('dist/', root), { recursive: true });
-    await writeFile(obsolete, 'stale');
     try {
+        for (const entry of ['src', 'scripts', 'package.json', 'tsconfig.json'])
+            await cp(new URL(entry, source), new URL(entry, root), { recursive: true });
+        await symlink(fileURLToPath(new URL('node_modules', source)), new URL('node_modules', root), 'dir');
+        await mkdir(new URL('dist/', root), { recursive: true });
+        await writeFile(obsolete, 'stale');
         await import('../scripts/build.mjs');
         await expect(access(obsolete)).rejects.toMatchObject({ code: 'ENOENT' });
         const manifest = JSON.parse(await readFile(new URL('dist/source-manifest.json', root), 'utf8'));
@@ -28,6 +51,7 @@ it('builds portable modules and scoped themes, removes stale output and fingerpr
         expect(themes).toContain('canvas-palette-Cyborg');
         expect(await readFile(new URL('dist/MarkdownEditor.js', root), 'utf8')).toContain("'./CanvasTheme.js'");
     } finally {
-        await rm(obsolete, { force: true });
+        fixture.root = null;
+        await rm(root, { recursive: true, force: true });
     }
 }, 60000);

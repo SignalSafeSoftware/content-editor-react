@@ -1,16 +1,17 @@
+// @vitest-environment node
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync, existsSync, readFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { selectCIShard } from './ci-shards.mjs';
-import { test } from 'node:test';
+import { selectCIShard } from '../showcase/ci-shards.mjs';
+import { test } from 'vitest';
 import {
     discoverContrastMatrix,
     readContrastReport,
     verifyContrastMatrix,
     verifyContrastResults,
-} from './check-contrast-matrix.mjs';
+} from '../showcase/check-contrast-matrix.mjs';
 
 const inventory = discoverContrastMatrix();
 function changedInventory(change) {
@@ -107,7 +108,7 @@ test('the four CI shards schedule every contrast case exactly once', () => {
             }
     }
     assert.equal(expected.size, 0, 'CI shards omit contrast cases.');
-});
+}, 60000);
 
 test('balanced CI test lists schedule every Chromium case exactly once and spread each file', () => {
     const complete = discoverContrastMatrix({ fullSuite: true });
@@ -124,8 +125,9 @@ test('balanced CI test lists schedule every Chromium case exactly once and sprea
             writeFileSync(path, selection.list);
             const actual = discoverContrastMatrix({ fullSuite: true, testList: path });
             const cases = allSpecs(actual.suites);
-            assert.deepEqual(cases.map((spec) => spec.id).sort(),
-                selection.scheduled.suites[0].specs.map((spec) => spec.id).sort());
+            const compareIdentity = (left, right) => Number(left > right) - Number(left < right);
+            assert.deepEqual(cases.map((spec) => spec.id).sort(compareIdentity),
+                selection.scheduled.suites[0].specs.map((spec) => spec.id).sort(compareIdentity));
             for (const spec of cases) {
                 assert(expected.delete(spec.id), `Duplicated/unexpected case: ${spec.title}`);
                 if (!files.has(spec.file)) files.set(spec.file, new Array(4).fill(0));
@@ -138,6 +140,19 @@ test('balanced CI test lists schedule every Chromium case exactly once and sprea
     } finally {
         rmSync(directory, { recursive: true, force: true });
     }
+}, 60000);
+test('formats unnamed projects without inventing a project prefix', () => {
+    const report = structuredClone(inventory);
+    report.suites[0].specs[0].tests[0].projectName = '';
+    const selection = selectCIShard(report, '1/4');
+    assert(selection.list.startsWith('property-control-contrast.spec.ts:'));
+    assert(!selection.list.startsWith('[]'));
+});
+test('keeps nested suite titles in the exact Playwright test-list identity', () => {
+    const spec = structuredClone(inventory.suites[0].specs[0]);
+    const selection = selectCIShard({ suites: [{ specs: [], suites: [{ title: 'Nested group', specs: [spec] }] }] }, '1/1');
+    assert(selection.list.includes(` › Nested group › ${spec.title}\n`));
+    assert.deepEqual(selection.scheduled.suites[0].specs, [spec]);
 });
 for (const shard of ['0/4', '5/4', '1/0', '1', '1.5/4'])
     test(`rejects invalid balanced CI shard ${shard}`, () => {

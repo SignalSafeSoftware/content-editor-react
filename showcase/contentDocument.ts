@@ -60,7 +60,8 @@ export function parseContentDocument(value: unknown) {
         && Object.entries(root.props).every(([key, value]) => value == null || (key === 'cssClasses' && value === '') || ['id', 'parentId', 'fluid', 'padding', 'background'].includes(key))) {
         const page = createContentPage('page-1', 'Page 1');
         page.width = root.props.fluid === false ? 'fixed' : 'fluid';
-        page.padding = root.props.padding ?? 3;
+        // pageBlocksSchema has materialized zContainerProps' padding default; the shared input type remains optional.
+        page.padding = root.props.padding!;
         const background = contentPageSchema.shape.background.safeParse(root.props.background);
         if (background.success) page.background = background.data;
         return contentDocumentSchema.safeParse({ version: 1, pages: [{ ...page, blocks: blocks.filter(block => block !== root).map(block => ({ ...block, props: { ...block.props, parentId: block.props.parentId === root.props.id ? undefined : block.props.parentId } })) }] });

@@ -67,7 +67,7 @@ jobs:
                   }).sort();
                   const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
                   const hashes = paths => paths.map(path => [path, digest(path)]);
-                  const inputs = () => hashes(['package.json', 'package-lock.json', ...files('src'), ...files('scripts'), ...files('tests')]);
+                  const inputs = () => hashes(['package.json', 'package-lock.json', ...files('src'), ...files('scripts'), ...files('tests'), ...files('showcase')]);
                   const unrelatedGraph = () => hashes(files('node_modules').filter(path => basename(path) === 'package.json'
                       && !path.startsWith('node_modules/react/') && !path.startsWith('node_modules/react-dom/')));
                   const originalInputs = inputs();
@@ -133,6 +133,20 @@ jobs:
                   merge-multiple: true
             - name: Require complete coverage across supported React peers
               run: npm run test:coverage:merge
+            - name: Identify the exact source revision in the combined coverage
+              run: |
+                  test -s coverage/lcov.info
+                  git rev-parse HEAD > coverage/revision.txt
+                  test "$(cat coverage/revision.txt)" = "$GITHUB_SHA"
+            - name: Upload combined coverage for Sonar
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: coverage-combined-${{ github.sha }}
+                  path: |
+                      coverage/lcov.info
+                      coverage/revision.txt
+                  if-no-files-found: error
+                  retention-days: 7
             - run: npm run build
             - name: Pack verified release
               run: |
@@ -164,3 +178,49 @@ jobs:
                       release.sha256
                   if-no-files-found: error
                   retention-days: 7
+    sonarcloud:
+        name: SonarCloud analysis
+        needs: coverage
+        if: >-
+            github.ref_type != 'tag' &&
+            (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: 24
+                  cache: npm
+            - name: Install the locked graph for typed analysis
+              run: npm ci --ignore-scripts --engine-strict
+            - name: Build declarations for showcase package self-references
+              run: npm run build
+            - name: Download combined coverage
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: coverage-combined-${{ github.sha }}
+                  path: coverage
+            - name: Require coverage from the scanned revision
+              run: |
+                  test -s coverage/lcov.info
+                  test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+                  test "$(cat coverage/revision.txt)" = "$GITHUB_SHA"
+            - name: Authenticate to SonarCloud
+              id: sonar-auth
+              uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1
+              with:
+                  project-key: SignalSafeSoftware_content-editor-react
+                  export-env: false
+            - name: Analyze source and combined coverage
+              uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
+              env:
+                  SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
+              with:
+                  args: -Dsonar.qualitygate.wait=true

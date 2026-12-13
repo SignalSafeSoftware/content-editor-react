@@ -17,8 +17,10 @@
     "scripts": {
         "build": "node scripts/build.mjs",
         "typecheck": "tsc --noEmit",
+        "pretest": "npm run build",
         "test": "vitest run --maxWorkers=2",
         "lint": "eslint . --max-warnings 0",
+        "pretest:coverage": "npm run build",
         "test:coverage": "vitest run --coverage --maxWorkers=1",
         "test:coverage:merge": "vitest --merge-reports=.vitest/peer-reports --coverage --coverage.thresholds.100 --coverage.thresholds.perFile",
         "showcase:build": "tsc -p showcase/tsconfig.json && vite build --config showcase/vite.config.ts && node showcase/check-build.mjs",
@@ -27,7 +29,7 @@
         "reference:update": "node showcase/reference/convert.mjs",
         "showcase:check": "node showcase/check-build.mjs",
         "showcase:test": "playwright test --config showcase/playwright.config.ts",
-        "showcase:contrast:check": "node --test showcase/check-contrast-matrix.test.mjs && node showcase/check-contrast-matrix.mjs",
+        "showcase:contrast:check": "npm run build && vitest run tests/ContrastMatrix.test.mjs --maxWorkers=1 && node showcase/check-contrast-matrix.mjs",
         "showcase:contrast:results": "node showcase/check-contrast-matrix.mjs --results test-results/results.json"
     },
     "peerDependencies": {
@@ -52,7 +54,7 @@
         "eslint-plugin-jsx-a11y": "^6.10.2",
         "eslint-plugin-react-hooks": "^7.1.1",
         "globals": "^17.14.0",
-        "jsdom": "31.0.1",
+        "jsdom": "31.2.0",
         "postcss": "8.5.33",
         "react": "^18.3.1",
         "react-bootstrap": "^2.10.2",

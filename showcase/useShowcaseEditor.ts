@@ -69,7 +69,9 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
             node = findOutlineElement(root, attribute, wantedId);
         }
         node ??= outlineRef.current?.querySelector<HTMLButtonElement>('.editor-collection-add');
-        node?.focus(); pendingFocus.current = null;
+        // Focus listeners may synchronously queue a newer request; consume this one first.
+        pendingFocus.current = null;
+        node?.focus();
     }, [focusRevision, blocks, selectedId, inlineId, addOpen]);
     const reveal = (id: string, content: readonly BootstrapBlock[] = blocks) => {
         const block = content.find(item => item.props.id === id);
@@ -178,7 +180,6 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
         if (!result.success) { setError('Use at least one page with unique IDs and valid page content and layout.'); return false; }
         if (JSON.stringify(result.data) === JSON.stringify(document)) {return false;}
         const active = result.data.pages.find(item => item.id === id) ?? result.data.pages[0];
-        if (!active) {return false;}
         rememberSelection();
         history.change({ document: result.data, activePageId: active.id, selectedId: '' }, label, group);
         setSelection({ activePageId: active.id, selectedId: '' });

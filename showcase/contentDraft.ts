@@ -2,6 +2,7 @@ import { sanitizeBootstrapHtml } from '@signalsafe/content-editor-react/Bootstra
 import { EDITOR_THEMES } from '@signalsafe/content-editor-react/editorThemes';
 import { z } from 'zod';
 import { contentDocumentSchema, type ContentDocument } from './contentDocument';
+import type { BootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
 
 const STORAGE_PREFIX = 'signalsafe.content-editor.v1';
 export const DRAFT_SAVE_DELAY_MS = 250;
@@ -31,15 +32,14 @@ function restoreSandstoneInlineCode(exampleId: string, document: ContentDocument
             const codeNumber = Number(codeId.slice('sandstone-'.length));
             const ids = [codeNumber - 2, codeNumber - 1, codeNumber, codeNumber + 1].map(id => `sandstone-${id}`);
             const parts = page.blocks.filter(block => ids.includes(block.props.id) && block.props.parentId === parentId);
-            if (parts.length !== 4 || parts.some((block, index) => block.type !== 'Text' || block.props.element !== 'span' || block.props.id !== ids[index])) continue;
+            if (parts.length !== 4 || !parts.every((block, index): block is Extract<BootstrapBlock, { type: 'Text' }> => block.type === 'Text' && block.props.element === 'span' && block.props.id === ids[index])) continue;
             const html = parts.map((block, index) => {
-                if (block.type !== 'Text') return '';
                 const text = block.props.format === 'html' ? sanitizeBootstrapHtml(block.props.text) : escape(block.props.text);
                 if (index === 2 && block.props.text === '.accordion-body') return `<code>${text}</code>`;
                 if (index === 0 && /^This is the (first|second|third) item's accordion body\.$/.test(block.props.text)) return `<strong>${text}</strong>`;
                 return text;
             }).join(' ').replace(/(<\/code>)\s+,/g, '$1,');
-            replacements.set(ids[0] ?? '', html);
+            replacements.set(ids[0], html);
             ids.slice(1).forEach(id => removed.add(id));
         }
         return { ...page, blocks: page.blocks.filter(block => !removed.has(block.props.id)).map(block => {
@@ -61,7 +61,6 @@ function loadStoredDraft(exampleId: string, key: string): DraftLoad {
             if (!result.success) return { kind: 'invalid', raw };
             const restored = restoreSandstoneInlineCode(exampleId, result.data.document);
             const page = restored.pages.find(page => page.id === result.data.selection.activePageId) ?? restored.pages[0];
-            if (!page) return { kind: 'invalid', raw };
             const selectedId = page.blocks.some(block => block.props.id === result.data.selection.selectedId) ? result.data.selection.selectedId : '';
             return { kind: 'saved', draft: { ...result.data, document: restored, selection: { activePageId: page.id, selectedId } } };
         } catch { return { kind: 'invalid', raw }; }
