@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { readThemeReferenceCss } from '../support/theme-assets.js';
 import { overlayEditors, overlayWidths, prepareOverlays } from '../support/overlay-browser.js';
 import { EDITOR_THEMES } from "../../../src/appearance/editorThemes";
 import { selectCanvasChoice } from '../support/canvas-menu.js';
@@ -29,6 +29,10 @@ async function nativePalette(page: Page, css: string, mode: string) {
 async function expectSelectedTabContrast(page: Page, name: string) {
     const tab = page.getByRole('tab', {name, exact: true});
     await expect(tab).toHaveAttribute('aria-selected', 'true');
+    // Roving selection refreshes control contrast on animation frames; sample the presented state.
+    await tab.evaluate(() => new Promise<void>(resolve => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    }));
     await expectReadableText(tab);
 }
 
@@ -76,11 +80,16 @@ async function expectTabsAndScrolling(page: Page, width: number) {
     await page.evaluate(() => window.scrollTo(0, 0));
 }
 
+test('selected-tab contrast still rejects a permanently unreadable control', async ({page}) => {
+    await page.setContent('<div role="tablist" aria-label="Contrast control"><button id="contrast-tab" role="tab" aria-selected="true" aria-controls="contrast-panel" style="color:#777;background-color:#777">Unreadable control</button></div><div id="contrast-panel" role="tabpanel" aria-labelledby="contrast-tab">Panel</div>');
+    await expect(expectSelectedTabContrast(page, 'Unreadable control')).rejects.toThrow('color contrast for Unreadable control');
+});
+
 for (const editor of overlayEditors) for (const theme of EDITOR_THEMES) {
     test(`${editor.name}: ${theme} light and dark modes remain independent and persist`, async ({ page }, info) => {
         test.setTimeout(240000);
         await prepareOverlays(page, editor, theme);
-        const referenceCss = await readFile(new URL(`../assets/public/${theme.toLowerCase()}.min.css`, import.meta.url), 'utf8');
+        const referenceCss = await readThemeReferenceCss(theme);
         await expect(page.locator('.showcase-header')).toHaveCount(0);
         const canvas = page.locator('.content-authoring-canvas');
         for (const siteMode of ['light', 'dark']) {
