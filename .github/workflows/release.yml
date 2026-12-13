@@ -9,6 +9,9 @@ concurrency:
     cancel-in-progress: false
 jobs:
     verify:
+        permissions:
+            contents: read
+            id-token: write
         uses: ./.github/workflows/verify.yml
     publish:
         needs: verify
