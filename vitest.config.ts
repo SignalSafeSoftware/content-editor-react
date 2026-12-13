@@ -10,6 +10,10 @@ export default defineConfig({
         dedupe: ['react', 'react-dom'],
         alias: [
             {
+                find: '@signalsafe/content-editor-react/styles.css',
+                replacement: path.join(root, 'src/content-editor.css'),
+            },
+            {
                 find: /^@signalsafe\/content-editor-react\/(.*)$/,
                 replacement: path.join(root, 'src/$1'),
             },
@@ -19,8 +23,19 @@ export default defineConfig({
     test: {
         environment: 'jsdom',
         coverage: {
-            include: ['src/**/*.{ts,tsx}', 'scripts/**/*.mjs'],
-            exclude: ['src/contracts/**'],
+            include: ['src/**/*.{ts,tsx}', 'scripts/**/*.mjs', 'showcase/**/*.{ts,tsx,mjs}'],
+            exclude: [
+                '**/*.test.*', '**/*.spec.*',
+                // Playwright-only fixtures and assertion helpers are test code, not showcase implementation.
+                'showcase/canvas-menu.ts', 'showcase/canvas-width.ts',
+                'showcase/component-guide-fixture.ts', 'showcase/component-guide-inspection.ts',
+                'showcase/component-picker.ts', 'showcase/compound-fixture.ts',
+                'showcase/control-icons.ts', 'showcase/editor-fixtures.ts',
+                'showcase/overlay-browser.ts', 'showcase/panels-menu.ts',
+                'showcase/reference-fixture.ts', 'showcase/site-menu.ts',
+                'showcase/text-contrast.ts', 'showcase/toolbar-geometry.ts',
+                'showcase/visual-test.ts', 'showcase/playwright.config.ts',
+            ],
             reporter: ['text', 'json', 'json-summary', 'lcov'],
             thresholds: { statements: 90, branches: 90, functions: 100, lines: 95 },
         },

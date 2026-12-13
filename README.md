@@ -192,6 +192,16 @@ The maintained source is [SignalSafeSoftware/content-editor-react](https://githu
 Dependabot checks npm dependencies and GitHub Actions weekly, groups related
 updates, and preserves the React 18 peer contract.
 
+The combined React 18/19 coverage gate measures generated validators and the
+authored showcase, including its build, reference-conversion and CI runner scripts.
+Browser specifications and their Playwright-only fixtures/assertion helpers are
+classified as tests. `npm test` and `npm run test:coverage` build the portable
+package first so contrast-inventory checks discover the actual package-backed
+browser cases. Sonar analysis runs in CI after both peer reports are combined;
+the scanner imports that LCOV report only after verifying its source revision.
+Automatic Sonar analysis cannot import external coverage reports and must remain
+disabled for this project.
+
 Pushes to `main`, pull requests and manual runs enforce strict types, lint, the
 unchanged coverage thresholds, the package build, showcase assets and reference
 fixtures. A `v<VERSION>` tag runs the same checks and packs one archive. The release
