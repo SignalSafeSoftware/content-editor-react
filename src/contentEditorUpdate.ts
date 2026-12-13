@@ -6,7 +6,8 @@ function serialized(value: unknown): string | undefined {
     return JSON.stringify(value, (_key, child: unknown) => {
         if (child !== null && typeof child === 'object' && !Array.isArray(child)) {
             const entries = new Map<string, unknown>(Object.entries(child));
-            return Object.fromEntries([...entries.keys()].sort().map(key => [key, entries.get(key)]));
+            // Canonical JSON uses UTF-16 key order; locale collation can equate distinct keys.
+            return Object.fromEntries([...entries.keys()].sort((left, right) => Number(left > right) - Number(left < right)).map(key => [key, entries.get(key)]));
         }
         return child;
     });
