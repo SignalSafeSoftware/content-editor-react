@@ -24,10 +24,116 @@ jobs:
               timeout-minutes: 5
               run: npm run typecheck
             - run: npm run lint
-            - run: npm run test:coverage
+            - name: Test React 18 with coverage
+              run: npm run test:coverage -- --reporter=default --reporter=blob --outputFile.blob=.vitest/peer-reports/react18.json
+              env:
+                  VITEST_BLOB_LABEL: react18
+            - name: Upload React 18 results
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: coverage-peer-react18
+                  path: .vitest/peer-reports/react18.json
+                  include-hidden-files: true
+                  if-no-files-found: error
+                  retention-days: 1
             - run: npm run build
             - run: npm run showcase:build
             - run: npm run reference:check
+    react19:
+        name: React 19 tests
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci --ignore-scripts --engine-strict
+            - name: Install the supported React 19 peer without changing the locked graph
+              run: |
+                  node --input-type=module <<'NODE'
+                  import assert from 'node:assert/strict';
+                  import { createHash } from 'node:crypto';
+                  import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+                  import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+                  import { createRequire } from 'node:module';
+                  import { execFileSync } from 'node:child_process';
+                  const versions = { react: '19.3.1', 'react-dom': '19.3.1', scheduler: '0.28.0' };
+                  const cohortRoot = realpathSync(mkdtempSync(join(process.env.RUNNER_TEMP, 'content-react19-')));
+                  const files = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+                      const path = join(directory, entry.name);
+                      return entry.isDirectory() ? files(path) : entry.isFile() ? [path] : [];
+                  }).sort();
+                  const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
+                  const hashes = paths => paths.map(path => [path, digest(path)]);
+                  const inputs = () => hashes(['package.json', 'package-lock.json', ...files('src'), ...files('scripts'), ...files('tests')]);
+                  const unrelatedGraph = () => hashes(files('node_modules').filter(path => basename(path) === 'package.json'
+                      && !path.startsWith('node_modules/react/') && !path.startsWith('node_modules/react-dom/')));
+                  const originalInputs = inputs();
+                  const originalGraph = unrelatedGraph();
+                  const originalScheduler = hashes(files('node_modules/scheduler'));
+                  execFileSync('npm', ['install', '--prefix', cohortRoot, '--save-exact', '--ignore-scripts', '--strict-peer-deps', '--engine-strict',
+                      ...Object.entries(versions).map(([name, version]) => `${name}@${version}`)], { cwd: cohortRoot, stdio: 'inherit' });
+                  const lock = JSON.parse(readFileSync(join(cohortRoot, 'package-lock.json'), 'utf8'));
+                  assert.deepEqual(Object.keys(lock.packages).sort(), ['', ...Object.keys(versions).map(name => `node_modules/${name}`)].sort());
+                  const peers = [];
+                  for (const [name, version] of Object.entries(versions)) {
+                      const source = join(cohortRoot, 'node_modules', name);
+                      const destination = name === 'scheduler' ? 'node_modules/react-dom/node_modules/scheduler' : `node_modules/${name}`;
+                      const locked = lock.packages[`node_modules/${name}`];
+                      assert.equal(locked.version, version);
+                      assert.match(locked.integrity, /^sha512-/);
+                      const metadata = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8'));
+                      assert.equal(metadata.name, name);
+                      assert.equal(metadata.version, version);
+                      rmSync(destination, { recursive: true, force: true });
+                      mkdirSync(dirname(destination), { recursive: true });
+                      cpSync(source, destination, { recursive: true, dereference: true });
+                      assert.deepEqual(files(destination).map(path => [relative(destination, path), digest(path)]),
+                          files(source).map(path => [relative(source, path), digest(path)]));
+                      peers.push({ name, version, integrity: locked.integrity });
+                  }
+                  assert.deepEqual(unrelatedGraph(), originalGraph);
+                  assert.deepEqual(inputs(), originalInputs);
+                  assert.deepEqual(hashes(files('node_modules/scheduler')), originalScheduler);
+                  const schedulerResolution = createRequire(resolve('node_modules/react-dom/package.json')).resolve('scheduler');
+                  assert.ok(schedulerResolution.startsWith(resolve('node_modules/react-dom/node_modules/scheduler') + sep));
+                  console.log(JSON.stringify({ peers, schedulerResolution, unrelatedGraphPreserved: true, sourceTestsAndManifestsPreserved: true }, null, 2));
+                  NODE
+            - name: Test React 19 with coverage
+              run: npm run test:coverage -- --reporter=default --reporter=blob --outputFile.blob=.vitest/peer-reports/react19.json
+              env:
+                  VITEST_BLOB_LABEL: react19
+            - name: Upload React 19 results
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: coverage-peer-react19
+                  path: .vitest/peer-reports/react19.json
+                  include-hidden-files: true
+                  if-no-files-found: error
+                  retention-days: 1
+    coverage:
+        name: Combined peer coverage and verified package
+        needs: [verify, react19]
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci --ignore-scripts --engine-strict
+            - name: Download both peer reports
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  pattern: coverage-peer-*
+                  path: .vitest/peer-reports
+                  merge-multiple: true
+            - name: Require complete coverage across supported React peers
+              run: npm run test:coverage:merge
+            - run: npm run build
             - name: Pack verified release
               run: |
                   npm pack --ignore-scripts --json > "$RUNNER_TEMP/packed.json"

@@ -176,7 +176,6 @@ export function duplicateBlockFamily(blocks: readonly ContentBlock[], id: string
     if (rootIndex < 0) return undefined;
     const copies = duplicateBlocks(family);
     const root = copies[rootIndex];
-    if (!root) return undefined;
     const ids = new Set(family.map(block => block.props.id));
     const end = blocks.reduce((last, block, index) => ids.has(block.props.id) ? index : last, -1);
     return { content: [...blocks.slice(0, end + 1), ...copies, ...blocks.slice(end + 1)], selectedId: root.props.id };

@@ -18,13 +18,13 @@ export function EditorCanvasScroll({ viewport, status, children, className = '',
     if (previousViewport !== viewport) { setPreviousViewport(viewport); setPosition(0); }
     const customScrollbar = geometry.maximum > 0 && !geometry.nativeScrollbar;
     const customVerticalScrollbar = verticalGeometry.maximum > 0 && !verticalGeometry.nativeScrollbar;
+    // React attaches the unconditional scroll div before either layout setup runs.
     useLayoutEffect(() => {
-        const node = scroll.current;
-        if (node) node.scrollLeft = 0;
+        const node = scroll.current as HTMLDivElement;
+        node.scrollLeft = 0;
     }, [viewport]);
     useLayoutEffect(() => {
-        const node = scroll.current;
-        if (!node) return;
+        const node = scroll.current as HTMLDivElement;
         let width = node.clientWidth;
         const measure = () => {
             if (node.clientWidth !== width) {
@@ -102,7 +102,7 @@ function CanvasScrollbar({ axis, controls, geometry, position, onChange }: Reado
             if (initial && initial.travel > 0) onChange(initial.position + ((horizontal ? event.clientX : event.clientY) - initial.start) * geometry.maximum / initial.travel);
         }}
         onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
-        <div ref={thumb} className={`editor-canvas-${axis}-thumb`} style={{ [horizontal ? 'width' : 'height']: `${fraction * 100}%`, [horizontal ? 'left' : 'top']: `${geometry.maximum ? position / geometry.maximum * (1 - fraction) * 100 : 0}%` }} />
+        <div ref={thumb} className={`editor-canvas-${axis}-thumb`} style={{ [horizontal ? 'width' : 'height']: `${fraction * 100}%`, [horizontal ? 'left' : 'top']: `${position / geometry.maximum * (1 - fraction) * 100}%` }} />
     </div>;
 }
 

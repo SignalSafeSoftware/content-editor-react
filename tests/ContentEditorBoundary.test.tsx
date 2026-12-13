@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { version, type ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { Config, Data } from '@puckeditor/core';
@@ -28,8 +28,11 @@ function expectBoundaryError(action: () => void) {
     };
     window.addEventListener('error', onError);
     try {
-        expect(action).toThrow('expected a literal, nonnumeric object key');
-        expect(reported).toHaveBeenCalled();
+        expect(action).toThrow(expect.objectContaining({
+            name: 'TypeError',
+            message: expect.stringContaining('expected a literal, nonnumeric object key'),
+        }));
+        if (version.startsWith('18.')) expect(reported).toHaveBeenCalled();
         for (const [message] of reported.mock.calls) {
             if (message instanceof TypeError) {
                 expect(message.message).toContain('expected a literal, nonnumeric object key');

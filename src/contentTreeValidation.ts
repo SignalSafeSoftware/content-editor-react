@@ -202,13 +202,14 @@ function validateTable(block: ContentBlock, content: ContentTree, issue: (messag
         TableBody: 2,
         TableFoot: 3,
     };
+    let previousRank = 0;
     if (
-        children.some(
-            (item, index) =>
-                index > 0 &&
-                (ranks[item.type] ?? 0) <
-                    (ranks[children[index - 1]?.type ?? ''] ?? 0)
-        )
+        children.some(item => {
+            const rank = ranks[item.type] ?? 0;
+            const outOfOrder = rank < previousRank;
+            previousRank = rank;
+            return outOfOrder;
+        })
     )
         issue('Table sections must follow caption, head, body and foot order.');
 

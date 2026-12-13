@@ -32,10 +32,10 @@ export function EditorSidebarLayout({ children, className = '', showRight = true
         measure();
         const observer = new ResizeObserver(measure);
         observer.observe(statusTarget);
-        if (contrast.current) {
-            observer.observe(contrast.current);
-            if (contrast.current.parentElement) observer.observe(contrast.current.parentElement);
-        }
+        // The unconditional columns div is attached during layout setup; queued measures guard refs above.
+        const columns = contrast.current as HTMLDivElement;
+        observer.observe(columns);
+        if (columns.parentElement) observer.observe(columns.parentElement);
         window.addEventListener('resize', measure);
         return () => {
             observer.disconnect();

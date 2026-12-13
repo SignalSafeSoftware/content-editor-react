@@ -61,7 +61,7 @@ it('edits a real preview through the inspector, exposes JSON and undoes the auth
     await narrowCanvas();
     expect(preview.querySelector('.preview-surface')).toHaveStyle({ width: '375px' });
     expect(screen.queryByRole('button', { name: 'Reset page' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Undo', exact: true }));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Undo', exact: true })); });
     expect(within(preview).getByRole('button', { name: 'primary', exact: true })).toHaveClass('btn-primary');
 });
 it('switches examples, runs modal interactions and resets ephemeral form state', () => {

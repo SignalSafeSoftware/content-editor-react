@@ -30,7 +30,7 @@ export function EditorCanvasSettings({fallbackWidth}: Readonly<{fallbackWidth?: 
             <ReadableFormSelect id={`${id}-width`} aria-label="Canvas width" className="form-select" value={state.width ?? 'fluid'} onChange={event => state.setWidth(event.currentTarget.value === 'fluid' ? null : Number(event.currentTarget.value))}>
                 <option value="fluid">Available</option>
                 {EDITOR_VIEWPORT_PRESETS.map(item => <option key={item.width} value={item.width}>{item.label}</option>)}
-                {custom && <option value={state.width ?? ''}>Custom ({state.width}px)</option>}
+                {custom && <option value={state.width}>Custom ({state.width}px)</option>}
             </ReadableFormSelect>
         </label>
     </fieldset>;
