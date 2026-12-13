@@ -25,6 +25,7 @@ export default defineConfig({
         coverage: {
             include: ['src/**/*.{ts,tsx}', 'scripts/**/*.mjs', 'showcase/**/*.{ts,tsx,mjs}'],
             exclude: [
+                '**/*.d.ts',
                 '**/*.test.*', '**/*.spec.*',
                 // Playwright-only fixtures and assertion helpers are test code, not showcase implementation.
                 'showcase/canvas-menu.ts', 'showcase/canvas-width.ts',
