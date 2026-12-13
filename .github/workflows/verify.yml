@@ -19,6 +19,8 @@ jobs:
                   cache: npm
 
 
+            - name: Use the declared npm toolchain
+              run: npm install --global npm@11.21.2 --ignore-scripts
             - run: npm ci --ignore-scripts --engine-strict
             - name: Audit the complete locked dependency graph
               run: npm audit --audit-level=info
@@ -52,6 +54,8 @@ jobs:
               with:
                   node-version: 24
                   cache: npm
+            - name: Use the declared npm toolchain
+              run: npm install --global npm@11.21.2 --ignore-scripts
             - run: npm ci --ignore-scripts --engine-strict
             - name: Install the supported React 19 peer without changing the locked graph
               run: node scripts/react19-peer-cohort.mjs
@@ -78,6 +82,8 @@ jobs:
               with:
                   node-version: 24
                   cache: npm
+            - name: Use the declared npm toolchain
+              run: npm install --global npm@11.21.2 --ignore-scripts
             - run: npm ci --ignore-scripts --engine-strict
             - name: Download both peer reports
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -152,6 +158,8 @@ jobs:
               with:
                   node-version: 24
                   cache: npm
+            - name: Use the declared npm toolchain
+              run: npm install --global npm@11.21.2 --ignore-scripts
             - name: Install the locked graph for typed analysis
               run: npm ci --ignore-scripts --engine-strict
             - name: Build declarations for showcase package self-references
