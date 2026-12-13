@@ -1,3 +1,9 @@
+## 0.1.19 — Unpublished
+
+Allow shared editor tabs to display labels independently of their stable item IDs with the optional `getLabel` callback. Preserve existing string labels, keyboard navigation, close controls and panel relationships; repeated visible labels no longer require hosts to use them as identities.
+
+Reorganize internal content, Bootstrap, editor, runtime, rich-text and appearance owners while preserving established public module imports. Add optional typed workspace tab notifications, deterministic theme drift checks, strict test typing and normal installed-archive qualification.
+
 ## 0.1.18 — 2026-12-03
 
 Render empty and rejected media embeds as static placeholders with the default player bounds. Create sandboxed iframes only for validated, allowlisted external players, avoiding unnecessary blank documents and Chromium diagnostics during editing and screenshots.

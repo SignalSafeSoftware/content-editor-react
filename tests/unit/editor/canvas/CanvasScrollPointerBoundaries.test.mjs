@@ -1,0 +1,34 @@
+import React from 'react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { EditorCanvasScroll } from "../../../../src/editor/canvas/EditorCanvasScroll";
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+it('pages and drags the vertical scrollbar and resets horizontal position after resize', () => {
+  let width = 600;
+  vi.spyOn(globalThis.HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width);
+  vi.spyOn(globalThis.HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(1400);
+  vi.spyOn(globalThis.HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300);
+  vi.spyOn(globalThis.HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(1200);
+  const callbacks = [];
+  vi.stubGlobal('ResizeObserver', class { constructor(callback) {callbacks.push(callback);} observe() {} disconnect() {} });
+  render(React.createElement(EditorCanvasScroll, {viewport: 'fluid', 'aria-label': 'Canvas'}));
+  const scroll = screen.getByLabelText('Canvas');
+  const bar = screen.getByRole('scrollbar', {name: 'Canvas vertical scroll'});
+  const thumb = bar.firstElementChild;
+  vi.spyOn(bar, 'getBoundingClientRect').mockReturnValue(new globalThis.DOMRect(0, 0, 14, 300));
+  vi.spyOn(thumb, 'getBoundingClientRect').mockReturnValue(new globalThis.DOMRect(0, 100, 14, 75));
+  Object.defineProperty(bar, 'setPointerCapture', {value: vi.fn()});
+  const pointer = (target, type, y) => {
+    const event = new globalThis.MouseEvent(type, {bubbles: true, cancelable: true, clientY: y});
+    Object.defineProperty(event, 'pointerId', {value: 1}); fireEvent(target, event);
+  };
+  pointer(bar, 'pointerdown', 200); expect(scroll.scrollTop).toBe(300);
+  pointer(bar, 'pointerdown', 0); expect(scroll.scrollTop).toBe(0);
+  pointer(thumb, 'pointerdown', 0); pointer(bar, 'pointermove', 100); expect(scroll.scrollTop).toBe(400);
+  pointer(bar, 'pointerup', 100); pointer(bar, 'pointermove', 200); expect(scroll.scrollTop).toBe(400);
+  fireEvent.keyDown(bar, {key: 'ArrowUp'}); expect(scroll.scrollTop).toBe(360);
+  fireEvent.keyDown(bar, {key: 'PageUp'}); expect(scroll.scrollTop).toBe(60);
+  scroll.scrollLeft = 100; fireEvent.scroll(scroll);
+  width = 500; act(() => callbacks.forEach(callback => callback()));
+  expect(scroll.scrollLeft).toBe(0);
+});

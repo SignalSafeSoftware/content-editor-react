@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { importBootstrapGrid } from '../../src/bootstrapGridImport.ts';
+import { importBootstrapGrid } from '../../src/document/import/bootstrapGridImport.ts';
 const inlineTags = new Set(['a', 'abbr', 'b', 'br', 'cite', 'code', 'em', 'i', 'small', 'span', 'strong']);
 const variants = ['primary', 'secondary', 'success', 'info', 'warning', 'danger', 'light', 'dark'];
 const whitespace = value => value.replace(/\s+/g, ' ').trim();
@@ -299,7 +299,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     else {await writeFile(destination,output);}
     const svg = new JSDOM(html).window.document.querySelector('.bs-docs-section svg');
     if (!svg) {throw new Error('Missing reference placeholder');}
-    const image = new URL('../public/sandstone-placeholder.svg', import.meta.url);
+    const image = new URL('../../assets/public/sandstone-placeholder.svg', import.meta.url);
     if (process.argv.includes('--check')) { if (await readFile(image,'utf8') !== svg.outerHTML + '\n') {throw new Error('Reference image drift');} }
     else {await writeFile(image, svg.outerHTML + '\n');}
     console.log(`Sandstone reference: ${fixture.sections.length} sections, ${fixture.blocks.length} editable components.`);

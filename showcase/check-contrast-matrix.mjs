@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, realpathSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { EDITOR_THEMES } from '@signalsafe/content-editor-react/editorThemes';
 import { EDITOR_VIEWPORT_PRESETS } from '@signalsafe/content-editor-react/EditorViewportSelect';
@@ -19,7 +19,7 @@ export function discoverContrastMatrix({ fullSuite = false, shard, testList } = 
                 process.execPath,
                 [
                     cli,
-                    'test',
+                    'test', '--config=' + fileURLToPath(new URL('../tests/browser/playwright.config.ts', import.meta.url)),
                     ...(fullSuite ? [] : ['property-control-contrast.spec.ts']),
                     '--list',
                     '--reporter=json',
@@ -89,7 +89,7 @@ export function verifyContrastMatrix(report) {
     return cases.length;
 }
 function contrastCases(report) {
-    return specs(report.suites).filter((spec) => spec.file === 'property-control-contrast.spec.ts');
+    return specs(report.suites).filter((spec) => basename(spec.file) === 'property-control-contrast.spec.ts');
 }
 /** Compare execution with the cases Playwright scheduled for this exact CI shard. */
 export function verifyContrastResults(report, scheduled) {

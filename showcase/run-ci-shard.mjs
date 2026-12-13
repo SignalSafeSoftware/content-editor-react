@@ -19,7 +19,7 @@ try {
     console.log(`CI shard ${values.shard}: ${scheduled.suites[0].specs.length} cases.`);
     const result = spawnSync(process.execPath, [
         fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url)),
-        'test', `--test-list=${path}`,
+        'test', '--config=' + fileURLToPath(new URL('../tests/browser/playwright.config.ts', import.meta.url)), `--test-list=${path}`,
     ], { cwd: fileURLToPath(new URL('.', import.meta.url)), stdio: 'inherit' });
     if (result.error) throw result.error;
     status = result.status ?? 1;

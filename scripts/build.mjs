@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const output = path.join(root, "dist");
 const FILE_CONCURRENCY = 8;
-await generateCanvasThemes();
+await generateCanvasThemes({ root, check: true });
 await rm(output, { recursive: true, force: true });
 execFileSync(
     process.execPath,
@@ -91,7 +91,7 @@ const fingerprintFiles = [
             input,
             relative: path.posix.join("src", relative),
         })),
-    ...["package.json", "tsconfig.json", "scripts/build.mjs", "scripts/canvas-themes.mjs"].map((relative) => ({
+    ...["package.json", "tsconfig.json", "scripts/build.mjs", "scripts/canvas-themes.mjs", "assets/theme-integrity.json"].map((relative) => ({
         input: path.join(root, relative),
         relative,
     })),

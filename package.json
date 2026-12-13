@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/content-editor-react",
-    "version": "0.1.18",
+    "version": "0.1.19",
     "type": "module",
     "license": "MIT",
     "files": [
@@ -28,9 +28,13 @@
         "reference:check": "node showcase/reference/convert.mjs --check",
         "reference:update": "node showcase/reference/convert.mjs",
         "showcase:check": "node showcase/check-build.mjs",
-        "showcase:test": "playwright test --config showcase/playwright.config.ts",
-        "showcase:contrast:check": "npm run build && vitest run tests/ContrastMatrix.test.mjs --maxWorkers=1 && node showcase/check-contrast-matrix.mjs",
-        "showcase:contrast:results": "node showcase/check-contrast-matrix.mjs --results test-results/results.json"
+        "showcase:test": "playwright test --config tests/browser/playwright.config.ts",
+        "showcase:contrast:check": "npm run build && vitest run tests/tooling/ContrastMatrix.test.mjs --maxWorkers=1 && node showcase/check-contrast-matrix.mjs",
+        "showcase:contrast:results": "node showcase/check-contrast-matrix.mjs --results test-results/results.json",
+        "typecheck:tests": "npm run build && tsc -p tsconfig.tests.json --noEmit",
+        "themes:check": "node scripts/canvas-themes.mjs",
+        "themes:generate": "node scripts/canvas-themes.mjs --write",
+        "package:check": "npm run build && node scripts/check-package.mjs"
     },
     "peerDependencies": {
         "bootstrap": "^5.3.3",
@@ -69,10 +73,565 @@
     "exports": {
         "./styles.css": "./dist/content-editor.css",
         "./JsonEditor.css": "./dist/JsonEditor.css",
-        "./*": {
-            "types": "./dist/*.d.ts",
-            "import": "./dist/*.js",
-            "default": "./dist/*.js"
+        "./BootstrapBlockRenderer": {
+            "types": "./dist/blocks/bootstrap/BootstrapBlockRenderer.d.ts",
+            "import": "./dist/blocks/bootstrap/BootstrapBlockRenderer.js",
+            "default": "./dist/blocks/bootstrap/BootstrapBlockRenderer.js"
+        },
+        "./BootstrapInlineCanvasEditor": {
+            "types": "./dist/rich-text/BootstrapInlineCanvasEditor.d.ts",
+            "import": "./dist/rich-text/BootstrapInlineCanvasEditor.js",
+            "default": "./dist/rich-text/BootstrapInlineCanvasEditor.js"
+        },
+        "./BootstrapInlineText": {
+            "types": "./dist/rich-text/BootstrapInlineText.d.ts",
+            "import": "./dist/rich-text/BootstrapInlineText.js",
+            "default": "./dist/rich-text/BootstrapInlineText.js"
+        },
+        "./BootstrapNavigationBlocks": {
+            "types": "./dist/blocks/bootstrap/BootstrapNavigationBlocks.d.ts",
+            "import": "./dist/blocks/bootstrap/BootstrapNavigationBlocks.js",
+            "default": "./dist/blocks/bootstrap/BootstrapNavigationBlocks.js"
+        },
+        "./BootstrapProgressGroup": {
+            "types": "./dist/blocks/bootstrap/BootstrapProgressGroup.d.ts",
+            "import": "./dist/blocks/bootstrap/BootstrapProgressGroup.js",
+            "default": "./dist/blocks/bootstrap/BootstrapProgressGroup.js"
+        },
+        "./BootstrapProperties": {
+            "types": "./dist/editor/inspector/BootstrapProperties.d.ts",
+            "import": "./dist/editor/inspector/BootstrapProperties.js",
+            "default": "./dist/editor/inspector/BootstrapProperties.js"
+        },
+        "./CanvasTheme": {
+            "types": "./dist/appearance/CanvasTheme.d.ts",
+            "import": "./dist/appearance/CanvasTheme.js",
+            "default": "./dist/appearance/CanvasTheme.js"
+        },
+        "./CollectionRowActions": {
+            "types": "./dist/editor/collection/CollectionRowActions.d.ts",
+            "import": "./dist/editor/collection/CollectionRowActions.js",
+            "default": "./dist/editor/collection/CollectionRowActions.js"
+        },
+        "./ColorModeSelect": {
+            "types": "./dist/appearance/ColorModeSelect.d.ts",
+            "import": "./dist/appearance/ColorModeSelect.js",
+            "default": "./dist/appearance/ColorModeSelect.js"
+        },
+        "./ColumnContent": {
+            "types": "./dist/editor/canvas/ColumnContent.d.ts",
+            "import": "./dist/editor/canvas/ColumnContent.js",
+            "default": "./dist/editor/canvas/ColumnContent.js"
+        },
+        "./ColumnResizeHandle": {
+            "types": "./dist/editor/canvas/ColumnResizeHandle.d.ts",
+            "import": "./dist/editor/canvas/ColumnResizeHandle.js",
+            "default": "./dist/editor/canvas/ColumnResizeHandle.js"
+        },
+        "./ComponentPicker": {
+            "types": "./dist/editor/palette/ComponentPicker.d.ts",
+            "import": "./dist/editor/palette/ComponentPicker.js",
+            "default": "./dist/editor/palette/ComponentPicker.js"
+        },
+        "./ComponentPickerIcon": {
+            "types": "./dist/editor/palette/ComponentPickerIcon.d.ts",
+            "import": "./dist/editor/palette/ComponentPickerIcon.js",
+            "default": "./dist/editor/palette/ComponentPickerIcon.js"
+        },
+        "./ContentAuthoringWorkspace": {
+            "types": "./dist/editor/workspace/ContentAuthoringWorkspace.d.ts",
+            "import": "./dist/editor/workspace/ContentAuthoringWorkspace.js",
+            "default": "./dist/editor/workspace/ContentAuthoringWorkspace.js"
+        },
+        "./ContentCanvasRendering": {
+            "types": "./dist/editor/canvas/ContentCanvasRendering.d.ts",
+            "import": "./dist/editor/canvas/ContentCanvasRendering.js",
+            "default": "./dist/editor/canvas/ContentCanvasRendering.js"
+        },
+        "./ContentEditor": {
+            "types": "./dist/editor/canvas/ContentEditor.d.ts",
+            "import": "./dist/editor/canvas/ContentEditor.js",
+            "default": "./dist/editor/canvas/ContentEditor.js"
+        },
+        "./ContentImage": {
+            "types": "./dist/blocks/bootstrap/ContentImage.d.ts",
+            "import": "./dist/blocks/bootstrap/ContentImage.js",
+            "default": "./dist/blocks/bootstrap/ContentImage.js"
+        },
+        "./ContentInteractionProvider": {
+            "types": "./dist/runtime/ContentInteractionProvider.d.ts",
+            "import": "./dist/runtime/ContentInteractionProvider.js",
+            "default": "./dist/runtime/ContentInteractionProvider.js"
+        },
+        "./ContentKeyboardHelp": {
+            "types": "./dist/editor/workspace/ContentKeyboardHelp.d.ts",
+            "import": "./dist/editor/workspace/ContentKeyboardHelp.js",
+            "default": "./dist/editor/workspace/ContentKeyboardHelp.js"
+        },
+        "./ContentOutline": {
+            "types": "./dist/editor/outline/ContentOutline.d.ts",
+            "import": "./dist/editor/outline/ContentOutline.js",
+            "default": "./dist/editor/outline/ContentOutline.js"
+        },
+        "./ContentRuntime": {
+            "types": "./dist/runtime/ContentRuntime.d.ts",
+            "import": "./dist/runtime/ContentRuntime.js",
+            "default": "./dist/runtime/ContentRuntime.js"
+        },
+        "./EditorActionIcon": {
+            "types": "./dist/editor/chrome/EditorActionIcon.d.ts",
+            "import": "./dist/editor/chrome/EditorActionIcon.js",
+            "default": "./dist/editor/chrome/EditorActionIcon.js"
+        },
+        "./EditorCanvasMenu": {
+            "types": "./dist/editor/chrome/EditorCanvasMenu.d.ts",
+            "import": "./dist/editor/chrome/EditorCanvasMenu.js",
+            "default": "./dist/editor/chrome/EditorCanvasMenu.js"
+        },
+        "./EditorCanvasScroll": {
+            "types": "./dist/editor/canvas/EditorCanvasScroll.d.ts",
+            "import": "./dist/editor/canvas/EditorCanvasScroll.js",
+            "default": "./dist/editor/canvas/EditorCanvasScroll.js"
+        },
+        "./EditorCanvasSettings": {
+            "types": "./dist/editor/chrome/EditorCanvasSettings.d.ts",
+            "import": "./dist/editor/chrome/EditorCanvasSettings.js",
+            "default": "./dist/editor/chrome/EditorCanvasSettings.js"
+        },
+        "./EditorCanvasToolbar": {
+            "types": "./dist/editor/canvas/EditorCanvasToolbar.d.ts",
+            "import": "./dist/editor/canvas/EditorCanvasToolbar.js",
+            "default": "./dist/editor/canvas/EditorCanvasToolbar.js"
+        },
+        "./EditorCollectionAdd": {
+            "types": "./dist/editor/collection/EditorCollectionAdd.d.ts",
+            "import": "./dist/editor/collection/EditorCollectionAdd.js",
+            "default": "./dist/editor/collection/EditorCollectionAdd.js"
+        },
+        "./EditorCollectionRow": {
+            "types": "./dist/editor/collection/EditorCollectionRow.d.ts",
+            "import": "./dist/editor/collection/EditorCollectionRow.js",
+            "default": "./dist/editor/collection/EditorCollectionRow.js"
+        },
+        "./EditorCommandBar": {
+            "types": "./dist/editor/chrome/EditorCommandBar.d.ts",
+            "import": "./dist/editor/chrome/EditorCommandBar.js",
+            "default": "./dist/editor/chrome/EditorCommandBar.js"
+        },
+        "./EditorContainerFields": {
+            "types": "./dist/editor/inspector/EditorContainerFields.d.ts",
+            "import": "./dist/editor/inspector/EditorContainerFields.js",
+            "default": "./dist/editor/inspector/EditorContainerFields.js"
+        },
+        "./EditorHistoryControls": {
+            "types": "./dist/editor/chrome/EditorHistoryControls.d.ts",
+            "import": "./dist/editor/chrome/EditorHistoryControls.js",
+            "default": "./dist/editor/chrome/EditorHistoryControls.js"
+        },
+        "./EditorIssuesPanel": {
+            "types": "./dist/editor/chrome/EditorIssuesPanel.d.ts",
+            "import": "./dist/editor/chrome/EditorIssuesPanel.js",
+            "default": "./dist/editor/chrome/EditorIssuesPanel.js"
+        },
+        "./EditorLayoutMenu": {
+            "types": "./dist/editor/chrome/EditorLayoutMenu.d.ts",
+            "import": "./dist/editor/chrome/EditorLayoutMenu.js",
+            "default": "./dist/editor/chrome/EditorLayoutMenu.js"
+        },
+        "./EditorMenuChoice": {
+            "types": "./dist/editor/chrome/EditorMenuChoice.d.ts",
+            "import": "./dist/editor/chrome/EditorMenuChoice.js",
+            "default": "./dist/editor/chrome/EditorMenuChoice.js"
+        },
+        "./EditorPanel": {
+            "types": "./dist/editor/chrome/EditorPanel.d.ts",
+            "import": "./dist/editor/chrome/EditorPanel.js",
+            "default": "./dist/editor/chrome/EditorPanel.js"
+        },
+        "./EditorPreviewToggle": {
+            "types": "./dist/editor/chrome/EditorPreviewToggle.d.ts",
+            "import": "./dist/editor/chrome/EditorPreviewToggle.js",
+            "default": "./dist/editor/chrome/EditorPreviewToggle.js"
+        },
+        "./EditorSidebarLayout": {
+            "types": "./dist/editor/chrome/EditorSidebarLayout.d.ts",
+            "import": "./dist/editor/chrome/EditorSidebarLayout.js",
+            "default": "./dist/editor/chrome/EditorSidebarLayout.js"
+        },
+        "./EditorStatusBar": {
+            "types": "./dist/editor/chrome/EditorStatusBar.d.ts",
+            "import": "./dist/editor/chrome/EditorStatusBar.js",
+            "default": "./dist/editor/chrome/EditorStatusBar.js"
+        },
+        "./EditorStatusBarContext": {
+            "types": "./dist/editor/chrome/EditorStatusBarContext.d.ts",
+            "import": "./dist/editor/chrome/EditorStatusBarContext.js",
+            "default": "./dist/editor/chrome/EditorStatusBarContext.js"
+        },
+        "./EditorSubmenu": {
+            "types": "./dist/editor/chrome/EditorSubmenu.d.ts",
+            "import": "./dist/editor/chrome/EditorSubmenu.js",
+            "default": "./dist/editor/chrome/EditorSubmenu.js"
+        },
+        "./EditorTabs": {
+            "types": "./dist/editor/chrome/EditorTabs.d.ts",
+            "import": "./dist/editor/chrome/EditorTabs.js",
+            "default": "./dist/editor/chrome/EditorTabs.js"
+        },
+        "./EditorTemplateMenu": {
+            "types": "./dist/editor/chrome/EditorTemplateMenu.d.ts",
+            "import": "./dist/editor/chrome/EditorTemplateMenu.js",
+            "default": "./dist/editor/chrome/EditorTemplateMenu.js"
+        },
+        "./EditorToolbarTargetContext": {
+            "types": "./dist/editor/chrome/EditorToolbarTargetContext.d.ts",
+            "import": "./dist/editor/chrome/EditorToolbarTargetContext.js",
+            "default": "./dist/editor/chrome/EditorToolbarTargetContext.js"
+        },
+        "./EditorViewportSelect": {
+            "types": "./dist/editor/chrome/EditorViewportSelect.d.ts",
+            "import": "./dist/editor/chrome/EditorViewportSelect.js",
+            "default": "./dist/editor/chrome/EditorViewportSelect.js"
+        },
+        "./EditorWorkflowActions": {
+            "types": "./dist/editor/chrome/EditorWorkflowActions.d.ts",
+            "import": "./dist/editor/chrome/EditorWorkflowActions.js",
+            "default": "./dist/editor/chrome/EditorWorkflowActions.js"
+        },
+        "./EmptyContent": {
+            "types": "./dist/editor/canvas/EmptyContent.d.ts",
+            "import": "./dist/editor/canvas/EmptyContent.js",
+            "default": "./dist/editor/canvas/EmptyContent.js"
+        },
+        "./InlineCanvasEditor": {
+            "types": "./dist/rich-text/InlineCanvasEditor.d.ts",
+            "import": "./dist/rich-text/InlineCanvasEditor.js",
+            "default": "./dist/rich-text/InlineCanvasEditor.js"
+        },
+        "./InspectorDrafts": {
+            "types": "./dist/editor/inspector/InspectorDrafts.d.ts",
+            "import": "./dist/editor/inspector/InspectorDrafts.js",
+            "default": "./dist/editor/inspector/InspectorDrafts.js"
+        },
+        "./InteractiveBootstrapBlocks": {
+            "types": "./dist/blocks/bootstrap/InteractiveBootstrapBlocks.d.ts",
+            "import": "./dist/blocks/bootstrap/InteractiveBootstrapBlocks.js",
+            "default": "./dist/blocks/bootstrap/InteractiveBootstrapBlocks.js"
+        },
+        "./JsonTextEditor": {
+            "types": "./dist/editor/source/JsonTextEditor.d.ts",
+            "import": "./dist/editor/source/JsonTextEditor.js",
+            "default": "./dist/editor/source/JsonTextEditor.js"
+        },
+        "./JsonViewer": {
+            "types": "./dist/editor/source/JsonViewer.d.ts",
+            "import": "./dist/editor/source/JsonViewer.js",
+            "default": "./dist/editor/source/JsonViewer.js"
+        },
+        "./LayoutPresets": {
+            "types": "./dist/editor/inspector/LayoutPresets.d.ts",
+            "import": "./dist/editor/inspector/LayoutPresets.js",
+            "default": "./dist/editor/inspector/LayoutPresets.js"
+        },
+        "./LayoutPropertyFields": {
+            "types": "./dist/editor/inspector/LayoutPropertyFields.d.ts",
+            "import": "./dist/editor/inspector/LayoutPropertyFields.js",
+            "default": "./dist/editor/inspector/LayoutPropertyFields.js"
+        },
+        "./MarkdownContent": {
+            "types": "./dist/rich-text/MarkdownContent.d.ts",
+            "import": "./dist/rich-text/MarkdownContent.js",
+            "default": "./dist/rich-text/MarkdownContent.js"
+        },
+        "./MarkdownEditor": {
+            "types": "./dist/rich-text/MarkdownEditor.d.ts",
+            "import": "./dist/rich-text/MarkdownEditor.js",
+            "default": "./dist/rich-text/MarkdownEditor.js"
+        },
+        "./MetadataMarkdownEditor": {
+            "types": "./dist/rich-text/MetadataMarkdownEditor.d.ts",
+            "import": "./dist/rich-text/MetadataMarkdownEditor.js",
+            "default": "./dist/rich-text/MetadataMarkdownEditor.js"
+        },
+        "./NumericDraftField": {
+            "types": "./dist/editor/inspector/NumericDraftField.d.ts",
+            "import": "./dist/editor/inspector/NumericDraftField.js",
+            "default": "./dist/editor/inspector/NumericDraftField.js"
+        },
+        "./PracticeInputBlock": {
+            "types": "./dist/blocks/bootstrap/PracticeInputBlock.d.ts",
+            "import": "./dist/blocks/bootstrap/PracticeInputBlock.js",
+            "default": "./dist/blocks/bootstrap/PracticeInputBlock.js"
+        },
+        "./PropertyField": {
+            "types": "./dist/editor/inspector/PropertyField.d.ts",
+            "import": "./dist/editor/inspector/PropertyField.js",
+            "default": "./dist/editor/inspector/PropertyField.js"
+        },
+        "./ReadableButton": {
+            "types": "./dist/appearance/contrast/ReadableButton.d.ts",
+            "import": "./dist/appearance/contrast/ReadableButton.js",
+            "default": "./dist/appearance/contrast/ReadableButton.js"
+        },
+        "./ReadableDropdownSurface": {
+            "types": "./dist/appearance/contrast/ReadableDropdownSurface.d.ts",
+            "import": "./dist/appearance/contrast/ReadableDropdownSurface.js",
+            "default": "./dist/appearance/contrast/ReadableDropdownSurface.js"
+        },
+        "./ReadableDropdownToggle": {
+            "types": "./dist/appearance/contrast/ReadableDropdownToggle.d.ts",
+            "import": "./dist/appearance/contrast/ReadableDropdownToggle.js",
+            "default": "./dist/appearance/contrast/ReadableDropdownToggle.js"
+        },
+        "./ReadableFormSelect": {
+            "types": "./dist/appearance/contrast/ReadableFormSelect.d.ts",
+            "import": "./dist/appearance/contrast/ReadableFormSelect.js",
+            "default": "./dist/appearance/contrast/ReadableFormSelect.js"
+        },
+        "./ReorderHandle": {
+            "types": "./dist/editor/outline/ReorderHandle.d.ts",
+            "import": "./dist/editor/outline/ReorderHandle.js",
+            "default": "./dist/editor/outline/ReorderHandle.js"
+        },
+        "./ReorderTarget": {
+            "types": "./dist/editor/outline/ReorderTarget.d.ts",
+            "import": "./dist/editor/outline/ReorderTarget.js",
+            "default": "./dist/editor/outline/ReorderTarget.js"
+        },
+        "./SpacingEditor": {
+            "types": "./dist/editor/inspector/SpacingEditor.d.ts",
+            "import": "./dist/editor/inspector/SpacingEditor.js",
+            "default": "./dist/editor/inspector/SpacingEditor.js"
+        },
+        "./authoringActions": {
+            "types": "./dist/document/commands/authoringActions.d.ts",
+            "import": "./dist/document/commands/authoringActions.js",
+            "default": "./dist/document/commands/authoringActions.js"
+        },
+        "./authoringText": {
+            "types": "./dist/rich-text/authoringText.d.ts",
+            "import": "./dist/rich-text/authoringText.js",
+            "default": "./dist/rich-text/authoringText.js"
+        },
+        "./authoringUuid": {
+            "types": "./dist/document/authoringUuid.d.ts",
+            "import": "./dist/document/authoringUuid.js",
+            "default": "./dist/document/authoringUuid.js"
+        },
+        "./bootstrapCanvasConfig": {
+            "types": "./dist/blocks/bootstrap/bootstrapCanvasConfig.d.ts",
+            "import": "./dist/blocks/bootstrap/bootstrapCanvasConfig.js",
+            "default": "./dist/blocks/bootstrap/bootstrapCanvasConfig.js"
+        },
+        "./bootstrapFamilies": {
+            "types": "./dist/blocks/bootstrap/bootstrapFamilies.d.ts",
+            "import": "./dist/blocks/bootstrap/bootstrapFamilies.js",
+            "default": "./dist/blocks/bootstrap/bootstrapFamilies.js"
+        },
+        "./bootstrapGridImport": {
+            "types": "./dist/document/import/bootstrapGridImport.d.ts",
+            "import": "./dist/document/import/bootstrapGridImport.js",
+            "default": "./dist/document/import/bootstrapGridImport.js"
+        },
+        "./bootstrapGridMigration": {
+            "types": "./dist/document/import/bootstrapGridMigration.d.ts",
+            "import": "./dist/document/import/bootstrapGridMigration.js",
+            "default": "./dist/document/import/bootstrapGridMigration.js"
+        },
+        "./bootstrapRegistry": {
+            "types": "./dist/blocks/bootstrap/bootstrapRegistry.d.ts",
+            "import": "./dist/blocks/bootstrap/bootstrapRegistry.js",
+            "default": "./dist/blocks/bootstrap/bootstrapRegistry.js"
+        },
+        "./canvasPreferences": {
+            "types": "./dist/appearance/canvasPreferences.d.ts",
+            "import": "./dist/appearance/canvasPreferences.js",
+            "default": "./dist/appearance/canvasPreferences.js"
+        },
+        "./collectionNavigation": {
+            "types": "./dist/editor/outline/collectionNavigation.d.ts",
+            "import": "./dist/editor/outline/collectionNavigation.js",
+            "default": "./dist/editor/outline/collectionNavigation.js"
+        },
+        "./componentPickerFamilies": {
+            "types": "./dist/editor/palette/componentPickerFamilies.d.ts",
+            "import": "./dist/editor/palette/componentPickerFamilies.js",
+            "default": "./dist/editor/palette/componentPickerFamilies.js"
+        },
+        "./componentPolicy": {
+            "types": "./dist/document/validation/componentPolicy.d.ts",
+            "import": "./dist/document/validation/componentPolicy.js",
+            "default": "./dist/document/validation/componentPolicy.js"
+        },
+        "./componentValidation": {
+            "types": "./dist/document/validation/componentValidation.d.ts",
+            "import": "./dist/document/validation/componentValidation.js",
+            "default": "./dist/document/validation/componentValidation.js"
+        },
+        "./contentContainment": {
+            "types": "./dist/document/tree/contentContainment.d.ts",
+            "import": "./dist/document/tree/contentContainment.js",
+            "default": "./dist/document/tree/contentContainment.js"
+        },
+        "./contentCopy": {
+            "types": "./dist/document/commands/contentCopy.d.ts",
+            "import": "./dist/document/commands/contentCopy.js",
+            "default": "./dist/document/commands/contentCopy.js"
+        },
+        "./contentCssPath": {
+            "types": "./dist/document/appearance/contentCssPath.d.ts",
+            "import": "./dist/document/appearance/contentCssPath.js",
+            "default": "./dist/document/appearance/contentCssPath.js"
+        },
+        "./contentEditingCommands": {
+            "types": "./dist/document/commands/contentEditingCommands.d.ts",
+            "import": "./dist/document/commands/contentEditingCommands.js",
+            "default": "./dist/document/commands/contentEditingCommands.js"
+        },
+        "./contentEditorInput": {
+            "types": "./dist/editor/canvas/contentEditorInput.d.ts",
+            "import": "./dist/editor/canvas/contentEditorInput.js",
+            "default": "./dist/editor/canvas/contentEditorInput.js"
+        },
+        "./contentEditorUpdate": {
+            "types": "./dist/editor/canvas/contentEditorUpdate.d.ts",
+            "import": "./dist/editor/canvas/contentEditorUpdate.js",
+            "default": "./dist/editor/canvas/contentEditorUpdate.js"
+        },
+        "./contentInsertion": {
+            "types": "./dist/document/commands/contentInsertion.d.ts",
+            "import": "./dist/document/commands/contentInsertion.js",
+            "default": "./dist/document/commands/contentInsertion.js"
+        },
+        "./contentModel": {
+            "types": "./dist/document/contentModel.d.ts",
+            "import": "./dist/document/contentModel.js",
+            "default": "./dist/document/contentModel.js"
+        },
+        "./contentTreeValidation": {
+            "types": "./dist/document/validation/contentTreeValidation.d.ts",
+            "import": "./dist/document/validation/contentTreeValidation.js",
+            "default": "./dist/document/validation/contentTreeValidation.js"
+        },
+        "./contracts/semantics.gen": {
+            "types": "./dist/contracts/semantics.gen.d.ts",
+            "import": "./dist/contracts/semantics.gen.js",
+            "default": "./dist/contracts/semantics.gen.js"
+        },
+        "./contracts/types.gen": {
+            "types": "./dist/contracts/types.gen.d.ts",
+            "import": "./dist/contracts/types.gen.js",
+            "default": "./dist/contracts/types.gen.js"
+        },
+        "./contracts/zod.gen": {
+            "types": "./dist/contracts/zod.gen.d.ts",
+            "import": "./dist/contracts/zod.gen.js",
+            "default": "./dist/contracts/zod.gen.js"
+        },
+        "./controlBackgroundIconContrast": {
+            "types": "./dist/appearance/contrast/controlBackgroundIconContrast.d.ts",
+            "import": "./dist/appearance/contrast/controlBackgroundIconContrast.js",
+            "default": "./dist/appearance/contrast/controlBackgroundIconContrast.js"
+        },
+        "./dropdownContrast": {
+            "types": "./dist/appearance/contrast/dropdownContrast.d.ts",
+            "import": "./dist/appearance/contrast/dropdownContrast.js",
+            "default": "./dist/appearance/contrast/dropdownContrast.js"
+        },
+        "./editorThemes": {
+            "types": "./dist/appearance/editorThemes.d.ts",
+            "import": "./dist/appearance/editorThemes.js",
+            "default": "./dist/appearance/editorThemes.js"
+        },
+        "./externalSnapshot": {
+            "types": "./dist/internal/externalSnapshot.d.ts",
+            "import": "./dist/internal/externalSnapshot.js",
+            "default": "./dist/internal/externalSnapshot.js"
+        },
+        "./headingMarkdown": {
+            "types": "./dist/rich-text/headingMarkdown.d.ts",
+            "import": "./dist/rich-text/headingMarkdown.js",
+            "default": "./dist/rich-text/headingMarkdown.js"
+        },
+        "./inlineMarkup": {
+            "types": "./dist/rich-text/inlineMarkup.d.ts",
+            "import": "./dist/rich-text/inlineMarkup.js",
+            "default": "./dist/rich-text/inlineMarkup.js"
+        },
+        "./layout": {
+            "types": "./dist/document/tree/layout.d.ts",
+            "import": "./dist/document/tree/layout.js",
+            "default": "./dist/document/tree/layout.js"
+        },
+        "./nestedComponentLabel": {
+            "types": "./dist/editor/outline/nestedComponentLabel.d.ts",
+            "import": "./dist/editor/outline/nestedComponentLabel.js",
+            "default": "./dist/editor/outline/nestedComponentLabel.js"
+        },
+        "./responsiveLayout": {
+            "types": "./dist/document/appearance/responsiveLayout.d.ts",
+            "import": "./dist/document/appearance/responsiveLayout.js",
+            "default": "./dist/document/appearance/responsiveLayout.js"
+        },
+        "./slideAppearance": {
+            "types": "./dist/document/appearance/slideAppearance.d.ts",
+            "import": "./dist/document/appearance/slideAppearance.js",
+            "default": "./dist/document/appearance/slideAppearance.js"
+        },
+        "./spacingShorthand": {
+            "types": "./dist/document/appearance/spacingShorthand.d.ts",
+            "import": "./dist/document/appearance/spacingShorthand.js",
+            "default": "./dist/document/appearance/spacingShorthand.js"
+        },
+        "./useCanvasSelectionScroll": {
+            "types": "./dist/editor/canvas/useCanvasSelectionScroll.d.ts",
+            "import": "./dist/editor/canvas/useCanvasSelectionScroll.js",
+            "default": "./dist/editor/canvas/useCanvasSelectionScroll.js"
+        },
+        "./useContentCanvasController": {
+            "types": "./dist/editor/canvas/useContentCanvasController.d.ts",
+            "import": "./dist/editor/canvas/useContentCanvasController.js",
+            "default": "./dist/editor/canvas/useContentCanvasController.js"
+        },
+        "./useContentHistory": {
+            "types": "./dist/editor/history/useContentHistory.d.ts",
+            "import": "./dist/editor/history/useContentHistory.js",
+            "default": "./dist/editor/history/useContentHistory.js"
+        },
+        "./useContentOverflow": {
+            "types": "./dist/editor/canvas/useContentOverflow.d.ts",
+            "import": "./dist/editor/canvas/useContentOverflow.js",
+            "default": "./dist/editor/canvas/useContentOverflow.js"
+        },
+        "./useContentReorderTarget": {
+            "types": "./dist/editor/outline/useContentReorderTarget.d.ts",
+            "import": "./dist/editor/outline/useContentReorderTarget.js",
+            "default": "./dist/editor/outline/useContentReorderTarget.js"
+        },
+        "./useContentSelection": {
+            "types": "./dist/editor/canvas/useContentSelection.d.ts",
+            "import": "./dist/editor/canvas/useContentSelection.js",
+            "default": "./dist/editor/canvas/useContentSelection.js"
+        },
+        "./useDropdownContrast": {
+            "types": "./dist/appearance/contrast/useDropdownContrast.d.ts",
+            "import": "./dist/appearance/contrast/useDropdownContrast.js",
+            "default": "./dist/appearance/contrast/useDropdownContrast.js"
+        },
+        "./useEditorControlContrast": {
+            "types": "./dist/appearance/contrast/useEditorControlContrast.d.ts",
+            "import": "./dist/appearance/contrast/useEditorControlContrast.js",
+            "default": "./dist/appearance/contrast/useEditorControlContrast.js"
+        },
+        "./useSiteThemeStyles": {
+            "types": "./dist/appearance/useSiteThemeStyles.d.ts",
+            "import": "./dist/appearance/useSiteThemeStyles.js",
+            "default": "./dist/appearance/useSiteThemeStyles.js"
+        },
+        "./useValidationFocus": {
+            "types": "./dist/editor/inspector/useValidationFocus.d.ts",
+            "import": "./dist/editor/inspector/useValidationFocus.js",
+            "default": "./dist/editor/inspector/useValidationFocus.js"
         }
     },
     "dependencies": {

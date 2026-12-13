@@ -7,11 +7,15 @@ Use Node 24 and the locked npm 11.21.2 toolchain. From this repository:
 ```sh
 npm ci --ignore-scripts --engine-strict
 npm run typecheck
+npm run typecheck:tests
 npm run lint
 npm run test:coverage
 npm run build
 npm run showcase:build
 npm run showcase:check
+npm run reference:check
+npm run themes:check
+npm run package:check
 node node_modules/@playwright/test/cli.js install chromium
 npm run showcase:test
 npm pack --ignore-scripts --dry-run
@@ -41,10 +45,6 @@ needed, run the checks above and the host adoption gates, then use the repositor
 reviewed release procedure. Never put local file dependencies or private credentials
 in a published manifest. Release tags and npm publication require their own scope.
 
-## Current gallery correction
+## Historical receipts
 
-The 2026-12-01 correction targets 0.1.11 and follows the already authorized npm and GitHub Pages release. Publish the corrected gallery and owning package, then adopt the published dependency in the slide and learning galleries. Application-host deployment remains excluded.
-
-## Historical 2026-11-29 release without deployment
-
-The current package release is authorized; publication remains conditional on its existing verify/release workflow and registry prerequisites. Main merge commit subjects include `[skip deploy]`. The Pages deploy job alone honors this marker; gallery builds, tests and artifact upload still run. Tag workflows publish the verified npm archive and do not trigger Pages. Normal future main pushes and explicit manual Pages runs retain their existing deployment policy. This release does not authorize a Pages or application deployment.
+See [prior release scope receipts](docs/history/release-scope-receipts.md). Read the current version from package.json and wait for the explicitly authorized integration/publication workflow.

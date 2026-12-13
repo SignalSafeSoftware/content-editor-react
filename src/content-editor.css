@@ -737,3 +737,13 @@
 @media (max-width: 767px) {
     .content-editor-shell .editor-panel-content { max-block-size: 55vh; }
 }
+
+.editor-tabs .editor-closable-tab { display: flex; align-items: stretch; flex-shrink: 0; padding: 0; border-radius: var(--bs-nav-tabs-border-radius, .375rem) var(--bs-nav-tabs-border-radius, .375rem) 0 0; margin-bottom: calc(-1 * var(--bs-nav-tabs-border-width, 1px)); }
+.editor-tabs .editor-closable-tab.active { border-color: var(--bs-nav-tabs-link-active-border-color); background: var(--bs-nav-tabs-link-active-bg); color: var(--bs-nav-tabs-link-active-color); }
+.editor-tabs .editor-closable-tab .nav-link { border: 0; margin: 0; border-radius: inherit; }
+.editor-tabs .editor-tab-close { border: 0; background: transparent; color: inherit; padding: .25rem .5rem; min-width: 2rem; font-size: 1.1em; border-radius: 0 var(--bs-nav-tabs-border-radius, .375rem) 0 0; }
+.editor-tabs .editor-tab-close:hover { background: var(--bs-tertiary-bg); }
+.editor-tabs .editor-tab-close:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -3px; }
+
+:is(.content-editor-shell, .component-picker) .editor-tabs .editor-closable-tab > .nav-link { border: 0; border-radius: 0; margin: 0; background: transparent; color: inherit; }
+:is(.content-editor-shell, .component-picker) .editor-tabs .editor-closable-tab > .editor-tab-close { align-self: stretch; margin: 0; border: 0; }
