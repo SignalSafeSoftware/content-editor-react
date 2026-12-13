@@ -14,5 +14,7 @@ it('uses image alt text before the caption and retains exact 48-code-unit trunca
     expect(blockLabel(image)).toBe('Image · Alt text');
     expect(blockLabel({ ...image, props: { ...image.props, alt: '' } })).toBe('Image · Caption');
     const text = 'a'.repeat(47) + '😀' + 'after';
-    expect(blockLabel({ type: 'Paragraph', props: { id: 'long', text } })).toBe(`Paragraph · ${'a'.repeat(47)}\ud83d`);
+    // Build the lone surrogate at runtime so Sonar can serialize the source AST as UTF-8.
+    const trailingHighSurrogate = String.fromCharCode(0xd83d);
+    expect(blockLabel({ type: 'Paragraph', props: { id: 'long', text } })).toBe(`Paragraph · ${'a'.repeat(47)}${trailingHighSurrogate}`);
 });
