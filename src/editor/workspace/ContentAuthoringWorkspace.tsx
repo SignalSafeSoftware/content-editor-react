@@ -82,7 +82,6 @@ export type ContentWorkspaceExtension<Root extends RootFields> = Readonly<{
 }>;
 const EDITOR_TABS = ['Canvas', 'Settings', 'Source'] as const;
 export type ContentWorkspaceTab = (typeof EDITOR_TABS)[number];
-type EditorTab = ContentWorkspaceTab;
 const propertyKeyOrder = new Intl.Collator('en').compare;
 function componentLabel(block: ContentBlock) {
     return isBootstrapBlock(block) ? bootstrapBlockDefinition(block.type).label : block.type;
@@ -193,9 +192,9 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
     titleField: import('@puckeditor/core').Field<string>;
 }>) {
     const canvasThemeAttributes = useCanvasThemeAttributes();
-    const tabs: readonly EditorTab[] =
+    const tabs: readonly ContentWorkspaceTab[] =
         jsonEditor == null ? EDITOR_TABS.filter((name) => name !== 'Source') : EDITOR_TABS;
-    const [requestedTab, setRequestedTab] = useState<EditorTab>('Canvas');
+    const [requestedTab, setRequestedTab] = useState<ContentWorkspaceTab>('Canvas');
     const tab = !readOnly && tabs.includes(requestedTab) ? requestedTab : 'Canvas';
     const notifiedTab = useRef<ContentWorkspaceTab | undefined>(undefined);
     useEffect(() => {
@@ -416,7 +415,10 @@ export function ContentAuthoringWorkspace<Root extends RootFields, Viewport exte
                 onExited={() => { if (active) requestFocus(selectedId, 'outline'); }}
                 picker={{
                     groups: [{label: paletteLabel, types: [...coreTypes, ...(extension ? [extension.label] : [])]}, ...policy.groups],
-                    label: type => coreTypes.includes(type) || type === extension?.label ? type : isBootstrapBlockType(type) ? policy.definition(type).label : type,
+                    label: type => {
+                        if (coreTypes.includes(type) || type === extension?.label) return type;
+                        return isBootstrapBlockType(type) ? policy.definition(type).label : type;
+                    },
                     canInsert: type => coreTypes.includes(type) || type === extension?.label || canInsert(type),
                     full: type => type !== extension?.label && data.content.length >= maxBlocks,
                     onInsert: type => { if (coreTypes.includes(type) || type === extension?.label) addCore(type); else if (isBootstrapBlockType(type)) addBootstrap(type); },

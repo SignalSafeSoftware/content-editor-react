@@ -635,7 +635,7 @@
         }
     },
     "dependencies": {
-        "@mdxeditor/editor": "4.5.0",
+        "@mdxeditor/editor": "4.6.3",
         "@puckeditor/core": "0.24.2",
         "@signalsafe/api-philosophy": "0.3.7",
         "react-markdown": "10.1.0",

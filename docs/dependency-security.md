@@ -1,5 +1,11 @@
 # Dependency security review — 2026-12-03
 
+## Review update — 2026-12-13
+
+The runtime dependency is now MDXEditor 4.6.3. Its [maintainer security fix](https://github.com/mdx-editor/editor/commit/6bc4b43caa2a8afd5fb39f5281999323e634ab8b), shipped in [4.6.3](https://github.com/mdx-editor/editor/releases/tag/v4.6.3), sanitizes HTML in the live editor view and makes unsafe elements inert by default. This package keeps that default; it does not opt into `allowedUnsafeHtmlTags`. Exported markdown remains authored data, so the existing display sanitizers and inline HTML boundary remain necessary. No package API or generated contract changes are required.
+
+A fresh full locked-graph npm audit on December 13 reports zero advisories. That result does not close the distinct Sonar advisory inventory. Registry metadata still lists diff 9.0.0, flat 6.0.1, picomatch 4.0.7 and uri-js 4.4.1 as latest; none provides a released fix for the advisory contexts below. Updating MDXEditor retains its diff comparison path, which is qualified by the production module-graph regression.
+
 ## Review update — 2026-12-12
 
 The locked development DOM implementation is now jsdom 31.2.0, which selects
@@ -80,9 +86,7 @@ Ajv's `lib/compile/resolve.js` calls URI parsing/resolution while compiling
 schema identifiers and references. Here those schemas belong to the locked
 ESLint toolchain and plugins; lint configuration is checked-in executable code.
 Imported page JSON is validated by the package's generated Zod validators and
-does not become an Ajv schema or URI reference. The actual browser module-graph
-test also verifies uri-js is absent. This is a trusted-schema tooling context,
-not a general claim that uri-js can safely parse attacker-controlled URIs.
+does not become an Ajv schema or URI reference. The Rollup module-graph test verifies the npm uri-js path is absent from generated application chunks. The separately loaded, unchanged `assets/public/jsoneditor/jsoneditor.min.js` asset also embeds URI.js 4.4.1; that vendor bundle is outside Rollup's module inventory. `JsonTextEditor` does not pass `schema` or `schemaRefs`, exposes neither in its constructor options, and passes imported document text only through `setText`. The same no-untrusted-schema boundary therefore needs to be included in the version-specific review of this additional browser path. This is a trusted-schema/no-schema context, not a general claim that uri-js can safely parse attacker-controlled URIs.
 Re-review if application data is ever compiled as a schema or these APIs become
 part of runtime URL processing.
 
@@ -90,3 +94,10 @@ part of runtime URL processing.
 
 The advisory was withdrawn as not a security issue. The latest compatible dependency can still appear in external inventories with stale advisory status. Do not claim that an upgrade patched this withdrawn advisory:
 https://github.com/advisories/GHSA-fc5q-39xc-vjpf
+
+
+## minimatch: CVE-2026-118764 and CVE-2026-141514
+
+The final lock contains development-only minimatch 3.1.5 through ESLint and minimatch 11.0.10 through `@typescript-eslint/typescript-estree`. [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) identifies the glob-parts amplification affected range as `>=7.0.0 <11.0.1`; 3.1.5 is outside that range and does not implement `firstPhasePreProcess` or `secondPhasePreProcess`, the two affected methods. The existing version-specific Safe disposition remains applicable without a major override.
+
+[GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) affects `>=11.0.6 <=11.0.9` and lists 11.0.10 as fixed. The installed 11.0.10 version matches that fix; 3.1.5 is also outside this advisory's range. These packages consume repository-owned lint/type configuration, not editor documents. No Sonar risk status is changed by this documentation.
