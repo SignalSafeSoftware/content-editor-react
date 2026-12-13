@@ -1,0 +1,23 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "emitDeclarationOnly": false,
+        "rootDir": ".",
+        "types": [
+            "react",
+            "react-dom",
+            "vitest/globals",
+            "@testing-library/jest-dom",
+            "vite/client",
+            "node"
+        ],
+        "declaration": false
+    },
+    "include": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "tests/**/*.ts",
+        "tests/**/*.tsx"
+    ]
+}

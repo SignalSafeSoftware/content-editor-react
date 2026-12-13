@@ -8,7 +8,7 @@ export default tseslint.config(
         ignores: [
             "dist/**",
             "showcase/dist/**",
-            "showcase/public/jsoneditor/**",
+            "assets/public/jsoneditor/**",
             "node_modules/**",
             "coverage/**",
             "test-results/**",

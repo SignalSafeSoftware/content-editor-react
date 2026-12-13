@@ -1,0 +1,17 @@
+{
+    "source": "Bundled Bootstrap/Bootswatch theme files, preserve their embedded license/version headers.",
+    "license": "MIT",
+    "notice": "assets/public/THEME-LICENSE.txt",
+    "files": {
+        "sandstone.min.css": "05b86c3a7fef0df5874fd856c683ec09cb17dceeab36da061ebd1667796fea79",
+        "bootstrap.min.css": "9caac977a0af0c2229abd397eee3345899c4020da2a1a0b711c1cc543fe3719d",
+        "flatly.min.css": "86d5cf565a9767acd314482ee14b8d91afaa7b44cd0d4c7cb72873ed4551496d",
+        "darkly.min.css": "a8ad973473c2d1dd38be99901c46f4e7474311eaf3d6d3ed104662c331fd3c50",
+        "litera.min.css": "11c89e13d3d20b3e19449e1b0fd34cb1afd7b73df5d588c60eebe1cbb10ea58f",
+        "lux.min.css": "a19ccfd691b34f63ff755126537d95ceeb48f92e7658757dd5fd71741da0e82b",
+        "minty.min.css": "bc7c667a59247054463ec3982ea7746f86f433fd0c5d8b976ded71f204dadbf2",
+        "slate.min.css": "3b948e51bdceaaaa394ecdb4e0eb878dd8c8b81891aefcb1562b51f657a32349",
+        "superhero.min.css": "d422bc92f0addf370f1a419d381514dad81d3678ff8806f36d1330a78927c1f4",
+        "cyborg.min.css": "7dae5ae7d54db45154811906011b20a895a42131c075b59020d02d65f4e3a513"
+    }
+}

@@ -1,6 +1,6 @@
 # @signalsafe/content-editor-react
 
-Version 0.1.6: React 18.3.1 and 19.3.1 are qualified with actual owner tests, strict declarations and packed consumers. Defining module imports and host-owned state/events remain unchanged. The published 0.1.5 baseline stays immutable. Publication was authorized on 2026-11-29; matching release workflows and verified registry archives establish availability. No deployment is included.
+The package manifest is the current version authority. React 18.3.1 and 19.3.1 remain the supported peer cohort; see [current state](docs/current-state-summary.md) and [verification](docs/verification.md) for maintained ownership and validation procedures. Dated publication receipts are preserved in [history](docs/history/pre-organization-current-state-summary.md).
 
 [Documentation](docs/README.md) · [Current state](docs/current-state-summary.md) ·
 [Live demo](https://signalsafesoftware.github.io/content-editor-react/) ·
@@ -158,6 +158,9 @@ the shared editing guides. See [the parity matrix](showcase/EDITING_PARITY.md).
 JsonTextEditor and JsonEditor.css own the shared raw JSON surface used by lesson authoring and the standalone content editor. Hosts supply the JSONEditor global; the standalone showcase bundles the pinned runtime locally. Incomplete drafts and the fallback textarea retain exact source text.
 
 Shared editor chrome is rendered by `EditorPanel`, `EditorTabs`, `EditorCollectionRow` and `EditorCanvasToolbar`. Both page and lesson editors consume these components; document policy, workflow actions, content and persistence remain host-owned. Package-owned browser regressions exercise the canonical galleries; DeliveryPlus retains its real host integration tests. See the [browser ownership record](docs/deliveryplus-regression-migration.md). Successful local draft saves are silent; recovery failures retain their actions.
+
+`EditorTabs` accepts an optional `getLabel(item)` callback for visible tab content. Keep `items` and `value` as unique stable IDs; selection, close callbacks, keyboard navigation and panel relationships use those IDs even when visible labels repeat. Omitting `getLabel` preserves string labels.
+
 
 ## Shared editor layout
 

@@ -22,7 +22,7 @@ jobs:
             - run: npm ci --ignore-scripts --engine-strict
             - name: Check strict types
               timeout-minutes: 5
-              run: npm run typecheck
+              run: npm run typecheck && npm run typecheck:tests
             - run: npm run lint
             - name: Test React 18 with coverage
               run: npm run test:coverage -- --reporter=default --reporter=blob --outputFile.blob=.vitest/peer-reports/react18.json
@@ -39,6 +39,7 @@ jobs:
             - run: npm run build
             - run: npm run showcase:build
             - run: npm run reference:check
+            - run: npm run package:check
     react19:
         name: React 19 tests
         runs-on: ubuntu-latest
@@ -51,56 +52,7 @@ jobs:
                   cache: npm
             - run: npm ci --ignore-scripts --engine-strict
             - name: Install the supported React 19 peer without changing the locked graph
-              run: |
-                  node --input-type=module <<'NODE'
-                  import assert from 'node:assert/strict';
-                  import { createHash } from 'node:crypto';
-                  import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs';
-                  import { basename, dirname, join, relative, resolve, sep } from 'node:path';
-                  import { createRequire } from 'node:module';
-                  import { execFileSync } from 'node:child_process';
-                  const versions = { react: '19.3.1', 'react-dom': '19.3.1', scheduler: '0.28.0' };
-                  const cohortRoot = realpathSync(mkdtempSync(join(process.env.RUNNER_TEMP, 'content-react19-')));
-                  const files = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-                      const path = join(directory, entry.name);
-                      return entry.isDirectory() ? files(path) : entry.isFile() ? [path] : [];
-                  }).sort();
-                  const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
-                  const hashes = paths => paths.map(path => [path, digest(path)]);
-                  const inputs = () => hashes(['package.json', 'package-lock.json', ...files('src'), ...files('scripts'), ...files('tests'), ...files('showcase')]);
-                  const unrelatedGraph = () => hashes(files('node_modules').filter(path => basename(path) === 'package.json'
-                      && !path.startsWith('node_modules/react/') && !path.startsWith('node_modules/react-dom/')));
-                  const originalInputs = inputs();
-                  const originalGraph = unrelatedGraph();
-                  const originalScheduler = hashes(files('node_modules/scheduler'));
-                  execFileSync('npm', ['install', '--prefix', cohortRoot, '--save-exact', '--ignore-scripts', '--strict-peer-deps', '--engine-strict',
-                      ...Object.entries(versions).map(([name, version]) => `${name}@${version}`)], { cwd: cohortRoot, stdio: 'inherit' });
-                  const lock = JSON.parse(readFileSync(join(cohortRoot, 'package-lock.json'), 'utf8'));
-                  assert.deepEqual(Object.keys(lock.packages).sort(), ['', ...Object.keys(versions).map(name => `node_modules/${name}`)].sort());
-                  const peers = [];
-                  for (const [name, version] of Object.entries(versions)) {
-                      const source = join(cohortRoot, 'node_modules', name);
-                      const destination = name === 'scheduler' ? 'node_modules/react-dom/node_modules/scheduler' : `node_modules/${name}`;
-                      const locked = lock.packages[`node_modules/${name}`];
-                      assert.equal(locked.version, version);
-                      assert.match(locked.integrity, /^sha512-/);
-                      const metadata = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8'));
-                      assert.equal(metadata.name, name);
-                      assert.equal(metadata.version, version);
-                      rmSync(destination, { recursive: true, force: true });
-                      mkdirSync(dirname(destination), { recursive: true });
-                      cpSync(source, destination, { recursive: true, dereference: true });
-                      assert.deepEqual(files(destination).map(path => [relative(destination, path), digest(path)]),
-                          files(source).map(path => [relative(source, path), digest(path)]));
-                      peers.push({ name, version, integrity: locked.integrity });
-                  }
-                  assert.deepEqual(unrelatedGraph(), originalGraph);
-                  assert.deepEqual(inputs(), originalInputs);
-                  assert.deepEqual(hashes(files('node_modules/scheduler')), originalScheduler);
-                  const schedulerResolution = createRequire(resolve('node_modules/react-dom/package.json')).resolve('scheduler');
-                  assert.ok(schedulerResolution.startsWith(resolve('node_modules/react-dom/node_modules/scheduler') + sep));
-                  console.log(JSON.stringify({ peers, schedulerResolution, unrelatedGraphPreserved: true, sourceTestsAndManifestsPreserved: true }, null, 2));
-                  NODE
+              run: node scripts/react19-peer-cohort.mjs
             - name: Test React 19 with coverage
               run: npm run test:coverage -- --reporter=default --reporter=blob --outputFile.blob=.vitest/peer-reports/react19.json
               env:

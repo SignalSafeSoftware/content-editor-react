@@ -14,7 +14,10 @@
         "declaration": false
     },
     "include": [
+        "./src/**/*.ts",
+        "./src/**/*.tsx",
         "./*.ts",
-        "./*.tsx"
+        "./*.tsx",
+        "../tests/browser/**/*.ts"
     ]
 }

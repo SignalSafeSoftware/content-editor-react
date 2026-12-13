@@ -2,22 +2,26 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+function record(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+const metadata: unknown = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+if (!record(metadata) || !record(metadata.exports)) throw new Error('Explicit package exports are required.');
+const publicExports = metadata.exports;
 const root = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
     root,
     plugins: [react()],
     resolve: {
         dedupe: ['react', 'react-dom'],
-        alias: [
-            {
-                find: '@signalsafe/content-editor-react/styles.css',
-                replacement: path.join(root, 'src/content-editor.css'),
-            },
-            {
-                find: /^@signalsafe\/content-editor-react\/(.*)$/,
-                replacement: path.join(root, 'src/$1'),
-            },
-        ],
+        alias: Object.entries(publicExports).map(([specifier, target]) => {
+            const runtime = typeof target === 'string' ? target : record(target) && typeof target.import === 'string' ? target.import : undefined;
+            if (runtime === undefined) throw new Error(`Invalid export ${specifier}`);
+            const source = path.join(root, runtime.replace('./dist/', 'src/'));
+            const candidates = source.endsWith('.js') ? [source.slice(0, -3) + '.ts', source.slice(0, -3) + '.tsx'] : [source];
+            const replacement = candidates.find(candidate => existsSync(candidate));
+            if (!replacement) throw new Error(`Missing source for ${specifier}`);
+            return { find: '@signalsafe/content-editor-react' + specifier.slice(1), replacement };
+        }),
     },
     ssr: { noExternal: [/^@signalsafe\//] },
     test: {
@@ -27,15 +31,6 @@ export default defineConfig({
             exclude: [
                 '**/*.d.ts',
                 '**/*.test.*', '**/*.spec.*',
-                // Playwright-only fixtures and assertion helpers are test code, not showcase implementation.
-                'showcase/canvas-menu.ts', 'showcase/canvas-width.ts',
-                'showcase/component-guide-fixture.ts', 'showcase/component-guide-inspection.ts',
-                'showcase/component-picker.ts', 'showcase/compound-fixture.ts',
-                'showcase/control-icons.ts', 'showcase/editor-fixtures.ts',
-                'showcase/overlay-browser.ts', 'showcase/panels-menu.ts',
-                'showcase/reference-fixture.ts', 'showcase/site-menu.ts',
-                'showcase/text-contrast.ts', 'showcase/toolbar-geometry.ts',
-                'showcase/visual-test.ts', 'showcase/playwright.config.ts',
             ],
             reporter: ['text', 'json', 'json-summary', 'lcov'],
             thresholds: { statements: 90, branches: 90, functions: 100, lines: 95 },
@@ -43,7 +38,7 @@ export default defineConfig({
         css: { include: [/content-editor\.css/] },
         globals: true,
         include: ['tests/**/*.test.{ts,tsx,mjs}'],
-        setupFiles: ['tests/setup.ts'],
+        setupFiles: ['tests/support/setup.ts'],
         server: {
             deps: {
                 inline: ['@mdxeditor/editor'],

@@ -1,4 +1,12 @@
-# content-editor-react documentation
+# Package documentation
+
+- [Current package state](current-state-summary.md)
+- [Source ownership](architecture/source-ownership.md)
+- [Verification and artifact gates](verification.md)
+- [Evaluation and implementation reconciliation](evaluation.md)
+- [Historical receipts](history/pre-organization-current-state-summary.md)
+
+## Other guides
 
 - [Package usage and ownership](../README.md)
 - [Current state and verification](current-state-summary.md)
