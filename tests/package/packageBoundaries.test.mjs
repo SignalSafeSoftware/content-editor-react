@@ -35,3 +35,24 @@ it('detects nested static/dynamic host imports, source escapes and forwarding ex
         ]);
     } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+it('excludes type-only imports while retaining mixed, default, namespace, deferred and side-effect runtime imports', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'content-import-phases-'));
+    try {
+        const filename = path.join(root, 'phases.ts');
+        writeFileSync(filename, `
+            import type DefaultType from 'type-default';
+            import type * as TypeNamespace from 'type-namespace';
+            import type { NamedType } from 'type-named';
+            import { type First, type Second } from 'type-specifiers';
+            import { type First, value } from 'mixed';
+            import DefaultValue, { type NamedType } from 'default-and-types';
+            import * as Namespace from 'namespace';
+            import defer * as Deferred from 'deferred';
+            import 'side-effect';
+        `);
+        const graph = inspectSourceBoundaries(root);
+        expect(graph.violations).toEqual([]);
+        expect(graph.runtimeDependencies(filename)).toEqual(['mixed', 'default-and-types', 'namespace', 'deferred', 'side-effect']);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+});

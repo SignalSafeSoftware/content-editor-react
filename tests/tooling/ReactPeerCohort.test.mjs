@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 const execution = vi.hoisted(()=>({install:null}));
 vi.mock('node:child_process',()=>({execFileSync:(...args)=>execution.install(...args)}));
-import { qualifyReact19 } from '../../scripts/react19-peer-cohort.mjs';
+import { compareCodeUnits, qualifyReact19 } from '../../scripts/react19-peer-cohort.mjs';
 function write(root,filename,text) {mkdirSync(join(root,filename,'..'),{recursive:true});writeFileSync(join(root,filename),text);}
 it.each([
     { cli: false, runnerTemp: false },
@@ -45,4 +45,12 @@ it.each([
         expect(receipt.unrelatedGraphPreserved).toBe(true);expect(receipt.sourceTestsAndManifestsPreserved).toBe(true);
         expect(readFileSync(join(root,'node_modules/scheduler/package.json'),'utf8')).toBe(before);
     } finally {vi.unstubAllEnvs();execution.install=null;log.mockRestore();rmSync(root,{recursive:true,force:true});rmSync(runnerDirectory,{recursive:true,force:true});}
+});
+
+it('orders filenames and cohort keys by raw code units, preserving Unicode distinctions and equal values', () => {
+    const values = ['é', 'e\u0301', 'z', 'Z', '😀', '\uE000', 'a', 'a', '', 'node_modules/react-dom', 'node_modules/react'];
+    expect([...values].sort(compareCodeUnits)).toEqual(['', 'Z', 'a', 'a', 'e\u0301', 'node_modules/react', 'node_modules/react-dom', 'z', 'é', '😀', '\uE000']);
+    expect(compareCodeUnits('é', 'e\u0301')).toBe(1);
+    expect(compareCodeUnits('e\u0301', 'é')).toBe(-1);
+    expect(compareCodeUnits('unchanged', 'unchanged')).toBe(0);
 });

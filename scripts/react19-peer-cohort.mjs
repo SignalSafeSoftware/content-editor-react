@@ -6,6 +6,12 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
+/** Compare raw UTF-16 code units without locale collation or Unicode normalization. */
+export function compareCodeUnits(left, right) {
+    if (left < right) return -1;
+    if (left > right) return 1;
+    return 0;
+}
 export function qualifyReact19({root = process.cwd(), install = execFileSync} = {}) {
 root = realpathSync(root);
 const versions = { react: '19.3.1', 'react-dom': '19.3.1', scheduler: '0.28.0' };
@@ -13,8 +19,9 @@ const cohortRoot = realpathSync(mkdtempSync(join(process.env.RUNNER_TEMP ?? tmpd
 try {
 const files = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     const path = join(directory, entry.name);
-    return entry.isDirectory() ? files(path) : entry.isFile() ? [path] : [];
-}).sort();
+    if (entry.isDirectory()) return files(path);
+    return entry.isFile() ? [path] : [];
+}).sort(compareCodeUnits);
 const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
 const hashes = paths => paths.map(path => [path, digest(path)]);
 const inputs = () => hashes(['package.json', 'package-lock.json', ...['src','scripts','tests','showcase','assets'].flatMap(directory => files(join(root,directory)))].map(filename => resolve(root,filename)));
@@ -26,7 +33,7 @@ const originalScheduler = hashes(files(join(root,'node_modules/scheduler')));
 install('npm', ['install', '--prefix', cohortRoot, '--save-exact', '--ignore-scripts', '--strict-peer-deps', '--engine-strict',
     ...Object.entries(versions).map(([name, version]) => `${name}@${version}`)], { cwd: cohortRoot, stdio: 'inherit' });
 const lock = JSON.parse(readFileSync(join(cohortRoot, 'package-lock.json'), 'utf8'));
-assert.deepEqual(Object.keys(lock.packages).sort(), ['', ...Object.keys(versions).map(name => `node_modules/${name}`)].sort());
+assert.deepEqual(Object.keys(lock.packages).sort(compareCodeUnits), ['', ...Object.keys(versions).map(name => `node_modules/${name}`)].sort(compareCodeUnits));
 const peers = [];
 for (const [name, version] of Object.entries(versions)) {
     const source = join(cohortRoot, 'node_modules', name);

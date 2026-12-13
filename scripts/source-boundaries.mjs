@@ -29,7 +29,7 @@ export function inspectSourceBoundaries(root) {
             if (ts.isExportDeclaration(node) && node.moduleSpecifier) violations.push(`${path.relative(root, filename)}: forwarding export`);
             if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
                 const clause = node.importClause;
-                const runtime = !clause || (!clause.isTypeOnly && (Boolean(clause.name) || !clause.namedBindings || ts.isNamespaceImport(clause.namedBindings) || clause.namedBindings.elements.some(element => !element.isTypeOnly)));
+                const runtime = !clause || (clause.phaseModifier !== ts.SyntaxKind.TypeKeyword && (Boolean(clause.name) || !clause.namedBindings || ts.isNamespaceImport(clause.namedBindings) || clause.namedBindings.elements.some(element => !element.isTypeOnly)));
                 edges.push(dependency(filename, node.moduleSpecifier.text, runtime));
             }
             if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) edges.push(dependency(filename, node.arguments[0].text, true));

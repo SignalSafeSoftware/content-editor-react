@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, statSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +31,14 @@ it('writes only on explicit generation, checks deterministic output and rejects 
 it('provides explicit write and default check CLI modes without rewriting source on checks',async()=>{
  fixture.root=new URL('file://'+inputs()+'/');const script=fileURLToPath(new URL('../../scripts/canvas-themes.mjs',import.meta.url));
  process.argv=[process.execPath,script,'--write'];vi.resetModules();await import('../../scripts/canvas-themes.mjs');
+ const output=new URL('src/themes/canvas-themes.css',fixture.root);
+ const generated=readFileSync(output,'utf8');
+ expect(generated).toContain('@scope (.content-authoring-canvas[data-canvas-theme="Sandstone"]');
+ expect(generated).toContain('canvas-palette-Cyborg');
+ const timestamp=new Date('2000-01-01T00:00:00.000Z');utimesSync(output,timestamp,timestamp);
  process.argv=[process.execPath,script];vi.resetModules();await import('../../scripts/canvas-themes.mjs');
+ expect(readFileSync(output,'utf8')).toBe(generated);
+ expect(statSync(output).mtimeMs).toBe(timestamp.getTime());
  process.argv=[process.execPath];vi.resetModules();await import('../../scripts/canvas-themes.mjs');
+ expect(statSync(output).mtimeMs).toBe(timestamp.getTime());
 });
