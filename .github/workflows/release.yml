@@ -35,18 +35,7 @@ jobs:
               working-directory: release
               run: |
                   sha256sum --check release.sha256
-                  node --input-type=module <<'NODE'
-                  import assert from 'node:assert/strict';
-                  import { readFileSync, readdirSync } from 'node:fs';
-                  import { execFileSync } from 'node:child_process';
-                  const pkg = JSON.parse(readFileSync('../package.json', 'utf8'));
-                  const archive = `signalsafe-content-editor-react-${pkg.version}.tgz`;
-                  assert.equal(process.env.GITHUB_REF_NAME, `v${pkg.version}`);
-                  assert.deepEqual(readdirSync('.').sort(), ['release.sha256', archive].sort());
-                  const packed = JSON.parse(execFileSync('tar', ['-xOf', archive, 'package/package.json'], { encoding: 'utf8' }));
-                  assert.equal(packed.name, '@signalsafe/content-editor-react');
-                  assert.equal(packed.version, pkg.version);
-                  assert.equal(packed.repository.url, pkg.repository.url);
-                  NODE
+                  cd ..
+                  node scripts/release-artifact.mjs verify release
             - name: Publish verified archive with provenance
               run: npm publish ./release/*.tgz --access public --provenance --ignore-scripts
