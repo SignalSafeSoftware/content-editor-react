@@ -207,7 +207,7 @@ jobs:
                   if-no-files-found: error
                   retention-days: 7
     complete:
-        name: Required package completion
+        name: ${{ github.ref_type == 'tag' && 'Tag verification package scope' || 'Required package completion' }}
         if: ${{ always() && github.ref_type != 'tag' }}
         needs: [verify, react19, coverage, sonarcloud]
         runs-on: ubuntu-latest
