@@ -29,8 +29,8 @@ export function verifyArchive({ root, directory, refName }) {
     const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
     const archive = `signalsafe-content-editor-react-${pkg.version}.tgz`;
     assert.equal(refName, `v${pkg.version}`);
-    assert.deepEqual(readdirSync(directory).sort(), ['release.sha256', archive].sort());
-    const packed = JSON.parse(execFileSync('tar', ['-xOf', archive, 'package/package.json'], { cwd: directory, encoding: 'utf8' }));
+    assert.deepEqual(new Set(readdirSync(directory)), new Set(['release.sha256', archive]));
+    const packed = JSON.parse(execFileSync('/usr/bin/tar', ['-xOf', archive, 'package/package.json'], { cwd: directory, encoding: 'utf8', env: { ...process.env, PATH: '/usr/bin:/bin' } }));
     assert.equal(packed.name, '@signalsafe/content-editor-react');
     assert.equal(packed.version, pkg.version);
     assert.equal(packed.repository.url, pkg.repository.url);

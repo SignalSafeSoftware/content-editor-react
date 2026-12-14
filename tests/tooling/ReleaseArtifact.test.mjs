@@ -8,6 +8,17 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, expect, it, vi } from 'vitest';
 import { sealArchive, verifyArchive } from '../../scripts/release-artifact.mjs';
 
+vi.mock('node:child_process', async importOriginal => {
+    const actual = await importOriginal();
+    return { ...actual, execFileSync: (command, args, options) => {
+        if (args[0] === '-xOf') {
+            expect(command).toBe('/usr/bin/tar');
+            expect(options.env.PATH).toBe('/usr/bin:/bin');
+        }
+        return actual.execFileSync(command, args, options);
+    } };
+});
+
 const directories = [];
 const documentation = ['LICENSE', 'README.md', 'CHANGELOG.md', 'RELEASING.md', 'docs/current-state-summary.md'];
 afterEach(() => {
