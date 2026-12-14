@@ -1,0 +1,16 @@
+{
+  "reports": [
+    "coverage/lcov.info",
+    "coverage/sonar-policy.xml"
+  ],
+  "testHarnesses": {
+    "vitest.config.ts": "Existing Vitest-only harness owns the test environment, package source aliases, peer-aware coverage and test setup; already classified as Sonar test input."
+  },
+  "nonExecutable": {
+    "assets/public/jsoneditor/jsoneditor.min.js": "Generated minified third-party JSONEditor 9.10.0 distribution, retained under its upstream license; assets/public/jsoneditor/README.md records npm integrity and the unchanged JavaScript SHA256 is 66f6d2e34cce842cf44c60e19ba131f34b45bf516c92bd1c67ba9cc9f8d598f0.",
+    "src/blocks/bootstrap/interactive/contracts.ts": "Only exported TypeScript type aliases and type-query imports; existing build erases the module to an empty export with no executable statements.",
+    "src/blocks/bootstrap/renderers/contracts.ts": "Only exported TypeScript type aliases and type-query imports; existing build erases the module to an empty export with no executable statements.",
+    "src/contracts/types.gen.ts": "Generated canonical lesson-model declarations contain only TypeScript types; the existing build emits an empty export, with no runtime validators or values. Runtime generated validators remain covered.",
+    "src/document/contentModel.ts": "Type-only ContentBlock union and type-only model imports; existing build emits an empty export, with no executable statements."
+  }
+}

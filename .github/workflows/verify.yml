@@ -111,24 +111,7 @@ jobs:
             - name: Pack verified release
               run: |
                   npm pack --ignore-scripts --json > "$RUNNER_TEMP/packed.json"
-                  node --input-type=module <<'NODE'
-                  import assert from 'node:assert/strict';
-                  import { readFileSync, writeFileSync } from 'node:fs';
-                  import { createHash } from 'node:crypto';
-                  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-                  const [packed] = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/packed.json`, 'utf8'));
-                  assert.equal(packed.name, '@signalsafe/content-editor-react');
-                  assert.equal(packed.version, pkg.version);
-                  assert.equal(packed.filename, `signalsafe-content-editor-react-${pkg.version}.tgz`);
-                  assert.equal(pkg.repository.url, 'git+https://github.com/SignalSafeSoftware/content-editor-react.git');
-                  assert.equal(pkg.publishConfig.access, 'public');
-                  assert.equal(pkg.license, 'MIT');
-                  const paths = new Set(packed.files.map(file => file.path));
-                  for (const required of ['LICENSE', 'README.md', 'CHANGELOG.md', 'RELEASING.md', 'docs/current-state-summary.md']) assert.ok(paths.has(required), `Missing package documentation: ${required}`);
-                  if (process.env.GITHUB_REF_TYPE === 'tag') assert.equal(process.env.GITHUB_REF_NAME, `v${pkg.version}`);
-                  const digest = createHash('sha256').update(readFileSync(packed.filename)).digest('hex');
-                  writeFileSync('release.sha256', `${digest}  ${packed.filename}\n`);
-                  NODE
+                  node scripts/release-artifact.mjs seal "$RUNNER_TEMP/packed.json"
             - uses: actions/upload-artifact@v7
               if: github.ref_type == 'tag'
               with:
@@ -174,6 +157,18 @@ jobs:
                   test -s coverage/lcov.info
                   test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
                   test "$(cat coverage/revision.txt)" = "$GITHUB_SHA"
+            - uses: actions/setup-python@v7
+              with:
+                  python-version: '3.12'
+            - name: Cover and verify the shared completion policy
+              env:
+                  COVERAGE_FILE: ${{ runner.temp }}/sonar-policy.coverage
+              run: |
+                  python -m venv "$RUNNER_TEMP/sonar-policy"
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=.codex/skills/sonar-code-audit/scripts --omit='*/test_verify_sonar.py' -m unittest discover -s .codex/skills/sonar-code-audit/scripts -p test_verify_sonar.py
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-policy.xml
             - name: Authenticate to SonarCloud
               id: sonar-auth
               uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1
@@ -181,8 +176,50 @@ jobs:
                   project-key: SignalSafeSoftware_content-editor-react
                   export-env: false
             - name: Analyze source and combined coverage
+              id: sonar-scan
               uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
               env:
                   SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
               with:
-                  args: -Dsonar.qualitygate.wait=true
+                  args: -Dsonar.qualitygate.wait=true -Dsonar.scm.revision=${{ github.sha }}
+            - name: Require complete native and provider inventories
+              if: ${{ !cancelled() && steps.sonar-scan.outcome != 'skipped' }}
+              env:
+                  SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
+                  SONAR_READ_TOKEN: ${{ secrets.SONAR_READ_TOKEN }}
+                  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: |
+                  if [ -n "$PR_NUMBER" ]; then
+                      set -- --pull-request "$PR_NUMBER"
+                  else
+                      set -- --branch "$GITHUB_REF_NAME"
+                  fi
+                  "$RUNNER_TEMP/sonar-policy/bin/python" .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project SignalSafeSoftware_content-editor-react "$@" --default-branch "$DEFAULT_BRANCH" --revision "$(git rev-parse HEAD)"
+            - name: Preserve completion evidence
+              if: always()
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: sonar-verification-${{ github.sha }}
+                  path: |
+                      sonar-verification.json
+                      coverage
+                  if-no-files-found: error
+                  retention-days: 7
+    complete:
+        name: Required package completion
+        if: ${{ always() && github.ref_type != 'tag' }}
+        needs: [verify, react19, coverage, sonarcloud]
+        runs-on: ubuntu-latest
+        steps:
+            - name: Require trusted exact-revision analysis and all package checks
+              env:
+                  VERIFY_RESULT: ${{ needs.verify.result }}
+                  PEER_RESULT: ${{ needs.react19.result }}
+                  COVERAGE_RESULT: ${{ needs.coverage.result }}
+                  SONAR_RESULT: ${{ needs.sonarcloud.result }}
+              run: |
+                  test "$VERIFY_RESULT" = success
+                  test "$PEER_RESULT" = success
+                  test "$COVERAGE_RESULT" = success
+                  test "$SONAR_RESULT" = success
