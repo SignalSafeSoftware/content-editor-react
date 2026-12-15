@@ -33,6 +33,14 @@ must retain `applyPatches`; the showcase build must omit it while retaining its
 actual comparison API. This avoids relying on removed Rollup metadata without
 making an empty or unavailable export inventory count as proof.
 
+The showcase uses Vite 8's supported `build.cssMinify: 'esbuild'` setting with
+the directly locked CSS minifier. This preserves native Bootswatch custom-property
+values and alpha precision: Lightning CSS rewrites values such as
+`rgba(0, 0, 0, .175)` to `#0000002d`. The existing browser tests compare the complete
+palette and navbar geometry against the original local theme stylesheet across
+all ten themes, both site themes and six canvas widths. Keep those exact
+comparisons when changing the build toolchain.
+
 Theme inputs live under `assets/public`; `assets/theme-integrity.json` locks CSS content and its license. Ordinary build checks the generated scoped stylesheet and never writes tracked source. Intentional changes use `npm run themes:generate`, followed by `npm run themes:check`, build, unit and relevant theme browser tests. Review source integrity metadata and notices together. Bootstrap/Bootswatch assets and THEME-LICENSE both identify 5.3.8.
 
 `tests/browser/playwright.config.ts` discovers recursively. `npm run showcase:test` runs the browser suite. Existing Editor browser regressions (1–4), build, prepare and verify job names remain protected producers. The balanced shard selector and contrast checker require the actual scheduled cases to execute successfully; inventory discovery is not execution evidence. Keep both React 18/19 coverage producers and the combined per-file 100% coverage gate.
