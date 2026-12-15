@@ -8,7 +8,8 @@ const configuration = defineConfig({
     publicDir: fileURLToPath(new URL('../assets/public', import.meta.url)),
     plugins: [react()],
     resolve: { dedupe: ['react', 'react-dom'] },
-    build: { outDir: 'dist', emptyOutDir: true },
+    // Keep native Bootstrap custom-property values and alpha precision intact.
+    build: { outDir: 'dist', emptyOutDir: true, cssMinify: 'esbuild' },
 });
 
 export default configuration;

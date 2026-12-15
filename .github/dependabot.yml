@@ -11,6 +11,15 @@ updates:
           interval: weekly
       open-pull-requests-limit: 5
       groups:
+          compiler-and-lint:
+              patterns:
+                  - typescript
+                  - eslint
+                  - "@eslint/*"
+                  - "@babel/*"
+                  - eslint-plugin-react-hooks
+                  - oxlint
+                  - oxc-parser
           react:
               patterns:
                   - react

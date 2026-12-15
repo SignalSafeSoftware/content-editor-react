@@ -33,6 +33,10 @@ it('detects nested static/dynamic host imports, source escapes and forwarding ex
             'nested/invalid.ts: source escape ../../outside',
             'nested/invalid.ts: forwarding export',
         ]);
+        writeFileSync(path.join(root, 'nested/invalid.ts'), "export * from '../model'; const target = '../model'; import(target); import(1);");
+        expect(inspectSourceBoundaries(root).violations).toEqual(['nested/invalid.ts: forwarding export']);
+        writeFileSync(path.join(root, 'nested/invalid.ts'), 'export const broken = ;');
+        expect(() => inspectSourceBoundaries(root)).toThrow('Cannot inspect nested/invalid.ts');
     } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

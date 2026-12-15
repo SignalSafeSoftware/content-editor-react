@@ -26,7 +26,7 @@ jobs:
             - run: npm run build
             - run: npm run lint
             - run: npm test
-            - run: node node_modules/typescript/bin/tsc -p showcase/tsconfig.json
+            - run: npm exec --no -- tsc -p showcase/tsconfig.json
             - run: node node_modules/vite/bin/vite.js build --config showcase/vite.config.ts
             - run: node showcase/check-build.mjs
             - run: npm run showcase:contrast:check

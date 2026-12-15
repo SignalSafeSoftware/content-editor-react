@@ -32,7 +32,9 @@ export function checkPackage() {
         writeFileSync(path.join(destination, 'consumer.tsx'), `${imports}\nimport '${pkg.name}/styles.css';\nimport '${pkg.name}/JsonEditor.css';\nimport {createBootstrapBlock} from '${pkg.name}/bootstrapRegistry';\nimport {BootstrapBlockRenderer} from '${pkg.name}/BootstrapBlockRenderer';\nimport type {ContentWorkspaceTab} from '${pkg.name}/ContentAuthoringWorkspace';\nconst tab: ContentWorkspaceTab = 'Canvas';\nconsole.log(tab, <BootstrapBlockRenderer block={createBootstrapBlock('Text','packed-text')}/>);\n`);
         writeFileSync(path.join(destination, 'index.html'), '<html><head></head><body><script type="module" src="./consumer.tsx"></script></body></html>');
         writeFileSync(path.join(destination, 'tsconfig.json'), JSON.stringify({ compilerOptions: { strict: true, exactOptionalPropertyTypes: true, noEmit: true, jsx: 'react-jsx', module: 'ESNext', target: 'ES2022', moduleResolution: 'bundler', skipLibCheck: true, types: ['vite/client','node'] }, include: ['consumer.tsx'] }));
-        run(process.execPath, [path.join(destination, 'node_modules/typescript/bin/tsc'), '-p', destination]);
+        const compilerRoot = path.join(destination, 'node_modules/typescript');
+        const compiler = JSON.parse(readFileSync(path.join(compilerRoot, 'package.json'), 'utf8'));
+        run(process.execPath, [path.resolve(compilerRoot, compiler.bin.tsc), '-p', destination]);
         run(process.execPath, [path.join(destination, 'node_modules/vite/bin/vite.js'), 'build']);
         console.log(`Installed archive verified: ${modules.length} JavaScript/declaration subpaths and 2 CSS exports.`);
         return { name: archive.filename, modules: modules.length };

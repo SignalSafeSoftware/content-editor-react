@@ -12,7 +12,7 @@ const { values } = parseArgs({ options: { shard: { type: 'string' } } });
 assert(values.shard, 'A CI shard is required.');
 const { list, scheduled } = selectCIShard(discoverContrastMatrix({ fullSuite: true }), values.shard);
 const temporary = mkdtempSync(join(tmpdir(), 'editor-ci-shard-'));
-let status = 1;
+let status;
 try {
     const path = join(temporary, 'tests.txt');
     writeFileSync(path, list);
