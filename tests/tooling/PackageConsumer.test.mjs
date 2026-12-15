@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -17,6 +17,8 @@ vi.mock('node:child_process', () => ({ execFileSync: vi.fn((command, args, optio
         expect(pkg.dependencies['@signalsafe/content-editor-react']).toMatch(/^file:/);
         expect(entry.integrity).toBe('sha512-fixture');
         mkdirSync(path.join(options.cwd,'node_modules/@signalsafe/content-editor-react'),{recursive:true});
+        mkdirSync(path.join(options.cwd,'node_modules/typescript'),{recursive:true});
+        writeFileSync(path.join(options.cwd,'node_modules/typescript/package.json'), JSON.stringify({bin:{tsc:'compiler-cli.cjs'}}));
     }
     if(args.at(-1) === 'build') {
         const source = readFileSync(path.join(options.cwd,'consumer.tsx'),'utf8');
@@ -33,7 +35,7 @@ it('qualifies every declared export through an isolated normal install, strict c
     vi.spyOn(console,'log').mockImplementation(()=>{});
     const result=checkPackage();
     expect(result.modules).toBe(112);
-    expect(execution.commands.map(call=>call.args[0])).toEqual(['pack','ci',expect.stringContaining('/typescript/bin/tsc'),expect.stringContaining('/vite/bin/vite.js')]);
+    expect(execution.commands.map(call=>call.args[0])).toEqual(['pack','ci',expect.stringContaining('/typescript/compiler-cli.cjs'),expect.stringContaining('/vite/bin/vite.js')]);
     expect(execution.commands[1].args).toContain('--strict-peer-deps');
     expect(execution.commands[1].args).toContain('--engine-strict');
     expect(existsSync(execution.commands[1].options.cwd)).toBe(false);

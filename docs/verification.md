@@ -6,6 +6,33 @@ Run source types (`npm run typecheck`), strict test and browser fixture types (`
 
 The test tsconfig preserves source strictness, exact optional properties and unused checks. It disables declaration emission because tests are not published declaration authorities. Positive fixtures declare canonical required values; malformed JavaScript boundary fixtures remain explicit boundary tests.
 
+The TypeScript 7 CLI emits both JavaScript and declarations in one checked build;
+build tooling resolves its executable through the public package metadata rather
+than an unexported compiler subpath. Oxc's TypeScript parser owns the source import
+graph and rejects syntax errors before reporting boundaries. Runtime dependency
+traversal still distinguishes type-only, mixed, namespace, deferred and dynamic
+imports, and rejects forwarding exports and source escapes.
+
+`npm run lint` runs ESLint 10 and Oxlint. ESLint retains its recommended JavaScript
+checks, the React Hooks recommended-latest configuration and forwarding-export
+guard. Babel parses TypeScript/JSX syntax for those syntax-based checks; it does
+not supply TypeScript semantic rules. The explicit native configuration in
+`.oxlintrc.json` retains all 31 active JSX accessibility rules and the TypeScript
+recommended checks with their previous options. Oxlint's TypeScript-aware core
+rules own unused variables, unused expressions and array constructors; the native
+TypeScript plugin owns the other TypeScript checks. Existing TypeScript compiler
+responsibilities and generated/vendor ownership remain unchanged. The compiler
+and lint dependencies form one Dependabot group so future major updates are
+qualified together. Policy regressions exercise invalid accessibility, explicit
+`any`, unused variables, conditional Hooks and forwarding exports through the
+actual configured tools.
+
+The Vite 8 browser-boundary regression checks the actual rendered dependency
+code and exports. A control build that preserves the dependency's public exports
+must retain `applyPatches`; the showcase build must omit it while retaining its
+actual comparison API. This avoids relying on removed Rollup metadata without
+making an empty or unavailable export inventory count as proof.
+
 Theme inputs live under `assets/public`; `assets/theme-integrity.json` locks CSS content and its license. Ordinary build checks the generated scoped stylesheet and never writes tracked source. Intentional changes use `npm run themes:generate`, followed by `npm run themes:check`, build, unit and relevant theme browser tests. Review source integrity metadata and notices together. Bootstrap/Bootswatch assets and THEME-LICENSE both identify 5.3.8.
 
 `tests/browser/playwright.config.ts` discovers recursively. `npm run showcase:test` runs the browser suite. Existing Editor browser regressions (1–4), build, prepare and verify job names remain protected producers. The balanced shard selector and contrast checker require the actual scheduled cases to execute successfully; inventory discovery is not execution evidence. Keep both React 18/19 coverage producers and the combined per-file 100% coverage gate.

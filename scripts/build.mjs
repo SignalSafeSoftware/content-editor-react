@@ -5,17 +5,18 @@ import { createRequire } from "node:module";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const output = path.join(root, "dist");
 const FILE_CONCURRENCY = 8;
+const compilerPackage = require.resolve("typescript/package.json");
+const compiler = JSON.parse(await readFile(compilerPackage, "utf8"));
 await generateCanvasThemes({ root, check: true });
 await rm(output, { recursive: true, force: true });
 execFileSync(
     process.execPath,
     [
-        require.resolve("typescript/bin/tsc"),
+        path.resolve(path.dirname(compilerPackage), compiler.bin.tsc),
         "-p",
         path.join(root, "tsconfig.json"),
     ],
@@ -62,19 +63,10 @@ await mapFiles(entries, async ({ input, relative, directory }) => {
     } else {
         await mkdir(path.dirname(destination), { recursive: true });
         if (/\.tsx?$/.test(relative) && !relative.endsWith(".d.ts")) {
-            const source = await readFile(input, "utf8");
-            const result = ts.transpileModule(source, {
-                fileName: input,
-                compilerOptions: {
-                    target: ts.ScriptTarget.ES2022,
-                    module: ts.ModuleKind.ESNext,
-                    jsx: ts.JsxEmit.ReactJSX,
-                    isolatedModules: true,
-                },
-            });
+            const javascript = destination.replace(/\.tsx?$/, ".js");
             await writeFile(
-                destination.replace(/\.tsx?$/, ".js"),
-                extension(result.outputText),
+                javascript,
+                extension(await readFile(javascript, "utf8")),
             );
             const declaration = destination.replace(/\.tsx?$/, ".d.ts");
             await writeFile(

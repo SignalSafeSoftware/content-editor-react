@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import ts from 'typescript';
+import { parseSync, Visitor } from 'oxc-parser';
 
 /** Resolve and inspect every nested module; type-only imports do not enter runtime closures. */
 export function inspectSourceBoundaries(root) {
@@ -24,18 +24,22 @@ export function inspectSourceBoundaries(root) {
         return { specifier, runtime, resolved };
     }
     for (const [filename, edges] of sources) {
-        const source = ts.createSourceFile(filename, readFileSync(filename, 'utf8'), ts.ScriptTarget.Latest, true);
-        function inspect(node) {
-            if (ts.isExportDeclaration(node) && node.moduleSpecifier) violations.push(`${path.relative(root, filename)}: forwarding export`);
-            if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
-                const clause = node.importClause;
-                const runtime = !clause || (clause.phaseModifier !== ts.SyntaxKind.TypeKeyword && (Boolean(clause.name) || !clause.namedBindings || ts.isNamespaceImport(clause.namedBindings) || clause.namedBindings.elements.some(element => !element.isTypeOnly)));
-                edges.push(dependency(filename, node.moduleSpecifier.text, runtime));
-            }
-            if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) edges.push(dependency(filename, node.arguments[0].text, true));
-            ts.forEachChild(node, inspect);
-        }
-        inspect(source);
+        const source = parseSync(filename, readFileSync(filename, 'utf8'));
+        if (source.errors.length) throw new SyntaxError(`Cannot inspect ${path.relative(root, filename)}: ${source.errors[0].message}`);
+        const forward = node => {
+            if (node.source) violations.push(`${path.relative(root, filename)}: forwarding export`);
+        };
+        new Visitor({
+            ExportAllDeclaration: forward,
+            ExportNamedDeclaration: forward,
+            ImportDeclaration(node) {
+                const runtime = node.importKind !== 'type' && (node.specifiers.length === 0 || node.specifiers.some(specifier => specifier.type !== 'ImportSpecifier' || specifier.importKind !== 'type'));
+                edges.push(dependency(filename, node.source.value, runtime));
+            },
+            ImportExpression(node) {
+                if (node.source.type === 'Literal' && typeof node.source.value === 'string') edges.push(dependency(filename, node.source.value, true));
+            },
+        }).visit(source.program);
     }
     function runtimeDependencies(entry, visited = new Set()) {
         if (visited.has(entry)) return [];
