@@ -1,0 +1,47 @@
+{
+    "schemaVersion": 1,
+    "repository": "SignalSafeSoftware/content-editor-react",
+    "publishers": [
+        {
+            "registry": "npm",
+            "package": "@signalsafe/content-editor-react",
+            "owner": "SignalSafeSoftware",
+            "repository": "content-editor-react",
+            "workflow": "release.yml",
+            "environment": null,
+            "permissions": [
+                "createPackage",
+                "createStagedPackage"
+            ]
+        }
+    ],
+    "workflowPolicy": {
+        "sourceGateJob": "publishing-policy",
+        "inventoryGateJob": "publishing-inventory",
+        "workflows": [
+            "release.yml"
+        ],
+        "publishers": [
+            {
+                "registry": "npm",
+                "package": "@signalsafe/content-editor-react",
+                "manifest": "package.json",
+                "workflow": "release.yml",
+                "job": "publish"
+            }
+        ],
+        "completionJobs": {
+            "verify.yml": [
+                "verify"
+            ]
+        },
+        "nonPublishingOidcJobs": {
+            "pages.yml": [
+                "deploy"
+            ],
+            "verify.yml": [
+                "sonarcloud"
+            ]
+        }
+    }
+}

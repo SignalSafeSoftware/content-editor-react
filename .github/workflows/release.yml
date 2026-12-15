@@ -9,9 +9,16 @@ concurrency:
     cancel-in-progress: false
 jobs:
     verify:
+        permissions:
+            contents: read
+            id-token: write
         uses: ./.github/workflows/verify.yml
     publish:
-        needs: verify
+        if: (success()) && needs.publishing-policy.result == 'success' && needs.publishing-inventory.result == 'success'
+        needs:
+            - verify
+            - publishing-policy
+            - publishing-inventory
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
@@ -32,18 +39,61 @@ jobs:
               working-directory: release
               run: |
                   sha256sum --check release.sha256
-                  node --input-type=module <<'NODE'
-                  import assert from 'node:assert/strict';
-                  import { readFileSync, readdirSync } from 'node:fs';
-                  import { execFileSync } from 'node:child_process';
-                  const pkg = JSON.parse(readFileSync('../package.json', 'utf8'));
-                  const archive = `signalsafe-content-editor-react-${pkg.version}.tgz`;
-                  assert.equal(process.env.GITHUB_REF_NAME, `v${pkg.version}`);
-                  assert.deepEqual(readdirSync('.').sort(), ['release.sha256', archive].sort());
-                  const packed = JSON.parse(execFileSync('tar', ['-xOf', archive, 'package/package.json'], { encoding: 'utf8' }));
-                  assert.equal(packed.name, '@signalsafe/content-editor-react');
-                  assert.equal(packed.version, pkg.version);
-                  assert.equal(packed.repository.url, pkg.repository.url);
-                  NODE
+                  cd ..
+                  node scripts/release-artifact.mjs verify release
             - name: Publish verified archive with provenance
               run: npm publish ./release/*.tgz --access public --provenance --ignore-scripts
+
+    publishing-policy:
+        name: OIDC publishing source policy
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        defaults:
+            run:
+                working-directory: ${{ github.workspace }}
+                shell: bash
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: >-
+                  python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Enforce OIDC publication source policy
+              working-directory: ${{ github.workspace }}
+              run: python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --policy .github/publishing-policy.json
+                  --repository '${{ github.repository }}'
+            - name: Validate observed publisher configuration (snapshot only)
+              working-directory: ${{ github.workspace }}
+              run: python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}' --configuration-only
+    publishing-inventory:
+        name: Fresh reviewed publisher inventory
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        defaults:
+            run:
+                working-directory: ${{ github.workspace }}
+                shell: bash
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: >-
+                  python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Require fresh complete publisher inventory
+              working-directory: ${{ github.workspace }}
+              run: python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}'
+        needs:
+            - publishing-policy
+        if: ${{ !cancelled() && needs.publishing-policy.result == 'success' }}

@@ -204,6 +204,16 @@ browser cases. Sonar analysis runs in CI after both peer reports are combined;
 the scanner imports that LCOV report only after verifying its source revision.
 Automatic Sonar analysis cannot import external coverage reports and must remain
 disabled for this project.
+The required completion job also checks every eligible executable file against
+the native reports, then verifies exact-revision Sonar code findings, hotspot
+review, raw overall/new uncovered counts and dependency risks. Missing evidence
+fails completion. The shared Python verifier is source-indexed and requires 100%
+line and branch coverage itself. Release archive identity guards are maintained
+in `scripts/release-artifact.mjs` and exercised by the tooling suite.
+
+Tag workflows retain their existing verification and publication sequence; the
+non-tag completion check qualifies the source revision. A tag-only verification
+run does not independently establish a fresh Sonar analysis.
 
 Pushes to `main`, pull requests and manual runs enforce strict types, lint, the
 unchanged coverage thresholds, the package build, showcase assets and reference
