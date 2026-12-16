@@ -45,7 +45,7 @@ export function usePageEditor(example: PageEditorSeed, sessions: PageEditorSessi
     const preferredWidth = preferences?.width === null ? 'fluid' : String(preferences?.width);
     const viewport = preferences ? preferredWidth : localViewport;
     const setViewport = (value: string) => { if (preferences) {preferences.setWidth(value === 'fluid' ? null : Number(value));} else {setLocalViewport(value);} };
-    const [previewing, setPreview] = useState(false);
+    const [previewing, setPreviewing] = useState(false);
     const preview = previewing || readOnly;
     const [error, setError] = useState('');
     const [inlineId, setInlineId] = useState('');
@@ -166,7 +166,7 @@ export function usePageEditor(example: PageEditorSeed, sessions: PageEditorSessi
         else {setError(`This component needs a compatible owner and must fit within ${MAX_COMPONENTS} components.`);}
     };
     const relocate = (owner: string, id = selectedId) => { const next = relocateComponent(blocks, id, owner); if (next) {commit(next, id, 'Component moved', { focus: 'outline' });} else {setError('That destination would create an invalid component relationship.');} };
-    const setMode = (value: boolean) => { onCanvasRequest?.(); setPreview(value); setInlineId(''); setAddOpen(false); setError(''); setRevision(current => current + 1); };
+    const setMode = (value: boolean) => { onCanvasRequest?.(); setPreviewing(value); setInlineId(''); setAddOpen(false); setError(''); setRevision(current => current + 1); };
     const shortcut = (event: KeyboardEvent<HTMLElement>) => {
         if (preview || addOpen) {return;}
         const command = contentHistoryCommand(event, event.target); if (!command) {return;}
@@ -207,7 +207,7 @@ export function usePageEditor(example: PageEditorSeed, sessions: PageEditorSessi
         const restored = {document: checkpoint.draft.document, ...checkpoint.draft.selection};
         setCancelRevision(value => value + 1);
         rememberSelection(); history.change(restored, 'Draft restored');
-        setSelection(checkpoint.draft.selection); setPreview(false); setInlineId(''); setAddOpen(false); setCollapsed(new Set()); setRevision(value => value + 1);
+        setSelection(checkpoint.draft.selection); setPreviewing(false); setInlineId(''); setAddOpen(false); setCollapsed(new Set()); setRevision(value => value + 1);
         const result = persistence.save(restored.document, checkpoint.draft.selection);
         setError(result.kind === 'saved' ? '' : 'The draft was restored, but could not be saved in this browser.');
         setAnnouncement('Returned to the last saved draft.'); onCanvasRequest?.();
