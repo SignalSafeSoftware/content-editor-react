@@ -19,6 +19,12 @@ selection/expansion state, subtree insertion/copy/removal/reordering helpers, an
 It has no dependency on the lesson editor, simulator packages, application APIs or an
 editor-shell package.
 
+## Complete page workspace
+
+Use `ContentPageEditor` to embed the full workspace shown in the demo, including
+its element tree, canvas, properties and history. See the [host integration guide](docs/content-page-editor.md).
+The demo itself consumes this package-owned editor; it has no parallel workspace.
+
 ## Embed and configure
 
 Use `createComponentPolicy` from `componentPolicy` to select the supported component types

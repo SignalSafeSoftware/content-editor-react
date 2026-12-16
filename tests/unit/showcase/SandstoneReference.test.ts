@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contentDocumentSchema, createContentDocument } from "../../../showcase/src/document/contentDocument";
+import { contentDocumentSchema, createContentDocument } from "../../../src/page-editor/contentDocument";
 import { SANDSTONE_EXAMPLE } from "../../../showcase/src/examples/sandstoneExample";
 import { EDITOR_THEMES } from "../../../src/appearance/editorThemes";
 import { duplicateBlocks, removeBlockFamily } from "../../../src/document/commands/authoringActions";

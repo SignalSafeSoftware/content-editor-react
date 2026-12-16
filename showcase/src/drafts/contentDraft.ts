@@ -1,7 +1,7 @@
 import { sanitizeBootstrapHtml } from '@signalsafe/content-editor-react/BootstrapInlineText';
 import { EDITOR_THEMES } from '@signalsafe/content-editor-react/editorThemes';
 import { z } from 'zod';
-import { contentDocumentSchema, type ContentDocument } from '../document/contentDocument';
+import { contentDocumentSchema, type ContentDocument } from '../../../src/page-editor/contentDocument';
 import type { BootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
 
 const STORAGE_PREFIX = 'signalsafe.content-editor.v1';

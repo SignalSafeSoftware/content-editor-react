@@ -4,11 +4,11 @@ import { Modal } from 'react-bootstrap';
 import { EditorTemplateMenu } from '@signalsafe/content-editor-react/EditorTemplateMenu';
 import { EditorWorkflowActions } from '@signalsafe/content-editor-react/EditorWorkflowActions';
 import { ComponentPickerIcon } from '@signalsafe/content-editor-react/ComponentPickerIcon';
-import { contentDocumentSchema, MAX_PAGES } from '../document/contentDocument';
+import { contentDocumentSchema, MAX_PAGES } from '../../../src/page-editor/contentDocument';
 import { createPageTemplate, PAGE_TEMPLATES } from './pageTemplates';
-import type { ShowcaseEditor } from '../editor/useShowcaseEditor';
+import type { PageEditorState } from '../../../src/page-editor/usePageEditor';
 
-export function PageSwitcher({ editor }: Readonly<{ editor: ShowcaseEditor }>) {
+export function PageSwitcher({ editor }: Readonly<{ editor: PageEditorState }>) {
     const commit = useCommitInspectorDrafts();
     if (editor.document.pages.length < 2) return null;
     return <label className="d-inline-flex align-items-center gap-2">Current page{' '}
@@ -22,7 +22,7 @@ export function PageSwitcher({ editor }: Readonly<{ editor: ShowcaseEditor }>) {
     </label>;
 }
 
-export function PageTemplateMenu({editor, onCanvas}: Readonly<{editor: ShowcaseEditor; onCanvas: () => void}>) {
+export function PageTemplateMenu({editor, onCanvas}: Readonly<{editor: PageEditorState; onCanvas: () => void}>) {
     return !editor.preview && <EditorTemplateMenu items={PAGE_TEMPLATES.map(template => ({
         id:template.id, label:template.label, icon:<ComponentPickerIcon type={template.icon} />,
         disabled:editor.document.pages.length >= MAX_PAGES,
@@ -32,7 +32,7 @@ export function PageTemplateMenu({editor, onCanvas}: Readonly<{editor: ShowcaseE
         },
     }))} />;
 }
-export function PageWorkflowActions({editor, onCanvas, pendingSource}: Readonly<{editor: ShowcaseEditor; onCanvas: () => void; pendingSource: boolean}>) {
+export function PageWorkflowActions({editor, onCanvas, pendingSource}: Readonly<{editor: PageEditorState; onCanvas: () => void; pendingSource: boolean}>) {
     const [review, setReview] = useState(false);
     const titleId = useId();
     const valid = !review || contentDocumentSchema.safeParse(editor.document).success;

@@ -1,7 +1,7 @@
-import { EditorContainerFields } from '@signalsafe/content-editor-react/EditorContainerFields';
-import type { ShowcaseEditor } from '../editor/useShowcaseEditor';
+import { EditorContainerFields } from '../editor/inspector/EditorContainerFields';
+import type { PageEditorState } from './usePageEditor';
 
-export function PageProperties({ editor }: Readonly<{ editor: ShowcaseEditor }>) {
+export function PageEditorProperties({ editor }: Readonly<{ editor: PageEditorState }>) {
     const { page, preview, pageRef } = editor;
     return <fieldset className="page-properties editor-panel-fields border-0 m-0" aria-label="Page settings">
         <legend className="h6">Page</legend>

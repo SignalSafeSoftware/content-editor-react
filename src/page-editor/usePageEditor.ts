@@ -1,35 +1,35 @@
-import { useCanvasTheme } from '@signalsafe/content-editor-react/CanvasTheme';
-import { isBootstrapInlineTextBlock } from '@signalsafe/content-editor-react/BootstrapInlineCanvasEditor';
-import { useCanvasSelectionScroll } from '@signalsafe/content-editor-react/useCanvasSelectionScroll';
-import { findOutlineElement } from '@signalsafe/content-editor-react/collectionNavigation';
-import { loadContentDraft, loadContentCheckpoint, saveContentCheckpoint, saveContentDraft } from '../drafts/contentDraft';
-import { useContentDraft } from '../drafts/useContentDraft';
-import { contentDocumentSchema, createContentDocument, type ContentDocument, type ContentPage } from '../document/contentDocument';
+import { useCanvasTheme } from '../appearance/CanvasTheme';
+import { isBootstrapInlineTextBlock } from '../rich-text/BootstrapInlineCanvasEditor';
+import { useCanvasSelectionScroll } from '../editor/canvas/useCanvasSelectionScroll';
+import { findOutlineElement } from '../editor/outline/collectionNavigation';
+import { useContentDraft } from './usePageEditorDraft';
+import { contentDocumentSchema, createContentDocument, type ContentDocument, type ContentPage } from './contentDocument';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { useContentHistory, type ContentHistoryState } from '@signalsafe/content-editor-react/useContentHistory';
-import { contentEditingCommand, contentHistoryCommand, isContentEditingTarget } from '@signalsafe/content-editor-react/contentEditingCommands';
-import { blockFamily, duplicateBlockFamily, removeBlockFamily, reorderBlocks } from '@signalsafe/content-editor-react/authoringActions';
-import { orderedSlideBlocks, layoutAncestorIds } from '@signalsafe/content-editor-react/layout';
-import type { ContentBlock } from '@signalsafe/content-editor-react/contentModel';
-import type { BootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
+import { useContentHistory, type ContentHistoryState } from '../editor/history/useContentHistory';
+import { contentEditingCommand, contentHistoryCommand, isContentEditingTarget } from '../document/commands/contentEditingCommands';
+import { blockFamily, duplicateBlockFamily, removeBlockFamily, reorderBlocks } from '../document/commands/authoringActions';
+import { orderedSlideBlocks, layoutAncestorIds } from '../document/tree/layout';
+import type { ContentBlock } from '../document/contentModel';
+import type { BootstrapBlock } from '../blocks/bootstrap/bootstrapRegistry';
 import { addComponent, canonicalBlocks, MAX_COMPONENTS, relocateComponent, selectionPath } from './composition';
-import { patchBlocks, type Example } from './catalog';
+import { patchBlocks } from './pageEditorBlocks';
+import type { PageEditorSeed, PageEditorPersistence } from './pageEditorPersistence';
 
 type Selection = Readonly<{ activePageId: string; selectedId: string }>;
 type Snapshot = Selection & Readonly<{ document: ContentDocument }>;
-export type ShowcaseSessions = Map<string, Readonly<{ history: ContentHistoryState<Snapshot>; selection: Selection }>>;
+export type PageEditorSessions = Map<string, Readonly<{ history: ContentHistoryState<Snapshot>; selection: Selection }>>;
 type FocusTarget = Readonly<{ id: string | undefined; target: 'outline' | 'canvas' | 'inspector' | 'page' }>;
 const sameSnapshot = (left: Snapshot, right: Snapshot) => JSON.stringify(left) === JSON.stringify(right);
-export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, onCanvasRequest?: () => void) {
-    const initial = useMemo(() => ({ document: createContentDocument(example.create()), activePageId: 'page-1', selectedId: '' }), [example]);
-    const [loadedDraft] = useState(() => loadContentDraft(example.id));
-    const [checkpoint, setCheckpoint] = useState(() => loadContentCheckpoint(example.id));
+export function usePageEditor(example: PageEditorSeed, sessions: PageEditorSessions, onCanvasRequest?: () => void, persistence?: PageEditorPersistence, readOnly = false, validateDocument?: (document: ContentDocument) => boolean) {
+    const initial = useMemo(() => ({ document: example.document ?? createContentDocument(example.create?.() ?? []), activePageId: 'page-1', selectedId: '' }), [example]);
+    const [loadedDraft] = useState(() => persistence?.load() ?? { kind: 'empty' as const });
+    const [checkpoint, setCheckpoint] = useState(() => persistence?.loadCheckpoint() ?? { kind: 'empty' as const });
     const starting = useMemo(() => loadedDraft.kind === 'saved' ? { document: loadedDraft.draft.document, ...loadedDraft.draft.selection } : initial, [initial, loadedDraft]);
     const history = useContentHistory(starting, sameSnapshot, sessions.get(example.id)?.history);
     const [selection, setSelection] = useState<Selection>(() => sessions.get(example.id)?.selection ?? { activePageId: starting.activePageId, selectedId: starting.selectedId });
     useEffect(() => { sessions.set(example.id, { history: history.state, selection }); }, [example.id, history.state, selection, sessions]);
     const document = history.value.document;
-    const draft = useContentDraft(example.id, document, selection, loadedDraft);
+    const draft = useContentDraft(document, selection, loadedDraft, persistence);
     const page = document.pages.find(item => item.id === selection.activePageId) ?? document.pages[0];
     if (!page) {throw new Error('The selected content page must exist.');}
     const activePageId = page.id;
@@ -45,7 +45,8 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
     const preferredWidth = preferences?.width === null ? 'fluid' : String(preferences?.width);
     const viewport = preferences ? preferredWidth : localViewport;
     const setViewport = (value: string) => { if (preferences) {preferences.setWidth(value === 'fluid' ? null : Number(value));} else {setLocalViewport(value);} };
-    const [preview, setPreview] = useState(false);
+    const [previewing, setPreviewing] = useState(false);
+    const preview = previewing || readOnly;
     const [error, setError] = useState('');
     const [inlineId, setInlineId] = useState('');
     const pendingFocus = useRef<FocusTarget | null>(null);
@@ -94,7 +95,9 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
         if (JSON.stringify(next) === JSON.stringify(blocks)) {return false;}
         if (!next.some(block => block.props.id === id)) {id = '';}
         rememberSelection(options.beforeId ?? selectedId);
-        history.change({ ...history.value, document: { ...document, pages: document.pages.map(item => item.id === page.id ? { ...page, blocks: next } : item) }, activePageId, selectedId: id }, label, options.group);
+        const nextDocument = { ...document, pages: document.pages.map(item => item.id === page.id ? { ...page, blocks: next } : item) };
+        if (validateDocument && !validateDocument(nextDocument)) { setError('This content exceeds the host document limits.'); return false; }
+        history.change({ ...history.value, document: nextDocument, activePageId, selectedId: id }, label, options.group);
         setSelection({ activePageId, selectedId: id });
         reveal(id, next); if (!options.keepInline) {setInlineId('');} setError(''); setAnnouncement(label);
         if (options.focus) {requestFocus({ id, target: options.focus });}
@@ -163,7 +166,7 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
         else {setError(`This component needs a compatible owner and must fit within ${MAX_COMPONENTS} components.`);}
     };
     const relocate = (owner: string, id = selectedId) => { const next = relocateComponent(blocks, id, owner); if (next) {commit(next, id, 'Component moved', { focus: 'outline' });} else {setError('That destination would create an invalid component relationship.');} };
-    const setMode = (value: boolean) => { onCanvasRequest?.(); setPreview(value); setInlineId(''); setAddOpen(false); setError(''); setRevision(current => current + 1); };
+    const setMode = (value: boolean) => { onCanvasRequest?.(); setPreviewing(value); setInlineId(''); setAddOpen(false); setError(''); setRevision(current => current + 1); };
     const shortcut = (event: KeyboardEvent<HTMLElement>) => {
         if (preview || addOpen) {return;}
         const command = contentHistoryCommand(event, event.target); if (!command) {return;}
@@ -177,7 +180,7 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
     const changeDocument = (next: ContentDocument, label: string, id = activePageId, group?: string) => {
         if (preview) {return false;}
         const result = contentDocumentSchema.safeParse(next);
-        if (!result.success) { setError('Use at least one page with unique IDs and valid page content and layout.'); return false; }
+        if (!result.success || (validateDocument && !validateDocument(result.data))) { setError('Use at least one page with unique IDs and valid page content and layout.'); return false; }
         if (JSON.stringify(result.data) === JSON.stringify(document)) {return false;}
         const active = result.data.pages.find(item => item.id === id) ?? result.data.pages[0];
         rememberSelection();
@@ -192,18 +195,20 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
     const openAdd = (id: string) => { if (preview) {return;} onCanvasRequest?.(); if (id !== activePageId) {selectPage(id);} setError(''); setAddOpen(true); };
     const canCancel = useMemo(() => draft.status.kind !== 'invalid' && checkpoint.kind === 'saved' && JSON.stringify(checkpoint.draft.document) !== JSON.stringify(document), [checkpoint, document, draft.status.kind]);
     const saveDraft = () => {
+        if (!persistence) return;
         if (draft.status.kind === 'invalid') { setError('Replace or recover the invalid saved draft before saving a checkpoint.'); return; }
-        const result = saveContentCheckpoint(example.id, document, {activePageId, selectedId});
+        const result = persistence.checkpoint(document, {activePageId, selectedId});
         if (result.kind !== 'saved') { setError('Could not save the draft checkpoint. Your previous checkpoint was kept.'); return; }
-        setCheckpoint(loadContentCheckpoint(example.id)); draft.retry(); setError(''); setAnnouncement('Draft saved.');
+        setCheckpoint(persistence.loadCheckpoint()); draft.retry(); setError(''); setAnnouncement('Draft saved.');
     };
     const cancelChanges = (pendingSource = false) => {
+        if (!persistence) return;
         if (draft.status.kind === 'invalid' || (!canCancel && !pendingSource) || checkpoint.kind !== 'saved' || !window.confirm('Restore the last saved draft? Changes since Save draft will be discarded.')) {return;}
         const restored = {document: checkpoint.draft.document, ...checkpoint.draft.selection};
         setCancelRevision(value => value + 1);
         rememberSelection(); history.change(restored, 'Draft restored');
-        setSelection(checkpoint.draft.selection); setPreview(false); setInlineId(''); setAddOpen(false); setCollapsed(new Set()); setRevision(value => value + 1);
-        const result = saveContentDraft(example.id, restored.document, checkpoint.draft.selection);
+        setSelection(checkpoint.draft.selection); setPreviewing(false); setInlineId(''); setAddOpen(false); setCollapsed(new Set()); setRevision(value => value + 1);
+        const result = persistence.save(restored.document, checkpoint.draft.selection);
         setError(result.kind === 'saved' ? '' : 'The draft was restored, but could not be saved in this browser.');
         setAnnouncement('Returned to the last saved draft.'); onCanvasRequest?.();
     };
@@ -212,4 +217,4 @@ export function useShowcaseEditor(example: Example, sessions: ShowcaseSessions, 
         blocks, selectedId, selected, history, addOpen, setAddOpen, collapsed, announcement, revision, viewport, setViewport, preview, setMode, error, setError, inlineId,
         outlineRef, canvasRef, inspectorRef, pageRef, commit, select, travel, ordered, path, visible, toggleBranch, siblingIndex, siblingCount: siblings.length, move, moveBy, remove, duplicate, changeProperties, openText, closeText, edit, selectionKey, add, relocate, shortcut };
 }
-export type ShowcaseEditor = ReturnType<typeof useShowcaseEditor>;
+export type PageEditorState = ReturnType<typeof usePageEditor>;

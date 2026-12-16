@@ -2,9 +2,10 @@ import { createBootstrapBlock } from '@signalsafe/content-editor-react/bootstrap
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { App } from "../../../showcase/src/app/App";
-import { contentDocumentSchema, createContentDocument } from "../../../showcase/src/document/contentDocument";
+import { contentDocumentSchema, createContentDocument } from "../../../src/page-editor/contentDocument";
 import { loadContentDraft, saveContentDraft } from "../../../showcase/src/drafts/contentDraft";
-import { EXAMPLES, validTree } from "../../../showcase/src/editor/catalog";
+import { EXAMPLES } from '../../../showcase/src/editor/catalog';
+import { validTree } from '../../../src/page-editor/pageEditorBlocks';
 import { SANDSTONE_EXAMPLE } from "../../../showcase/src/examples/sandstoneExample";
 vi.mock('@signalsafe/content-editor-react/MarkdownEditor', () => ({ MarkdownEditor: () => null }));
 afterEach(() => { cleanup(); localStorage.clear(); });

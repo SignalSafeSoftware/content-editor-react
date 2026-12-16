@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { ExampleEditor } from "../../../showcase/src/app/App";
 import { loadEditorPreferences, saveEditorPreferences } from "../../../showcase/src/drafts/contentDraft";
 import { CATEGORIES, EXAMPLES } from "../../../showcase/src/editor/catalog";
-import type { ShowcaseSessions } from "../../../showcase/src/editor/useShowcaseEditor";
+import type { PageEditorSessions } from "../../../src/page-editor/usePageEditor";
 export function ShowcaseEditorHost() {
-    const [sessions] = useState<ShowcaseSessions>(() => new Map());
+    const [sessions] = useState<PageEditorSessions>(() => new Map());
     const [preferences] = useState(loadEditorPreferences);
     const [theme, setTheme] = useState(preferences.theme);
     useEffect(() => {

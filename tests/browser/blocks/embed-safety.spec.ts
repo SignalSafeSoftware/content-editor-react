@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createContentPage } from "../../../showcase/src/document/contentDocument";
+import { createContentPage } from "../../../src/page-editor/contentDocument";
 import { createBootstrapBlock } from "../../../src/blocks/bootstrap/bootstrapRegistry";
 
 test('an empty embed uses a static placeholder without browser diagnostics', async ({ page }) => {

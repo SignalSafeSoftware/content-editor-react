@@ -1,6 +1,4 @@
-import { createBootstrapBlock, isBootstrapBlock, type BootstrapBlock, type BootstrapBlockType, type BootstrapPropertyValue } from '@signalsafe/content-editor-react/bootstrapRegistry';
-import { contentBlockSchema } from '@signalsafe/content-editor-react/componentValidation';
-import { reusableContentIssues } from '@signalsafe/content-editor-react/contentTreeValidation';
+import { createBootstrapBlock, type BootstrapBlock, type BootstrapBlockType } from '@signalsafe/content-editor-react/bootstrapRegistry';
 
 export const VARIANTS = ['primary', 'secondary', 'success', 'info', 'warning', 'danger', 'light', 'dark'] as const;
 export const CATEGORIES = ['Buttons', 'Typography', 'Tables', 'Forms', 'Navigation', 'Indicators', 'Containers', 'Dialogs'] as const;
@@ -147,20 +145,3 @@ const exampleDefinitions: readonly Example[] = [
 ];
 
 export const EXAMPLES: readonly Example[] = exampleDefinitions.map(example => ({ ...example, create: () => example.create() }));
-
-/** The gallery accepts edits only through canonical component schemas and ownership rules. */
-export function patchBlocks(blocks: readonly BootstrapBlock[], id: string, patch: Readonly<Record<string, BootstrapPropertyValue>>): BootstrapBlock[] | undefined {
-    if (!validTree(blocks) || !blocks.some(block => block.props.id === id)) return undefined;
-    const next: BootstrapBlock[] = [];
-    for (const block of blocks) {
-        const candidate = block.props.id === id ? { ...block, props: { ...block.props, ...patch } } : block;
-        const parsed = contentBlockSchema.safeParse(candidate);
-        if (!parsed.success || !isBootstrapBlock(parsed.data)) return undefined;
-        next.push(parsed.data);
-    }
-    return validTree(next) ? next : undefined;
-}
-export function validTree(blocks: readonly BootstrapBlock[]): boolean {
-    const parsed = contentBlockSchema.array().safeParse(blocks);
-    return parsed.success && new Set(blocks.map(block => block.props.id)).size === blocks.length && reusableContentIssues(parsed.data).length === 0;
-}

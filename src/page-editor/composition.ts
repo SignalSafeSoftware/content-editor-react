@@ -1,12 +1,12 @@
-import { MAX_PAGE_COMPONENTS } from '../document/contentDocument';
-import { contentBlockSchema } from '@signalsafe/content-editor-react/componentValidation';
-import { insertContentFamily } from '@signalsafe/content-editor-react/contentInsertion';
-import { blockFamily, repairContentReferences } from '@signalsafe/content-editor-react/authoringActions';
-import { createBootstrapBlock, BOOTSTRAP_BLOCK_TYPES, isBootstrapBlock, type BootstrapBlock, type BootstrapBlockType } from '@signalsafe/content-editor-react/bootstrapRegistry';
-import { createComponentPolicy } from '@signalsafe/content-editor-react/componentPolicy';
-import { layoutAncestorIds } from '@signalsafe/content-editor-react/layout';
-import type { ContentBlock } from '@signalsafe/content-editor-react/contentModel';
-import { validTree } from './catalog';
+import { MAX_PAGE_COMPONENTS } from './contentDocument';
+import { contentBlockSchema } from '../document/validation/componentValidation';
+import { insertContentFamily } from '../document/commands/contentInsertion';
+import { blockFamily, repairContentReferences } from '../document/commands/authoringActions';
+import { createBootstrapBlock, BOOTSTRAP_BLOCK_TYPES, isBootstrapBlock, type BootstrapBlock, type BootstrapBlockType } from '../blocks/bootstrap/bootstrapRegistry';
+import { createComponentPolicy } from '../document/validation/componentPolicy';
+import { layoutAncestorIds } from '../document/tree/layout';
+import type { ContentBlock } from '../document/contentModel';
+import { validTree } from './pageEditorBlocks';
 
 export const MAX_COMPONENTS = MAX_PAGE_COMPONENTS;
 export const showcasePolicy = createComponentPolicy({ types: BOOTSTRAP_BLOCK_TYPES });

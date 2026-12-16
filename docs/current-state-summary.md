@@ -1,3 +1,27 @@
+# Current package state: 0.1.20
+
+The manifest declares the prepared `0.1.20` release. Registry publication,
+installed host adoption and GitHub Pages deployment are separate verification
+steps; no completed publication is claimed by this source update.
+
+Extract the complete demo content editor into the reusable `ContentPageEditor` workspace, with package-owned canvas, element tree, page settings, source editing, history and keyboard behavior. The public demo now embeds that same editor instead of maintaining a second workspace.
+
+Expose `contentDocument`, `usePageEditor` and `pageEditorPersistence` from their declaring owners. Hosted editing defaults to memory-only state, with explicit optional draft/checkpoint persistence and host document validation. Preserve authored content, preview and save/reopen integration.
+
+
+The complete editor and simulator behavior is owned in these packages. Hosts keep
+transport, authentication, content retention and persistence. Existing active tests
+and retained content are not rewritten by these presentation changes.
+
+See the package README for integration and the owning test/build commands in
+`package.json`. The coordinated release report records the exact local checks,
+packed artifact identities and any remaining publishing or coverage gaps.
+
+## Earlier state and release evidence
+
+The following dated source records are historical; current versions come from the
+manifest and current availability comes from the registry/release workflows.
+
 # Current package state
 
 Read the version from `package.json`; release authorization and old validation counts belong to dated history, not this page.

@@ -2,10 +2,11 @@ import { createBootstrapBlock } from '@signalsafe/content-editor-react/bootstrap
 import { act, cleanup, createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { contentDocumentSchema, createContentDocument } from "../../../showcase/src/document/contentDocument";
+import { contentDocumentSchema, createContentDocument } from "../../../src/page-editor/contentDocument";
 import { DRAFT_SAVE_DELAY_MS, draftStorageKey, loadContentDraft } from "../../../showcase/src/drafts/contentDraft";
-import { CATEGORIES, EXAMPLES, patchBlocks, validTree } from "../../../showcase/src/editor/catalog";
-import { addComponent, canInsert, MAX_COMPONENTS } from "../../../showcase/src/editor/composition";
+import { CATEGORIES, EXAMPLES } from '../../../showcase/src/editor/catalog';
+import { patchBlocks, validTree } from '../../../src/page-editor/pageEditorBlocks';
+import { addComponent, canInsert, MAX_COMPONENTS } from "../../../src/page-editor/composition";
 import { pickerButton } from '../../support/editor/pickerTesting';
 import { ShowcaseEditorHost as App } from '../../support/showcase/ShowcaseEditorHost';
 

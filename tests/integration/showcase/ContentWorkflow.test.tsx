@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from "../../../showcase/src/app/App";
-import { contentDocumentSchema, createContentDocument } from "../../../showcase/src/document/contentDocument";
+import { contentDocumentSchema, createContentDocument } from "../../../src/page-editor/contentDocument";
 import { draftStorageKey, loadContentCheckpoint, loadContentDraft, saveContentCheckpoint, saveContentDraft } from "../../../showcase/src/drafts/contentDraft";
 import { SANDSTONE_EXAMPLE } from "../../../showcase/src/examples/sandstoneExample";
 import { createPageTemplate, PAGE_TEMPLATES } from "../../../showcase/src/pages/pageTemplates";

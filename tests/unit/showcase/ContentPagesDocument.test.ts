@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { contentDocumentSchema, createContentDocument, createContentPage, MAX_PAGE_COMPONENTS, parseContentDocument } from "../../../showcase/src/document/contentDocument";
+import { contentDocumentSchema, createContentDocument, createContentPage, MAX_PAGE_COMPONENTS, parseContentDocument } from "../../../src/page-editor/contentDocument";
 import { createBootstrapBlock } from "../../../src/blocks/bootstrap/bootstrapRegistry";
 
 it('starts with one page and no artificial Bootstrap Container', () => {

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { createContentDocument, parseContentDocument } from "../../../../showcase/src/document/contentDocument";
+import { createContentDocument, parseContentDocument } from "../../../../src/page-editor/contentDocument";
 import { BootstrapBlockRenderer } from "../../../../src/blocks/bootstrap/BootstrapBlockRenderer";
 import { createBootstrapFamily } from "../../../../src/blocks/bootstrap/bootstrapFamilies";
 import { BOOTSTRAP_BLOCK_TYPES, bootstrapBlockGroups, createBootstrapBlock, isBootstrapBlock } from "../../../../src/blocks/bootstrap/bootstrapRegistry";

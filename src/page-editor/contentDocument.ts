@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { migrateBootstrapGrid } from '@signalsafe/content-editor-react/bootstrapGridMigration';
-import { EDITOR_CONTAINER_WIDTHS } from '@signalsafe/content-editor-react/EditorContainerFields';
-import type { ContentBlock } from '@signalsafe/content-editor-react/contentModel';
-import { contentBlockSchema } from '@signalsafe/content-editor-react/componentValidation';
-import { isBootstrapBlock, type BootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
-import { reusableContentIssues } from '@signalsafe/content-editor-react/contentTreeValidation';
+import { migrateBootstrapGrid } from '../document/import/bootstrapGridMigration';
+import { EDITOR_CONTAINER_WIDTHS } from '../editor/inspector/EditorContainerFields';
+import type { ContentBlock } from '../document/contentModel';
+import { contentBlockSchema } from '../document/validation/componentValidation';
+import { isBootstrapBlock, type BootstrapBlock } from '../blocks/bootstrap/bootstrapRegistry';
+import { reusableContentIssues } from '../document/validation/contentTreeValidation';
 
 export const MAX_PAGES = 100;
 export const MAX_PAGE_COMPONENTS = 1500;
