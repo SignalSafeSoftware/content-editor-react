@@ -11,6 +11,7 @@
     "src/blocks/bootstrap/interactive/contracts.ts": "Only exported TypeScript type aliases and type-query imports; existing build erases the module to an empty export with no executable statements.",
     "src/blocks/bootstrap/renderers/contracts.ts": "Only exported TypeScript type aliases and type-query imports; existing build erases the module to an empty export with no executable statements.",
     "src/contracts/types.gen.ts": "Generated canonical lesson-model declarations contain only TypeScript types; the existing build emits an empty export, with no runtime validators or values. Runtime generated validators remain covered.",
-    "src/document/contentModel.ts": "Type-only ContentBlock union and type-only model imports; existing build emits an empty export, with no executable statements."
+    "src/document/contentModel.ts": "Type-only ContentBlock union and type-only model imports; existing build emits an empty export, with no executable statements.",
+    "src/page-editor/pageEditorPersistence.ts": "Type-only imports, PageEditor selection/draft/seed aliases and the persistence interface; the normal build emits only an empty export. Native V8 reports LF=0; persistence implementations and editor lifecycle callbacks remain executable covered owners."
   }
 }
