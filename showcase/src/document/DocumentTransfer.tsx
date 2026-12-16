@@ -3,11 +3,11 @@ import { ReadableDropdownToggle } from '../../../src/appearance/contrast/Readabl
 import { ReadableDropdownSurface } from '../../../src/appearance/contrast/ReadableDropdownSurface';
 import { Dropdown } from 'react-bootstrap';
 import { useEffect, useRef, useState } from 'react';
-import { parseContentDocument } from './contentDocument';
+import { parseContentDocument } from '../../../src/page-editor/contentDocument';
 import { exportDocument, readImportFile } from './contentFiles';
-import type { ShowcaseEditor } from '../editor/useShowcaseEditor';
+import type { PageEditorState } from '../../../src/page-editor/usePageEditor';
 
-export function DocumentTransfer({ editor, exampleId }: Readonly<{ editor: ShowcaseEditor; exampleId: string }>) {
+export function DocumentTransfer({ editor, exampleId }: Readonly<{ editor: PageEditorState; exampleId: string }>) {
     const input = useRef<HTMLInputElement>(null);
     const latest = useRef(editor);
     const mounted = useRef(true);

@@ -1,13 +1,13 @@
-import { EditorIssuesPanel } from '@signalsafe/content-editor-react/EditorIssuesPanel';
-import { EditorPanel } from '@signalsafe/content-editor-react/EditorPanel';
-import { ContentOutline } from '@signalsafe/content-editor-react/ContentOutline';
-import { EditorCollectionAdd } from '@signalsafe/content-editor-react/EditorCollectionAdd';
-import { bootstrapBlockDefinition, isBootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
-import { MAX_PAGE_COMPONENTS } from '../document/contentDocument';
-import type { ContentBlock } from '@signalsafe/content-editor-react/contentModel';
-import type { ShowcaseEditor } from './useShowcaseEditor';
+import { EditorIssuesPanel } from '../editor/chrome/EditorIssuesPanel';
+import { EditorPanel } from '../editor/chrome/EditorPanel';
+import { ContentOutline } from '../editor/outline/ContentOutline';
+import { EditorCollectionAdd } from '../editor/collection/EditorCollectionAdd';
+import { bootstrapBlockDefinition, isBootstrapBlock } from '../blocks/bootstrap/bootstrapRegistry';
+import { MAX_PAGE_COMPONENTS } from './contentDocument';
+import type { ContentBlock } from '../document/contentModel';
+import type { PageEditorState } from './usePageEditor';
 
-export function PageTree({ editor }: Readonly<{ editor: Omit<ShowcaseEditor, 'ordered' | 'visible'> & {ordered: ContentBlock[];visible:ContentBlock[]} }>) {
+export function PageEditorTree({ editor }: Readonly<{ editor: Omit<PageEditorState, 'ordered' | 'visible'> & {ordered: ContentBlock[];visible:ContentBlock[]} }>) {
     const { preview, outlineRef } = editor;
     return <nav ref={outlineRef} className="component-outline" aria-label="Elements tree">
         <EditorPanel title="Elements" fields={false} actions={<EditorCollectionAdd label="Add element" disabled={preview || editor.blocks.length >= MAX_PAGE_COMPONENTS} onAdd={() => editor.openAdd(editor.page.id)} />}>

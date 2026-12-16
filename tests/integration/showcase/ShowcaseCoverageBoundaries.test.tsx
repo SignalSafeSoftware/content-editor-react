@@ -2,18 +2,18 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@t
 import { version, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadSiteTheme } from "../../../showcase/src/appearance/siteTheme";
-import { createContentDocument, createContentPage, parseContentDocument } from "../../../showcase/src/document/contentDocument";
+import { createContentDocument, createContentPage, parseContentDocument } from "../../../src/page-editor/contentDocument";
 import { downloadText, exportDocument, readImportFile } from "../../../showcase/src/document/contentFiles";
 import { DocumentTransfer } from "../../../showcase/src/document/DocumentTransfer";
-import { ShowcaseJsonPanel } from "../../../showcase/src/document/ShowcaseJsonPanel";
-import { draftStorageKey, loadContentDraft, saveContentCheckpoint, saveContentDraft, type DraftLoad } from "../../../showcase/src/drafts/contentDraft";
+import { PageEditorSource } from "../../../src/page-editor/PageEditorSource";
+import { draftStorageKey, loadContentDraft, loadContentCheckpoint, saveContentCheckpoint, saveContentDraft, type DraftLoad } from "../../../showcase/src/drafts/contentDraft";
 import { DraftStatus } from "../../../showcase/src/drafts/DraftStatus";
-import { useContentDraft } from "../../../showcase/src/drafts/useContentDraft";
+import { useContentDraft } from "../../../src/page-editor/usePageEditorDraft";
 import type { Example } from "../../../showcase/src/editor/catalog";
-import { addComponent, canInsert, canonicalBlocks, relocateComponent, selectionPath } from "../../../showcase/src/editor/composition";
-import { PageTree } from "../../../showcase/src/editor/PageTree";
-import { ShowcaseCanvas } from "../../../showcase/src/editor/ShowcaseCanvas";
-import { useShowcaseEditor, type ShowcaseEditor, type ShowcaseSessions } from "../../../showcase/src/editor/useShowcaseEditor";
+import { addComponent, canInsert, canonicalBlocks, relocateComponent, selectionPath } from "../../../src/page-editor/composition";
+import { PageEditorTree } from "../../../src/page-editor/PageEditorTree";
+import { PageEditorCanvas } from "../../../src/page-editor/PageEditorCanvas";
+import { usePageEditor, type PageEditorState, type PageEditorSessions } from "../../../src/page-editor/usePageEditor";
 import { PageSwitcher, PageTemplateMenu, PageWorkflowActions } from "../../../showcase/src/pages/PageCommands";
 import { createPageTemplate } from "../../../showcase/src/pages/pageTemplates";
 import { CanvasThemeProvider } from "../../../src/appearance/CanvasTheme";
@@ -41,13 +41,13 @@ function example(blocks: BootstrapBlock[] = [createBootstrapBlock('Text', 'text'
 }
 function editorHook(blocks?: BootstrapBlock[], id?: string) {
     const fixture = example(blocks, id);
-    const sessions: ShowcaseSessions = new Map();
-    return renderHook(() => useShowcaseEditor(fixture, sessions));
+    const sessions: PageEditorSessions = new Map();
+    return renderHook(() => usePageEditor(fixture, sessions, undefined, browserPersistence(fixture.id)));
 }
 function themed({ children }: Readonly<{ children: ReactNode }>) {
     return <CanvasThemeProvider editor="content">{children}</CanvasThemeProvider>;
 }
-function currentEditor(overrides: Partial<ShowcaseEditor> = {}) {
+function currentEditor(overrides: Partial<PageEditorState> = {}) {
     const hook = editorHook();
     return { hook, editor: { ...hook.result.current, ...overrides } };
 }
@@ -202,13 +202,13 @@ describe('showcase editing commands', () => {
     it('recovers a stale in-memory page selection and diagnoses an invalid in-memory history', () => {
         const fixture = example();
         const document = createContentDocument(fixture.create());
-        const sessions: ShowcaseSessions = new Map([[fixture.id, {
+        const sessions: PageEditorSessions = new Map([[fixture.id, {
             selection: { activePageId: 'removed-page', selectedId: 'removed-item' },
             history: { past: [], future: [], present: { label: '', group: '', value: {
                 document, activePageId: 'removed-page', selectedId: 'removed-item',
             } } },
         }]]);
-        const hook = renderHook(() => useShowcaseEditor(fixture, sessions));
+        const hook = renderHook(() => usePageEditor(fixture, sessions, undefined, browserPersistence(fixture.id)));
         expect(hook.result.current.activePageId).toBe('page-1');
         expect(hook.result.current.selectedId).toBe('');
         hook.unmount();
@@ -216,7 +216,7 @@ describe('showcase editing commands', () => {
         if (!saved) throw new Error('Expected the session to be retained');
         saved.history.present.value.document.pages.length = 0;
         const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
-        expect(() => renderHook(() => useShowcaseEditor(fixture, sessions))).toThrow('The selected content page must exist.');
+        expect(() => renderHook(() => usePageEditor(fixture, sessions, undefined, browserPersistence(fixture.id)))).toThrow('The selected content page must exist.');
         // React 18 replays an uncaught render error to the console; React 19 rethrows it through act directly.
         if (version.startsWith('18.')) expect(errors).toHaveBeenCalled();
         else expect(errors).not.toHaveBeenCalled();
@@ -287,8 +287,8 @@ describe('showcase editing commands', () => {
         expect(hook.result.current.viewport).toBe('430');
         hook.unmount();
         const fixture = example();
-        const sessions: ShowcaseSessions = new Map();
-        const shared = renderHook(() => useShowcaseEditor(fixture, sessions), { wrapper: themed });
+        const sessions: PageEditorSessions = new Map();
+        const shared = renderHook(() => usePageEditor(fixture, sessions, undefined, browserPersistence(fixture.id)), { wrapper: themed });
         act(() => { shared.result.current.setViewport('320'); });
         expect(shared.result.current.viewport).toBe('320');
         act(() => { shared.result.current.setViewport('fluid'); });
@@ -304,7 +304,7 @@ describe('showcase editing commands', () => {
     it('flushes only hidden/pagehide events and preserves a blocked draft until replacement', () => {
         const document = createContentDocument();
         const loaded: DraftLoad = { kind: 'empty' };
-        const hook = renderHook(() => useContentDraft('visibility', document, selection, loaded));
+        const hook = renderHook(() => useContentDraft(document, selection, loaded, browserPersistence('visibility')));
         const visible = vi.spyOn(window.document, 'visibilityState', 'get').mockReturnValue('visible');
         act(() => { window.document.dispatchEvent(new Event('visibilitychange')); });
         expect(loadContentDraft('visibility').kind).toBe('empty');
@@ -312,7 +312,7 @@ describe('showcase editing commands', () => {
         act(() => { window.document.dispatchEvent(new Event('visibilitychange')); });
         expect(loadContentDraft('visibility').kind).toBe('saved');
         hook.unmount();
-        const blocked = renderHook(() => useContentDraft('blocked', document, selection, { kind: 'invalid', raw: 'retained' }));
+        const blocked = renderHook(() => useContentDraft(document, selection, { kind: 'invalid', raw: 'retained' }, browserPersistence('blocked')));
         act(() => { blocked.result.current.retry(); });
         expect(loadContentDraft('blocked').kind).toBe('empty');
         act(() => { blocked.result.current.allowReplacement(); blocked.result.current.replaceSavedDraft(); });
@@ -403,14 +403,14 @@ describe('showcase panels and selection boundaries', () => {
         const heading = contentBlockSchema.parse({ type: 'Heading', props: { id: 'heading', text: 'Read model heading' } });
         if(heading.type !== 'Heading') throw new Error('Missing heading fixture');
         const { editor } = currentEditor();
-        render(<PageTree editor={{...editor,ordered:[heading],visible:[heading]}} />);
+        render(<PageEditorTree editor={{...editor,ordered:[heading],visible:[heading]}} />);
         expect(screen.getByRole('button', { name: '1. Heading' })).toBeInTheDocument();
     });
     it('keeps a source draft when the host rejects it and clears it when it matches accepted content', () => {
         const changeDocument = vi.fn().mockReturnValue(false);
         const { editor } = currentEditor({ changeDocument });
         const pending = vi.fn();
-        const view = render(<ShowcaseJsonPanel editor={editor} active onDraftChange={pending} />);
+        const view = render(<PageEditorSource editor={editor} active onDraftChange={pending} />);
         const changed = createContentDocument(); changed.pages[0].title = 'Rejected edit';
         fireEvent.change(screen.getByLabelText('Component JSON'), { target: { value: JSON.stringify(changed) } });
         fireEvent.click(screen.getByRole('button', { name: 'Apply JSON' }));
@@ -419,7 +419,7 @@ describe('showcase panels and selection boundaries', () => {
         fireEvent.change(screen.getByLabelText('Component JSON'), { target: { value: JSON.stringify(editor.document, null, 2) } });
         expect(screen.queryByRole('toolbar', { name: 'Source actions' })).toBeNull();
         expect(pending).toHaveBeenLastCalledWith(false);
-        view.rerender(<ShowcaseJsonPanel editor={editor} active={false} />);
+        view.rerender(<PageEditorSource editor={editor} active={false} />);
         expect(screen.queryByLabelText('Component JSON')).toBeNull();
     });
 
@@ -472,9 +472,9 @@ describe('showcase panels and selection boundaries', () => {
 
     it('shows the outline and omits issue controls in preview', () => {
         const { editor } = currentEditor();
-        const view = render(<PageTree editor={editor} />);
+        const view = render(<PageEditorTree editor={editor} />);
         expect(screen.getByRole('navigation', { name: 'Elements tree' })).toBeVisible();
-        view.rerender(<PageTree editor={{ ...editor, preview: true }} />);
+        view.rerender(<PageEditorTree editor={{ ...editor, preview: true }} />);
         expect(screen.queryByText('Issues')).toBeNull();
     });
 });
@@ -519,7 +519,7 @@ describe('showcase tree and theme boundaries', () => {
         const orphan = createBootstrapBlock('Button', 'orphan'); orphan.props.cssClasses = 'accordion-button';
         const select = vi.fn();
         const { editor } = currentEditor({ blocks: [dropdown, orphan], select });
-        const view = render(<ShowcaseCanvas editor={editor} />);
+        const view = render(<PageEditorCanvas editor={editor} />);
         const toggle = element(view.container, '.dropdown-toggle');
         await act(async () => { fireEvent.click(toggle); });
         expect(select).not.toHaveBeenCalled();
@@ -600,11 +600,11 @@ describe('showcase tree and theme boundaries', () => {
 
     it('opens insertion from an empty canvas without selecting a removed component', () => {
         const hook = editorHook([]);
-        const view = render(<ShowcaseCanvas editor={hook.result.current} />);
+        const view = render(<PageEditorCanvas editor={hook.result.current} />);
         fireEvent.click(screen.getByRole('button', { name: 'Add your first component' }));
         expect(hook.result.current.addOpen).toBe(true);
         act(() => { hook.result.current.setMode(true); });
-        view.rerender(<ShowcaseCanvas editor={hook.result.current} />);
+        view.rerender(<PageEditorCanvas editor={hook.result.current} />);
         expect(screen.queryByRole('button', { name: 'Add your first component' })).toBeNull();
     });
 
@@ -615,7 +615,7 @@ describe('showcase tree and theme boundaries', () => {
         const hook = editorHook([group, row, column]);
         const select = vi.fn(); const setAddOpen = vi.fn(); const relocate = vi.fn();
         const editor = { ...hook.result.current, select, setAddOpen, relocate };
-        const view = render(<ShowcaseCanvas editor={editor} />);
+        const view = render(<PageEditorCanvas editor={editor} />);
         const groupButton = screen.getByRole('button', { name: 'Add content to Group' });
         fireEvent.click(groupButton);
         expect(select).toHaveBeenLastCalledWith('empty-group');
@@ -644,7 +644,7 @@ describe('showcase tree and theme boundaries', () => {
         const select = vi.fn(); const openText = vi.fn(); const edit = vi.fn();
         const selectionKey = vi.fn(); const relocate = vi.fn(); const move = vi.fn();
         const editor = { ...hook.result.current, select, openText, edit, selectionKey, relocate, move };
-        const view = render(<ShowcaseCanvas editor={editor} />);
+        const view = render(<PageEditorCanvas editor={editor} />);
         const surface = element(view.container, '.preview-surface');
         const textNode = element(view.container, '[data-block-id="text"]');
         const buttonNode = element(view.container, '[data-block-id="button"]');
@@ -681,7 +681,7 @@ describe('showcase tree and theme boundaries', () => {
         expect(fireEvent.dragOver(surface, { dataTransfer: dragPayload(['text/plain']) })).toBe(true);
         fireEvent.drop(surface, { dataTransfer: payload });
         expect(relocate).toHaveBeenCalledWith('', 'moving');
-        view.rerender(<ShowcaseCanvas editor={{ ...editor, preview: true }} />);
+        view.rerender(<PageEditorCanvas editor={{ ...editor, preview: true }} />);
         const previewSurface = element(view.container, '.preview-surface');
         const previewButton = element(view.container, '[data-block-id="button"]');
         fireEvent.click(previewSurface); fireEvent.doubleClick(previewButton);
@@ -698,7 +698,7 @@ describe('showcase tree and theme boundaries', () => {
         const item = createBootstrapBlock('AccordionItem', 'item', 'accordion'); item.props.title = 'Details';
         const hook = editorHook([tabs, tab, accordion, item]);
         const select = vi.fn(); const selectionKey = vi.fn();
-        render(<ShowcaseCanvas editor={{ ...hook.result.current, select, selectionKey }} />);
+        render(<PageEditorCanvas editor={{ ...hook.result.current, select, selectionKey }} />);
         fireEvent.click(screen.getByRole('tab', { name: 'Overview' }));
         expect(select).toHaveBeenLastCalledWith('tabs');
         fireEvent.keyDown(screen.getByRole('tab', { name: 'Overview' }), { key: 'ArrowRight' });
@@ -710,3 +710,7 @@ describe('showcase tree and theme boundaries', () => {
     });
 
 });
+
+const browserPersistenceCache = new Map<string, ReturnType<typeof createBrowserPersistence>>();
+function createBrowserPersistence(id: string) { return { load: () => loadContentDraft(id), loadCheckpoint: () => loadContentCheckpoint(id), save: (document: Parameters<typeof saveContentDraft>[1], selection: Parameters<typeof saveContentDraft>[2]) => saveContentDraft(id, document, selection), checkpoint: (document: Parameters<typeof saveContentCheckpoint>[1], selection: Parameters<typeof saveContentCheckpoint>[2]) => saveContentCheckpoint(id, document, selection) }; }
+function browserPersistence(id: string) { const existing = browserPersistenceCache.get(id); if (existing) return existing; const value = createBrowserPersistence(id); browserPersistenceCache.set(id, value); return value; }

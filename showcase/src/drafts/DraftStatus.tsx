@@ -1,7 +1,7 @@
 import { downloadText } from '../document/contentFiles';
-import type { ShowcaseEditor } from '../editor/useShowcaseEditor';
+import type { PageEditorState } from '../../../src/page-editor/usePageEditor';
 
-export function DraftStatus({ editor, exampleId }: Readonly<{ editor: ShowcaseEditor; exampleId: string }>) {
+export function DraftStatus({ editor, exampleId }: Readonly<{ editor: PageEditorState; exampleId: string }>) {
     const { draft } = editor;
     const status = draft.status;
     if (status.kind === 'invalid') return <div role="alert" className="draft-recovery alert alert-warning">

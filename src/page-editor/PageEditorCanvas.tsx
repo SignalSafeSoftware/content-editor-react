@@ -1,28 +1,28 @@
-import { EmptyContent } from '@signalsafe/content-editor-react/EmptyContent';
-import { EditorCanvasScroll } from '@signalsafe/content-editor-react/EditorCanvasScroll';
-import { ColumnContent } from '@signalsafe/content-editor-react/ColumnContent';
-import { useCanvasThemeAttributes } from '@signalsafe/content-editor-react/CanvasTheme';
-import { editorContainerFluid } from '@signalsafe/content-editor-react/EditorContainerFields';
-import { responsiveContainerClassName } from '@signalsafe/content-editor-react/responsiveLayout';
-import { BootstrapInlineCanvasEditor, hasBootstrapInlineTextContent, isBootstrapInlineTextBlock } from '@signalsafe/content-editor-react/BootstrapInlineCanvasEditor';
+import { EmptyContent } from '../editor/canvas/EmptyContent';
+import { EditorCanvasScroll } from '../editor/canvas/EditorCanvasScroll';
+import { ColumnContent } from '../editor/canvas/ColumnContent';
+import { useCanvasThemeAttributes } from '../appearance/CanvasTheme';
+import { editorContainerFluid } from '../editor/inspector/EditorContainerFields';
+import { responsiveContainerClassName } from '../document/appearance/responsiveLayout';
+import { BootstrapInlineCanvasEditor, hasBootstrapInlineTextContent, isBootstrapInlineTextBlock } from '../rich-text/BootstrapInlineCanvasEditor';
 import { Container } from 'react-bootstrap';
-import { isContentEditingTarget, isCanvasInteractionTarget, isCanvasPointerInteractionTarget } from '@signalsafe/content-editor-react/contentEditingCommands';
+import { isContentEditingTarget, isCanvasInteractionTarget, isCanvasPointerInteractionTarget } from '../document/commands/contentEditingCommands';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { BootstrapBlockRenderer } from '@signalsafe/content-editor-react/BootstrapBlockRenderer';
-import { ContentInteractionProvider } from '@signalsafe/content-editor-react/ContentInteractionProvider';
-import { bootstrapBlockDefinition, type BootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
-import { BLOCK_DRAG_TYPE, startReorder } from '@signalsafe/content-editor-react/ReorderHandle';
-import { useContentReorderTarget } from '@signalsafe/content-editor-react/useContentReorderTarget';
-import { type ShowcaseEditor } from './useShowcaseEditor';
+import { BootstrapBlockRenderer } from '../blocks/bootstrap/BootstrapBlockRenderer';
+import { ContentInteractionProvider } from '../runtime/ContentInteractionProvider';
+import { bootstrapBlockDefinition, type BootstrapBlock } from '../blocks/bootstrap/bootstrapRegistry';
+import { BLOCK_DRAG_TYPE, startReorder } from '../editor/outline/ReorderHandle';
+import { useContentReorderTarget } from '../editor/outline/useContentReorderTarget';
+import { type PageEditorState } from './usePageEditor';
 
 type RichText = Extract<BootstrapBlock, { type: 'Text' | 'CardTitle' | 'CardSubtitle' | 'CardText' | 'FormLabel' | 'InputGroupText' | 'DropdownHeader' }>;
 function hasRichText(block: BootstrapBlock): block is RichText { return isBootstrapInlineTextBlock(block); }
-function EmptyContainer({ block, editor }: Readonly<{ block: BootstrapBlock; editor: ShowcaseEditor }>) {
+function EmptyContainer({ block, editor }: Readonly<{ block: BootstrapBlock; editor: PageEditorState }>) {
     return <EmptyContent type={block.type} onClick={() => { editor.select(block.props.id); editor.setAddOpen(true); }}
         onDragOver={event => { if (event.dataTransfer.types.includes(BLOCK_DRAG_TYPE)) { event.preventDefault(); event.stopPropagation(); } }}
         onDrop={event => { event.preventDefault(); event.stopPropagation(); editor.relocate(block.props.id, event.dataTransfer.getData(BLOCK_DRAG_TYPE)); }} />;
 }
-function CanvasBlock({ block, editor }: Readonly<{ block: BootstrapBlock; editor: ShowcaseEditor }>) {
+function CanvasBlock({ block, editor }: Readonly<{ block: BootstrapBlock; editor: PageEditorState }>) {
     const { edge, handlers } = useContentReorderTarget(BLOCK_DRAG_TYPE, block.props.parentId ?? 'root', (source, after) => editor.move(source, block.props.id, after));
     const active = !editor.preview && editor.inlineId === block.props.id;
     const movable = !editor.preview && !active;
@@ -41,7 +41,7 @@ function CanvasBlock({ block, editor }: Readonly<{ block: BootstrapBlock; editor
     </BootstrapBlockRenderer>;
 }
 
-function canvasBlockContent(block: BootstrapBlock, editor: ShowcaseEditor, active: boolean, childCount: number): ReactNode {
+function canvasBlockContent(block: BootstrapBlock, editor: PageEditorState, active: boolean, childCount: number): ReactNode {
     if (hasRichText(block)) {
         if (active) {return <BootstrapInlineCanvasEditor text={block.props.text} format={block.props.format} onChange={text => editor.changeProperties(block.props.id, {text, format: 'html'})} onClose={editor.closeText} />;}
         return !editor.preview && !hasBootstrapInlineTextContent(block) ? <span className="content-empty-text">Add text</span> : undefined;
@@ -52,13 +52,13 @@ function canvasBlockContent(block: BootstrapBlock, editor: ShowcaseEditor, activ
     if (childCount) {return <BlockTree editor={editor} parentId={block.props.id} />;}
     return !editor.preview && bootstrapBlockDefinition(block.type).allowedChildren.length > 0 ? <EmptyContainer block={block} editor={editor} /> : undefined;
 }
-function BlockTree({ editor, parentId }: Readonly<{ editor: ShowcaseEditor; parentId?: string }>) {
+function BlockTree({ editor, parentId }: Readonly<{ editor: PageEditorState; parentId?: string }>) {
     return <>{editor.blocks.filter(block => block.props.parentId === parentId).map(block => <CanvasBlock key={block.props.id} block={block} editor={editor} />)}</>;
 }
 function targetBlock(target: EventTarget | null): string | undefined {
     return target instanceof Element ? target.closest<HTMLElement>('[data-block-id]')?.dataset.blockId : undefined;
 }
-export function ShowcaseCanvas({ editor, status }: Readonly<{ editor: ShowcaseEditor; status?: ReactNode }>) {
+export function PageEditorCanvas({ editor, status }: Readonly<{ editor: PageEditorState; status?: ReactNode }>) {
     const themeAttributes = useCanvasThemeAttributes();
     const { canvasRef } = editor;
     return <EditorCanvasScroll status={status} viewport={editor.viewport} className="preview-scroll" role="region" aria-label="Page canvas"><div {...themeAttributes} ref={canvasRef} className="preview-surface content-authoring-canvas" data-editing={!editor.preview} data-viewport={editor.viewport}

@@ -1,6 +1,6 @@
 import { authoringUuid } from '@signalsafe/content-editor-react/authoringUuid';
 import { createBootstrapBlock, type BootstrapBlock } from '@signalsafe/content-editor-react/bootstrapRegistry';
-import { createContentPage } from '../document/contentDocument';
+import { createContentPage } from '../../../src/page-editor/contentDocument';
 
 export const PAGE_TEMPLATES = [
     {id:'blank', label:'Blank page', icon:'Container'},

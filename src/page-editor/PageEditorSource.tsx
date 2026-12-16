@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { MAX_PAGE_COMPONENTS, parseContentDocument } from './contentDocument';
-import JsonTextEditor from '@signalsafe/content-editor-react/JsonTextEditor';
-import type { ShowcaseEditor } from '../editor/useShowcaseEditor';
+import JsonTextEditor from '../editor/source/JsonTextEditor';
+import type { PageEditorState } from './usePageEditor';
 
-export function ShowcaseJsonPanel({ editor, active, onDraftChange, readOnly = false }: Readonly<{ editor: ShowcaseEditor; active: boolean; readOnly?: boolean; onDraftChange?: (pending: boolean) => void }>) {
+export function PageEditorSource({ editor, active, onDraftChange, readOnly = false }: Readonly<{ editor: PageEditorState; active: boolean; readOnly?: boolean; onDraftChange?: (pending: boolean) => void }>) {
     const current = JSON.stringify(editor.document, null, 2);
     const [draft, setDraft] = useState<Readonly<{ text: string; base: string }> | null>(null);
     const [error, setError] = useState('');

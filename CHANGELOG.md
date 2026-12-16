@@ -1,4 +1,10 @@
-## 0.1.19 — Unpublished
+## 0.1.20 — Prepared 2026-12-16
+
+Extract the complete demo content editor into the reusable `ContentPageEditor` workspace, with package-owned canvas, element tree, page settings, source editing, history and keyboard behavior. The public demo now embeds that same editor instead of maintaining a second workspace.
+
+Expose `contentDocument`, `usePageEditor` and `pageEditorPersistence` from their declaring owners. Hosted editing defaults to memory-only state, with explicit optional draft/checkpoint persistence and host document validation. Preserve authored content, preview and save/reopen integration.
+
+## 0.1.19
 
 Allow shared editor tabs to display labels independently of their stable item IDs with the optional `getLabel` callback. Preserve existing string labels, keyboard navigation, close controls and panel relationships; repeated visible labels no longer require hosts to use them as identities.
 

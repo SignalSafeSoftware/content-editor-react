@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/content-editor-react",
-    "version": "0.1.19",
+    "version": "0.1.20",
     "type": "module",
     "license": "MIT",
     "files": [
@@ -43,32 +43,32 @@
         "react-dom": "^18.3.1 || ^19.3.1"
     },
     "devDependencies": {
-        "@babel/core": "8.1.7",
-        "@babel/eslint-parser": "8.1.7",
+        "@babel/core": "8.1.8",
+        "@babel/eslint-parser": "8.1.8",
         "@eslint/js": "10.0.1",
-        "@playwright/test": "1.65.2",
+        "@playwright/test": "1.66.0",
         "@testing-library/dom": "^10.4.0",
         "@testing-library/jest-dom": "^8.0.0",
         "@testing-library/react": "^16.0.1",
         "@types/node": "^26.6.6",
-        "@types/react": "^18.2.66",
+        "@types/react": "18.3.33",
         "@types/react-dom": "^18.2.22",
         "@vitejs/plugin-react": "^5.2.0",
         "@vitest/coverage-v8": "5.1.2",
         "bootstrap": "^5.3.3",
         "esbuild": "0.28.2",
-        "eslint": "10.16.0",
+        "eslint": "10.17.0",
         "eslint-plugin-react-hooks": "^7.1.1",
         "globals": "^17.14.0",
-        "jsdom": "31.2.0",
+        "jsdom": "31.3.0",
         "oxc-parser": "0.163.0",
         "oxlint": "1.98.0",
-        "postcss": "8.5.34",
+        "postcss": "8.5.35",
         "react": "^18.3.1",
         "react-bootstrap": "^2.10.2",
         "react-dom": "^18.3.1",
         "typescript": "7.0.2",
-        "vite": "^8.4.2",
+        "vite": "8.4.4",
         "vitest": "5.1.2",
         "vitest-fail-on-console": "0.10.1"
     },
@@ -635,11 +635,31 @@
             "types": "./dist/editor/inspector/useValidationFocus.d.ts",
             "import": "./dist/editor/inspector/useValidationFocus.js",
             "default": "./dist/editor/inspector/useValidationFocus.js"
+        },
+        "./ContentPageEditor": {
+            "types": "./dist/page-editor/ContentPageEditor.d.ts",
+            "import": "./dist/page-editor/ContentPageEditor.js",
+            "default": "./dist/page-editor/ContentPageEditor.js"
+        },
+        "./contentDocument": {
+            "types": "./dist/page-editor/contentDocument.d.ts",
+            "import": "./dist/page-editor/contentDocument.js",
+            "default": "./dist/page-editor/contentDocument.js"
+        },
+        "./usePageEditor": {
+            "types": "./dist/page-editor/usePageEditor.d.ts",
+            "import": "./dist/page-editor/usePageEditor.js",
+            "default": "./dist/page-editor/usePageEditor.js"
+        },
+        "./pageEditorPersistence": {
+            "types": "./dist/page-editor/pageEditorPersistence.d.ts",
+            "import": "./dist/page-editor/pageEditorPersistence.js",
+            "default": "./dist/page-editor/pageEditorPersistence.js"
         }
     },
     "dependencies": {
-        "@mdxeditor/editor": "4.6.3",
-        "@puckeditor/core": "0.24.2",
+        "@mdxeditor/editor": "4.6.4",
+        "@puckeditor/core": "0.24.3",
         "@signalsafe/api-philosophy": "0.3.8",
         "react-markdown": "10.1.0",
         "rehype-raw": "7.0.0",

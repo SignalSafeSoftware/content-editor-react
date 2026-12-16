@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ContentDocument } from '../document/contentDocument';
-import { DRAFT_SAVE_DELAY_MS, saveContentDraft, type DraftLoad, type DraftSave, type DraftSelection } from './contentDraft';
+import type { ContentDocument } from './contentDocument';
+import type { PageEditorDraftLoad as DraftLoad, PageEditorDraftSave as DraftSave, PageEditorSelection as DraftSelection, PageEditorPersistence } from './pageEditorPersistence';
+const DRAFT_SAVE_DELAY_MS = 250;
 
 type DraftStatus = DraftSave | { kind: 'saving' } | { kind: 'invalid'; raw: string };
-export function useContentDraft(exampleId: string, document: ContentDocument, selection: DraftSelection, loaded: DraftLoad) {
+export function useContentDraft(document: ContentDocument, selection: DraftSelection, loaded: DraftLoad, persistence?: PageEditorPersistence) {
     const current = useRef({ document, selection });
     const lastSaved = useRef(loaded.kind === 'saved' ? JSON.stringify(loaded.draft.document) : '');
     const blocked = useRef(loaded.kind === 'invalid');
@@ -12,18 +13,19 @@ export function useContentDraft(exampleId: string, document: ContentDocument, se
     const [status, setStatus] = useState<DraftStatus>(initialDraftStatus(loaded));
     useLayoutEffect(() => { current.current = { document, selection }; }, [document, selection]);
     const flush = useCallback(() => {
-        if (blocked.current) return;
-        const result = saveContentDraft(exampleId, current.current.document, current.current.selection);
+        if (blocked.current || !persistence) return;
+        const result = persistence.save(current.current.document, current.current.selection);
         if (result.kind === 'saved') lastSaved.current = JSON.stringify(current.current.document);
         if (mounted.current) setStatus(result);
-    }, [exampleId]);
+    }, [persistence]);
     useEffect(() => {
-        if (blocked.current) return;
+        if (blocked.current || !persistence) return;
         if (JSON.stringify(document) !== lastSaved.current) setStatus({ kind: 'saving' });
         timer.current = setTimeout(flush, DRAFT_SAVE_DELAY_MS);
         return () => clearTimeout(timer.current);
-    }, [document, selection, flush]);
+    }, [document, selection, flush, persistence]);
     useEffect(() => {
+        if (!persistence) return;
         mounted.current = true;
         const leave = () => { clearTimeout(timer.current); flush(); };
         window.addEventListener('pagehide', leave);
@@ -34,7 +36,7 @@ export function useContentDraft(exampleId: string, document: ContentDocument, se
             window.removeEventListener('pagehide', leave);
             window.document.removeEventListener('visibilitychange', hide);
         };
-    }, [flush]);
+    }, [flush, persistence]);
     const allowReplacement = () => { blocked.current = false; setStatus({ kind: 'saving' }); };
     const replaceSavedDraft = () => { blocked.current = false; flush(); };
     return { status, retry: flush, allowReplacement, replaceSavedDraft };

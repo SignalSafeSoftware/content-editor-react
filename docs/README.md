@@ -1,6 +1,7 @@
 # Package documentation
 
 - [Current package state](current-state-summary.md)
+- [Complete content page editor](content-page-editor.md)
 - [Source ownership](architecture/source-ownership.md)
 - [Verification and artifact gates](verification.md)
 - [Evaluation and implementation reconciliation](evaluation.md)

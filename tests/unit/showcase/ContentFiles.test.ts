@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { contentDocumentSchema, createContentDocument } from "../../../showcase/src/document/contentDocument";
+import { contentDocumentSchema, createContentDocument } from "../../../src/page-editor/contentDocument";
 import { exportDocument, MAX_IMPORT_BYTES, readImportFile } from "../../../showcase/src/document/contentFiles";
 import { createBootstrapBlock } from "../../../src/blocks/bootstrap/bootstrapRegistry";
 

@@ -34,7 +34,7 @@ afterEach(()=>{execution.commands.length=0;execution.missing=false;vi.restoreAll
 it('qualifies every declared export through an isolated normal install, strict compilation and browser build',()=>{
     vi.spyOn(console,'log').mockImplementation(()=>{});
     const result=checkPackage();
-    expect(result.modules).toBe(112);
+    expect(result.modules).toBe(116);
     expect(execution.commands.map(call=>call.args[0])).toEqual(['pack','ci',expect.stringContaining('/typescript/compiler-cli.cjs'),expect.stringContaining('/vite/bin/vite.js')]);
     expect(execution.commands[1].args).toContain('--strict-peer-deps');
     expect(execution.commands[1].args).toContain('--engine-strict');

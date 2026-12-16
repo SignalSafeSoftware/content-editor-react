@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { App, ExampleEditor } from "../../../showcase/src/app/App";
-import { createContentDocument } from "../../../showcase/src/document/contentDocument";
+import { createContentDocument } from "../../../src/page-editor/contentDocument";
 import { loadEditorPreferences, saveContentDraft } from "../../../showcase/src/drafts/contentDraft";
 import { SANDSTONE_EXAMPLE } from "../../../showcase/src/examples/sandstoneExample";
 

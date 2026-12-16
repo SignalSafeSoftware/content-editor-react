@@ -1,4 +1,4 @@
-import type { ContentDocument } from './contentDocument';
+import type { ContentDocument } from '../../../src/page-editor/contentDocument';
 
 export const MAX_IMPORT_BYTES = 4_000_000;
 export function downloadText(text: string, filename: string, type = 'application/json'): void {
