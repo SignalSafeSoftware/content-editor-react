@@ -22,6 +22,18 @@ The deployed artifact includes `EDITOR-LICENSE.txt` (the editor’s MIT notice),
 plus the bundled theme, icon and JSONEditor notices. Keep the editor notice equal
 to the root LICENSE when changing licensing.
 
-## Prepared dependency refresh
+## Published dependency refresh
 
-The `0.1.21` source candidate retains this same package-owned workspace and fixtures. It updates only the generated-contract runtime dependency to API Philosophy npm `0.4.0`; no external compiler is added to the showcase. The dependency lock now uses verified public API `0.4.0`. Complete browser checks and the existing Pages workflow still gate release/deployment; this source update does not claim a deployed gallery.
+Published `0.1.21` retains this same package-owned workspace and fixtures. It updates only the generated-contract runtime dependency to API Philosophy npm `0.4.0`; no external compiler is added to the showcase. The normal dependency lock uses the verified public API release.
+
+[Pages run 50028415474](https://github.com/SignalSafeSoftware/content-editor-react/actions/runs/50028415474)
+deployed source `f49b0a20de2828dc16b5fd8c7b2e5dbdf7112806` after all four browser
+shards passed: 381 scheduled cases (96/95/95/95), including all 120 contrast
+cases, with no skips or flaky results. Aggregate and deployment jobs passed.
+All 148 live site files were compared with the exact qualified workflow artifact
+and matched byte for byte. See the [live demo](https://signalsafesoftware.github.io/content-editor-react/)
+and [package publication record](../docs/changes/0.1.21.md).
+
+This postpublication documentation revision preserves the tagged release and
+published archive. A subsequent main Pages build must still pass its normal
+browser and deployment checks; the receipt above identifies the verified build.

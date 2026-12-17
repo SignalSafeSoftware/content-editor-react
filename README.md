@@ -1,6 +1,6 @@
 # @signalsafe/content-editor-react
 
-Unpublished `0.1.21` prepares the API Philosophy runtime `0.4.0` dependency refresh; the published baseline is `0.1.20`. The dependency lock now resolves the verified public API release; local checks do not establish ContentEditor publication. See the [change record](docs/changes/0.1.21.md).
+Published `0.1.21` uses API Philosophy runtime `0.4.0`. The public npm archive was verified against the qualified candidate, including all 330 file bytes and modes. See the [publication record](docs/changes/0.1.21.md).
 
 The package manifest is the current version authority. React 18.3.1 and 19.3.1 remain the supported peer cohort; see [current state](docs/current-state-summary.md) and [verification](docs/verification.md) for maintained ownership and validation procedures. Dated publication receipts are preserved in [history](docs/history/pre-organization-current-state-summary.md).
 
@@ -115,8 +115,8 @@ Markdown headings to an authored heading level. `ColumnResizeHandle` reports the
 adjacent column IDs and proposed grid width through `onResize`; apply `resizeColumns`
 from the same module through the host's accepted-change callback.
 
-These composition APIs are local candidate changes until a separately verified
-release is published.
+These composition APIs are included in the published package. See the
+[current state](docs/current-state-summary.md) for publication and validation evidence.
 
 ## Rich text and styles
 
