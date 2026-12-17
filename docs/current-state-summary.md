@@ -1,8 +1,16 @@
-# Current package state: 0.1.20
+# Current package state: 0.1.21 candidate
 
-The manifest declares the prepared `0.1.20` release. Registry publication,
-installed host adoption and GitHub Pages deployment are separate verification
-steps; no completed publication is claimed by this source update.
+The published baseline is `0.1.20`. The manifest prepares unpublished `0.1.21`
+with exact API Philosophy npm `0.4.0`. Its shared runtime exports and signatures
+used by generated content contracts are unchanged; the editor does not consume
+API compiler tooling. No editor features, styling or document contracts change.
+
+API `0.4.0` is verified publicly served, and the normal npm dependency install and
+lockfile update use that release. Package checks, packed React 18/19 consumers and
+browser qualification require current evidence; ContentEditor registry publication
+and GitHub Pages deployment remain separate, pending release steps.
+See the [change record](changes/0.1.21.md); this preparation does not claim any
+completed qualification or publication.
 
 Extract the complete demo content editor into the reusable `ContentPageEditor` workspace, with package-owned canvas, element tree, page settings, source editing, history and keyboard behavior. The public demo now embeds that same editor instead of maintaining a second workspace.
 

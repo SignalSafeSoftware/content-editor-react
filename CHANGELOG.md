@@ -1,3 +1,9 @@
+## 0.1.21 — Prepared 2026-12-17
+
+Adopt API Philosophy npm `0.4.0` as the exact runtime dependency. The editor imports only the shared generated-contract runtime; it does not import the compiler tooling. Preserve the existing `ContentPageEditor`, generated content contracts, appearance and public exports.
+
+This candidate remains unpublished. API `0.4.0` is verified publicly served, and the dependency lock is regenerated normally against that release. Full package/browser and installed-consumer qualification remain release gates; local evidence does not establish publication. See [the change record](docs/changes/0.1.21.md).
+
 ## 0.1.20 — Prepared 2026-12-16
 
 Extract the complete demo content editor into the reusable `ContentPageEditor` workspace, with package-owned canvas, element tree, page settings, source editing, history and keyboard behavior. The public demo now embeds that same editor instead of maintaining a second workspace.
