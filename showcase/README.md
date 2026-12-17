@@ -21,3 +21,7 @@ and [current state](../docs/current-state-summary.md) for checks and deployment 
 The deployed artifact includes `EDITOR-LICENSE.txt` (the editor’s MIT notice),
 plus the bundled theme, icon and JSONEditor notices. Keep the editor notice equal
 to the root LICENSE when changing licensing.
+
+## Prepared dependency refresh
+
+The `0.1.21` source candidate retains this same package-owned workspace and fixtures. It updates only the generated-contract runtime dependency to API Philosophy npm `0.4.0`; no external compiler is added to the showcase. The dependency lock now uses verified public API `0.4.0`. Complete browser checks and the existing Pages workflow still gate release/deployment; this source update does not claim a deployed gallery.
