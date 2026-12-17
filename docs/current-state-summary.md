@@ -1,41 +1,48 @@
-# Current package state: 0.1.21 candidate
+# Current package state: 0.1.21
 
-The published baseline is `0.1.20`. The manifest prepares unpublished `0.1.21`
-with exact API Philosophy npm `0.4.0`. Its shared runtime exports and signatures
-used by generated content contracts are unchanged; the editor does not consume
-API compiler tooling. No editor features, styling or document contracts change.
+Content Editor `0.1.21` is publicly available from npm. It uses exact API Philosophy
+runtime `0.4.0`; generated content contracts do not import API compiler tooling.
+The dependency refresh preserves editor features, styling, public exports and
+content document contracts.
 
-API `0.4.0` is verified publicly served, and the normal npm dependency install and
-lockfile update use that release. Package checks, packed React 18/19 consumers and
-browser qualification require current evidence; ContentEditor registry publication
-and GitHub Pages deployment remain separate, pending release steps.
-See the [change record](changes/0.1.21.md); this preparation does not claim any
-completed qualification or publication.
+Publication source is `f49b0a20de2828dc16b5fd8c7b2e5dbdf7112806`, tagged `v0.1.21`.
+The public archive matches the qualified candidate, including all 330 file bytes
+and modes. See the [publication record](changes/0.1.21.md) for digest and workflow
+links. This documentation follow-up describes the published release; its updated
+documentation is a subsequent repository revision, not a replacement archive or tag.
 
-Extract the complete demo content editor into the reusable `ContentPageEditor` workspace, with package-owned canvas, element tree, page settings, source editing, history and keyboard behavior. The public demo now embeds that same editor instead of maintaining a second workspace.
+## Ownership
 
-Expose `contentDocument`, `usePageEditor` and `pageEditorPersistence` from their declaring owners. Hosted editing defaults to memory-only state, with explicit optional draft/checkpoint persistence and host document validation. Preserve authored content, preview and save/reopen integration.
+`ContentPageEditor` is the complete workspace used by the public demo, including
+its canvas, element tree, page settings, source editing, history and keyboard
+behavior. `contentDocument`, `usePageEditor` and `pageEditorPersistence` are
+exported from their declaring owners. Hosts retain persistence, authentication,
+domain workflows and extension fields. Hosted editing defaults to memory-only
+state, with optional explicit draft/checkpoint persistence and host validation.
 
+Source ownership is organized under `src/document`, `src/blocks/bootstrap`,
+`src/editor`, `src/rich-text`, `src/runtime`, `src/appearance` and `src/internal`.
+Generated `src/contracts` retains its generator authority. Public exports map
+directly to declaring modules.
 
-The complete editor and simulator behavior is owned in these packages. Hosts keep
-transport, authentication, content retention and persistence. Existing active tests
-and retained content are not rewritten by these presentation changes.
+## Verification
 
-See the package README for integration and the owning test/build commands in
-`package.json`. The coordinated release report records the exact local checks,
-packed artifact identities and any remaining publishing or coverage gaps.
+React 18/19 package and installed-consumer checks passed with zero uncovered
+statements, branches or functions. Fresh exact-source main analysis covers all
+174 eligible executable files. It reports no active code issues or hotspots;
+seven existing contextual Safe dependency records were revalidated. The full PR
+browser matrix passed all 381 scheduled cases, including 120 contrast cases.
 
-## Earlier state and release evidence
+The maintained consumer configuration passes. Supplemental `skipLibCheck=false`
+probes reproduce three React Bootstrap 2.10.10 declaration errors in both peer
+cohorts, including upstream-only imports without this package. Those probes are
+retained as failures; no dependency patch or compiler-flag change hides them.
 
-The following dated source records are historical; current versions come from the
-manifest and current availability comes from the registry/release workflows.
+The existing Pages deployment passed its separate full browser matrix and
+aggregate gate. All 148 live files match the qualified artifact from source
+`f49b0a20de2828dc16b5fd8c7b2e5dbdf7112806`; its dated workflow is linked in the
+showcase record. Later main deployments require their own verification.
 
-# Current package state
-
-Read the version from `package.json`; release authorization and old validation counts belong to dated history, not this page.
-
-This package owns portable content documents, Bootstrap block definitions/rendering, editor chrome, authoring workspace, rich text, runtime interactions and appearance. Hosts own persistence, authentication, domain workflows, full-document parsing and genuine extension fields.
-
-The implementation is organized by ownership under `src/document`, `src/blocks/bootstrap`, `src/editor`, `src/rich-text`, `src/runtime`, `src/appearance` and `src/internal`. Generated `src/contracts` retains its external generator authority and public names. Public imports remain the established package subpaths; explicit package exports map them directly to their declaring modules.
-
-See [source ownership](architecture/source-ownership.md), [verification](verification.md), [evaluation reconciliation](evaluation.md) and [dated earlier receipts](history/pre-organization-current-state-summary.md). This document makes no package publication or deployment claim.
+See [verification](verification.md), [source ownership](architecture/source-ownership.md),
+[release guidance](../RELEASING.md) and the [showcase deployment record](../showcase/README.md).
+Earlier dated receipts remain in [history](history/pre-organization-current-state-summary.md).
