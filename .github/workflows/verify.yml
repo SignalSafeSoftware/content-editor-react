@@ -103,8 +103,13 @@ jobs:
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   pattern: coverage-peer-*
-                  path: .vitest/peer-reports
-                  merge-multiple: true
+                  path: ${{ runner.temp }}/verified-artifact-1
+                  skip-decompress: true
+            - name: Extract verified peer reports
+              run: |
+                for archive in "$RUNNER_TEMP/verified-artifact-1/"*/*; do
+                  python3 -m zipfile -e "$archive" .vitest/peer-reports
+                done
             - name: Require complete coverage across supported React peers
               run: npm run test:coverage:merge
             - name: Identify the exact source revision in the combined coverage
@@ -165,7 +170,10 @@ jobs:
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: coverage-combined-${{ github.sha }}
-                  path: coverage
+                  path: ${{ runner.temp }}/verified-artifact-2
+                  skip-decompress: true
+            - name: Extract verified artifact into coverage
+              run: python3 -m zipfile -e "$RUNNER_TEMP/verified-artifact-2/"* coverage
             - name: Require coverage from the scanned revision
               run: |
                   test -s coverage/lcov.info

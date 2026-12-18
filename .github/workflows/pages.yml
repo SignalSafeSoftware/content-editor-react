@@ -61,6 +61,10 @@ jobs:
             - uses: actions/download-artifact@v8
               with:
                   name: editor-${{ github.sha }}
+                  path: ${{ runner.temp }}/verified-artifact-1
+                  skip-decompress: true
+            - name: Extract verified artifact in the workspace
+              run: python3 -m zipfile -e "$RUNNER_TEMP/verified-artifact-1/"* .
             - name: Verify and unpack the prepared editor
               env:
                   CHECKSUM: ${{ needs.prepare.outputs.checksum }}
@@ -98,6 +102,10 @@ jobs:
             - uses: actions/download-artifact@v8
               with:
                   name: editor-${{ github.sha }}
+                  path: ${{ runner.temp }}/verified-artifact-2
+                  skip-decompress: true
+            - name: Extract verified artifact in the workspace
+              run: python3 -m zipfile -e "$RUNNER_TEMP/verified-artifact-2/"* .
             - name: Verify and unpack the prepared editor
               env:
                   CHECKSUM: ${{ needs.prepare.outputs.checksum }}
