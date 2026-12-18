@@ -21,7 +21,7 @@
         "test": "vitest run --maxWorkers=2",
         "lint": "eslint . --max-warnings 0 && oxlint --deny-warnings --report-unused-disable-directives .",
         "pretest:coverage": "npm run build",
-        "test:coverage": "vitest run --coverage --maxWorkers=1",
+        "test:coverage": "vitest run --coverage --maxWorkers=2",
         "test:coverage:merge": "vitest --merge-reports=.vitest/peer-reports --coverage --coverage.thresholds.100 --coverage.thresholds.perFile",
         "showcase:build": "tsc -p showcase/tsconfig.json && vite build --config showcase/vite.config.ts && node showcase/check-build.mjs",
         "showcase:preview": "vite preview --config showcase/vite.config.ts --host 127.0.0.1 --port 4186 --strictPort",

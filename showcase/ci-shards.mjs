@@ -23,7 +23,19 @@ export function selectCIShard(report, shard) {
     }
     for (const suite of report.suites) visit(suite, []);
     assert.equal(new Set(entries.map(({ spec }) => spec.id)).size, entries.length, 'Duplicate case IDs.');
-    const selected = entries.filter((_, index) => index % total === current - 1);
+    // Rotate complete rows within each file so recurring slow theme/mode positions
+    // land on different runners. Keep the final partial row in global round-robin order.
+    const selected = [];
+    for (let start = 0; start < entries.length;) {
+        let end = start + 1;
+        while (end < entries.length && entries[end].spec.file === entries[start].spec.file) end++;
+        for (let index = start; index < end; index++) {
+            const row = Math.floor((index - start) / total);
+            const rotation = (row + 1) * total <= end - start ? row : 0;
+            if ((index + rotation) % total === current - 1) selected.push(entries[index]);
+        }
+        start = end;
+    }
     assert(selected.length, 'CI shard must not be empty.');
     return {
         list: `${selected.map(({ line }) => line).join('\n')}\n`,

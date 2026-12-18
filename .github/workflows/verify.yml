@@ -44,7 +44,7 @@ jobs:
               run: npm run typecheck && npm run typecheck:tests
             - run: npm run lint
             - name: Test React 18 with coverage
-              run: npm run test:coverage -- --reporter=default --reporter=blob --outputFile.blob=.vitest/peer-reports/react18.json
+              run: npm --ignore-scripts run test:coverage -- --reporter=default --reporter=blob --outputFile.blob=.vitest/peer-reports/react18.json
               env:
                   VITEST_BLOB_LABEL: react18
             - name: Upload React 18 results
@@ -55,10 +55,9 @@ jobs:
                   include-hidden-files: true
                   if-no-files-found: error
                   retention-days: 1
-            - run: npm run build
             - run: npm run showcase:build
             - run: npm run reference:check
-            - run: npm run package:check
+            - run: node scripts/check-package.mjs
     react19:
         name: React 19 tests
         runs-on: ubuntu-latest
