@@ -9,7 +9,9 @@ it('keeps production builds project-relative and deduplicates the two React peer
     expect(config.root).toBe(fileURLToPath(new URL('../../showcase/', import.meta.url)));
     expect(config.base).toBe('./');
     expect(config.resolve.dedupe).toEqual(['react', 'react-dom']);
-    expect(config.build).toEqual({ outDir: 'dist', emptyOutDir: true, cssMinify: 'esbuild' });
+    const { rolldownOptions, ...buildOptions } = config.build;
+    expect(rolldownOptions.output.strictExecutionOrder).toBe(true);
+    expect(buildOptions).toEqual({ outDir: 'dist', emptyOutDir: true, cssMinify: 'esbuild' });
 });
 
 it('keeps patch application and Puck CLI dependency paths out of the actual browser bundle', async () => {
