@@ -9,7 +9,23 @@ const configuration = defineConfig({
     plugins: [react()],
     resolve: { dedupe: ['react', 'react-dom'] },
     // Keep native Bootstrap custom-property values and alpha precision intact.
-    build: { outDir: 'dist', emptyOutDir: true, cssMinify: 'esbuild' },
+    build: {
+        rolldownOptions: {
+            output: {
+                strictExecutionOrder: true,
+                codeSplitting: {
+                    includeDependenciesRecursively: false,
+                    groups: [
+                        { name: 'react', test: /node_modules\/(?:react|react-dom|scheduler)\// },
+                        { name: 'vendor', test: /node_modules\//, maxSize: 550_000 },
+                    ],
+                },
+            },
+        },
+        outDir: 'dist',
+        emptyOutDir: true,
+        cssMinify: 'esbuild',
+    },
 });
 
 export default configuration;
