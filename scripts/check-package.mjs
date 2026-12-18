@@ -32,6 +32,16 @@ export function checkPackage() {
         writeFileSync(path.join(destination, 'consumer.tsx'), `${imports}\nimport '${pkg.name}/styles.css';\nimport '${pkg.name}/JsonEditor.css';\nimport {createBootstrapBlock} from '${pkg.name}/bootstrapRegistry';\nimport {BootstrapBlockRenderer} from '${pkg.name}/BootstrapBlockRenderer';\nimport type {ContentWorkspaceTab} from '${pkg.name}/ContentAuthoringWorkspace';\nconst tab: ContentWorkspaceTab = 'Canvas';\nconsole.log(tab, <BootstrapBlockRenderer block={createBootstrapBlock('Text','packed-text')}/>);\n`);
         writeFileSync(path.join(destination, 'index.html'), '<html><head></head><body><script type="module" src="./consumer.tsx"></script></body></html>');
         writeFileSync(path.join(destination, 'tsconfig.json'), JSON.stringify({ compilerOptions: { strict: true, exactOptionalPropertyTypes: true, noEmit: true, jsx: 'react-jsx', module: 'ESNext', target: 'ES2022', moduleResolution: 'bundler', skipLibCheck: true, types: ['vite/client','node'] }, include: ['consumer.tsx'] }));
+        // The fixture imports every public entry. Split the installed modules
+        // into cacheable chunks while retaining the complete export check.
+        const output = {
+            strictExecutionOrder: true,
+            codeSplitting: {
+                includeDependenciesRecursively: false,
+                groups: [{ name: 'dependencies', test: 'node_modules', maxSize: 400_000 }],
+            },
+        };
+        writeFileSync(path.join(destination, 'vite.config.mjs'), `export default ${JSON.stringify({ build: { rolldownOptions: { output } } })};`);
         const compilerRoot = path.join(destination, 'node_modules/typescript');
         const compiler = JSON.parse(readFileSync(path.join(compilerRoot, 'package.json'), 'utf8'));
         run(process.execPath, [path.resolve(compilerRoot, compiler.bin.tsc), '-p', destination]);
