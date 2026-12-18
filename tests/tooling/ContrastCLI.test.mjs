@@ -81,7 +81,7 @@ it('checks unsharded results and rejects incompatible shard selectors', async ()
 it('checks the exact balanced CI selection rather than assuming native contiguous shards', async () => {
     const complete = inventory();
     const selected = structuredClone(complete);
-    selected.suites[0].specs = selected.suites[0].specs.filter((_, index) => index % 4 === 0);
+    selected.suites[0].specs = selected.suites[0].specs.filter((_, index) => [0, 7, 10, 13].includes(index % 16));
     io.report = selected;
     const { execFileSync } = await import('node:child_process');
     execFileSync.mockImplementationOnce(() => JSON.stringify(complete));

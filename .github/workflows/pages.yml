@@ -13,28 +13,33 @@ jobs:
     prepare:
         runs-on: ubuntu-latest
         timeout-minutes: 20
+        outputs:
+            checksum: ${{ steps.bundle.outputs.checksum }}
         steps:
             - uses: actions/checkout@v7
             - uses: actions/setup-node@v7
               with:
                   node-version: 24
-
-
+                  cache: npm
             - name: Use the declared npm toolchain
               run: npm install --global npm@11.21.2 --ignore-scripts
             - run: npm ci --ignore-scripts --engine-strict
             - run: npm run build
             - run: npm run lint
-            - run: npm test
-            - run: npm exec --no -- tsc -p showcase/tsconfig.json
-            - run: node node_modules/vite/bin/vite.js build --config showcase/vite.config.ts
-            - run: node showcase/check-build.mjs
-            - run: npm run showcase:contrast:check
-            - uses: actions/configure-pages@v6
-              if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-            - uses: actions/upload-pages-artifact@v5
+            - run: npm --ignore-scripts test
+            - run: npm run showcase:build
+            - run: node showcase/check-contrast-matrix.mjs
+            - name: Seal the preview and the package used for browser discovery
+              id: bundle
+              run: |
+                  tar -cf editor.tar dist showcase/dist
+                  echo "checksum=$(sha256sum editor.tar)" >> "$GITHUB_OUTPUT"
+            - uses: actions/upload-artifact@v7
               with:
-                  path: showcase/dist
+                  name: editor-${{ github.sha }}
+                  path: editor.tar
+                  if-no-files-found: error
+                  retention-days: 7
     browser-regressions:
         needs: prepare
         name: Editor browser regressions (${{ matrix.shard }})
@@ -53,8 +58,15 @@ jobs:
             - name: Use the declared npm toolchain
               run: npm install --global npm@11.21.2 --ignore-scripts
             - run: npm ci --ignore-scripts --engine-strict
-            - run: npm run build
-            - run: npm run showcase:build
+            - uses: actions/download-artifact@v8
+              with:
+                  name: editor-${{ github.sha }}
+            - name: Verify and unpack the prepared editor
+              env:
+                  CHECKSUM: ${{ needs.prepare.outputs.checksum }}
+              run: |
+                  echo "$CHECKSUM" | sha256sum --check --strict
+                  tar -xf editor.tar
             - run: node node_modules/@playwright/test/cli.js install --with-deps chromium
             - name: Verify editor behavior and painted browser geometry
               id: browser-tests
@@ -83,6 +95,20 @@ jobs:
               run: |
                   test "$PREPARE_RESULT" = success
                   test "$BROWSER_RESULT" = success
+            - uses: actions/download-artifact@v8
+              with:
+                  name: editor-${{ github.sha }}
+            - name: Verify and unpack the prepared editor
+              env:
+                  CHECKSUM: ${{ needs.prepare.outputs.checksum }}
+              run: |
+                  echo "$CHECKSUM" | sha256sum --check --strict
+                  tar -xf editor.tar
+            - uses: actions/configure-pages@v6
+              if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+            - uses: actions/upload-pages-artifact@v5
+              with:
+                  path: showcase/dist
     deploy:
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && !contains(github.event.head_commit.message, '[skip deploy]')
         needs: build
