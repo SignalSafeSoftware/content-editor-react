@@ -27,7 +27,8 @@ export default defineConfig({
     ssr: { noExternal: [/^@signalsafe\//] },
     test: {
         environment: 'jsdom',
-        maxWorkers: Math.min(4, availableParallelism()),
+        // Keep transform capacity available alongside isolated test workers on CI.
+        maxWorkers: Math.min(4, Math.ceil(availableParallelism() * 0.75)),
         coverage: {
             include: ['src/**/*.{ts,tsx}', 'scripts/**/*.mjs', 'showcase/**/*.{ts,tsx,mjs}', 'eslint.config.mjs'],
             exclude: [

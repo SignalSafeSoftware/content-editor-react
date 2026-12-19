@@ -1,8 +1,13 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const mounting = vi.hoisted(() => ({ render: vi.fn(), createRoot: vi.fn() }));
 vi.mock('react-dom/client', () => ({ createRoot: mounting.createRoot }));
 vi.mock("../../../showcase/src/app/App", () => ({ App: () => null }));
+
+beforeEach(async () => {
+    // Resetting the entrypoint also clears the real editor stylesheet and its theme imports.
+    await import('@signalsafe/content-editor-react/styles.css');
+});
 
 afterEach(() => {
     document.body.replaceChildren();
