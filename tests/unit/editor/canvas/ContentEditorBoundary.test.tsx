@@ -1,6 +1,7 @@
 import type { Config, Data } from '@puckeditor/core';
 import { cleanup, render, screen } from '@testing-library/react';
-import { version, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { expectRenderError } from '../../../support/editor/expectRenderError';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ContentEditor } from "../../../../src/editor/canvas/ContentEditor";
 
@@ -20,30 +21,7 @@ const valid: Data<BoundaryComponents, BoundaryRoot> = { root: { props: { title: 
 const invalid: Data<BoundaryComponents, BoundaryRoot> = { root: { props: { metadata: { '2e1': 'Stored metadata' } } }, content: [] };
 
 function expectBoundaryError(action: () => void) {
-    const reported = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const onError = (event: ErrorEvent) => {
-        expect(event.error).toBeInstanceOf(TypeError);
-        expect(event.error.message).toContain('expected a literal, nonnumeric object key');
-        event.preventDefault();
-    };
-    window.addEventListener('error', onError);
-    try {
-        expect(action).toThrow(expect.objectContaining({
-            name: 'TypeError',
-            message: expect.stringContaining('expected a literal, nonnumeric object key'),
-        }));
-        if (version.startsWith('18.')) expect(reported).toHaveBeenCalled();
-        for (const [message] of reported.mock.calls) {
-            if (message instanceof TypeError) {
-                expect(message.message).toContain('expected a literal, nonnumeric object key');
-            } else {
-                expect(message).toEqual(expect.stringContaining('The above error occurred in the <ContentEditor> component:'));
-            }
-        }
-    } finally {
-        window.removeEventListener('error', onError);
-        reported.mockRestore();
-    }
+    expectRenderError(action, new TypeError('expected a literal, nonnumeric object key'), 'ContentEditor');
 }
 
 it('rejects invalid initial data before mounting the engine', () => {

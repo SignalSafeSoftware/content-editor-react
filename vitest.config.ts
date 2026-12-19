@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
@@ -26,6 +27,7 @@ export default defineConfig({
     ssr: { noExternal: [/^@signalsafe\//] },
     test: {
         environment: 'jsdom',
+        maxWorkers: Math.min(4, availableParallelism()),
         coverage: {
             include: ['src/**/*.{ts,tsx}', 'scripts/**/*.mjs', 'showcase/**/*.{ts,tsx,mjs}', 'eslint.config.mjs'],
             exclude: [

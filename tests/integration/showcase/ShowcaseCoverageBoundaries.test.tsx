@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
-import { version, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { expectRenderError } from '../../support/editor/expectRenderError';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadSiteTheme } from "../../../showcase/src/appearance/siteTheme";
 import { createContentDocument, createContentPage, parseContentDocument } from "../../../src/page-editor/contentDocument";
@@ -215,11 +216,11 @@ describe('showcase editing commands', () => {
         const saved = sessions.get(fixture.id);
         if (!saved) throw new Error('Expected the session to be retained');
         saved.history.present.value.document.pages.length = 0;
-        const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
-        expect(() => renderHook(() => usePageEditor(fixture, sessions, undefined, browserPersistence(fixture.id)))).toThrow('The selected content page must exist.');
-        // React 18 replays an uncaught render error to the console; React 19 rethrows it through act directly.
-        if (version.startsWith('18.')) expect(errors).toHaveBeenCalled();
-        else expect(errors).not.toHaveBeenCalled();
+        function InvalidHistory() {
+            usePageEditor(fixture, sessions, undefined, browserPersistence(fixture.id));
+            return null;
+        }
+        expectRenderError(() => render(<InvalidHistory />), new Error('The selected content page must exist.'), 'InvalidHistory');
     });
     it('rejects invalid documents, no-op edits, missing selections and preview mutations', () => {
         const { result } = editorHook();
