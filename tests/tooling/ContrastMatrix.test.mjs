@@ -14,6 +14,7 @@ import {
 } from '../../showcase/check-contrast-matrix.mjs';
 
 const inventory = discoverContrastMatrix();
+const complete = discoverContrastMatrix({ fullSuite: true });
 function changedInventory(change) {
     const report = structuredClone(inventory);
     change(report.suites[0].specs);
@@ -97,7 +98,7 @@ test('rejects a failed first attempt hidden by a passing retry', () => {
 test('the four CI shards schedule every contrast case exactly once', () => {
     const expected = new Set(inventory.suites[0].specs.map((spec) => spec.id));
     for (let shard = 1; shard <= 4; shard++) {
-        const report = discoverContrastMatrix({ fullSuite: true, shard: `${shard}/4` });
+        const report = selectCIShard(complete, `${shard}/4`).scheduled;
         for (const suite of report.suites)
             for (const spec of suite.specs) {
                 if (!spec.file.endsWith('property-control-contrast.spec.ts')) continue;
@@ -108,10 +109,9 @@ test('the four CI shards schedule every contrast case exactly once', () => {
             }
     }
     assert.equal(expected.size, 0, 'CI shards omit contrast cases.');
-}, 60000);
+});
 
 test('balanced CI test lists schedule every Chromium case exactly once and spread each file', () => {
-    const complete = discoverContrastMatrix({ fullSuite: true });
     function allSpecs(suites) {
         return suites.flatMap((suite) => [...suite.specs, ...allSpecs(suite.suites ?? [])]);
     }

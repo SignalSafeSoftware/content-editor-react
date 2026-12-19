@@ -14,7 +14,7 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); Reflect.set(globalThis, 'JSON
 
 it('keeps invalid spacing drafts editable, resets unchanged values, and replaces unsupported saved values', () => {
     const changed = vi.fn();
-    render(createElement(SpacingEditor, { block: { props: { id: 'spacing', marginTop: {} } }, onChange: changed }));
+    const view = render(createElement(SpacingEditor, { block: { props: { id: 'spacing', marginTop: {} } }, onChange: changed }));
     const margin = screen.getByLabelText('Margin');
     expect(margin).toHaveAttribute('aria-invalid', 'true');
     fireEvent.blur(margin);
@@ -26,6 +26,15 @@ it('keeps invalid spacing drafts editable, resets unchanged values, and replaces
     fireEvent.change(margin, { target: { value: '2' } });
     fireEvent.keyDown(margin, { key: 'Enter' });
     expect(changed).toHaveBeenCalledWith({ marginTop: 2, marginEnd: 2, marginBottom: 2, marginStart: 2 });
+    const padding = screen.getByLabelText('Padding');
+    fireEvent.change(padding, { target: { value: '2' } });
+    fireEvent.blur(padding);
+    expect(changed).toHaveBeenLastCalledWith({ paddingTop: 2, paddingEnd: 2, paddingBottom: 2, paddingStart: 2 });
+    fireEvent.change(margin, { target: { value: 'stale draft' } });
+    const props = { id: 'spacing', marginTop: 3, marginEnd: 3, marginBottom: 3, marginStart: 3 };
+    view.rerender(createElement(SpacingEditor, { block: { props }, onChange: changed }));
+    expect(screen.getByLabelText('Margin')).toHaveValue('3');
+    expect(changed).toHaveBeenCalledTimes(2);
 });
 
 it('handles empty and replaced component category inventories without retaining a stale active category', () => {
