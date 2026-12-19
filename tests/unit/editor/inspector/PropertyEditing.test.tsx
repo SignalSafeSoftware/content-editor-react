@@ -37,14 +37,16 @@ it('uses host validation for required/default values and preserves numeric and t
     view.rerender(<BootstrapProperties block={{type:'Image',props:{id:'image',src:'/image',alt:'',caption:'',alignment:'center',size:'full'}}} onChange={change}/>);
     expect(screen.getByRole('combobox',{name:'Image fit'})).toBeInTheDocument();
 });
-it('constructs every property definition and validates the advertised component defaults', () => {
-    for(const type of BOOTSTRAP_BLOCK_TYPES){
-        const block=createBootstrapBlock(type,'block',type==='Column'?'row':undefined);const definition=bootstrapBlockDefinition(type);
+it.each(BOOTSTRAP_BLOCK_TYPES)(
+    'constructs %s properties and validates the advertised defaults',
+    (type) => {
+        const block = createBootstrapBlock(type, 'block', type === 'Column' ? 'row' : undefined);
+        const definition = bootstrapBlockDefinition(type);
         expect(contentBlockSchema.safeParse(block).success).toBe(true);
-        const view=render(<BootstrapProperties block={block} onChange={vi.fn()}/>);
-        expect(screen.getByRole('heading',{name:definition.label+' properties'})).toBeInTheDocument();view.unmount();
-    }
-});
+        render(<BootstrapProperties block={block} onChange={vi.fn()} />);
+        expect(screen.getByRole('heading', { name: definition.label + ' properties' })).toBeInTheDocument();
+    },
+);
 it('keeps interaction state across renders, delegates host actions and resets for a new document', () => {
     const actions=vi.fn();let key=0;let authoring=false;
     const Wrapper=({children}:Readonly<{children:ReactNode}>)=><ContentInteractionProvider resetKey={key} authoring={authoring} onAction={actions} blocks={[{props:{id:'opened',defaultOpen:true}}]}>{children}</ContentInteractionProvider>;
