@@ -15,6 +15,10 @@ vi.mock('node:child_process', () => ({ execFileSync: vi.fn((command, args, optio
         const pkg = JSON.parse(readFileSync(path.join(options.cwd,'package.json'),'utf8'));
         const entry = JSON.parse(readFileSync(path.join(options.cwd,'package-lock.json'),'utf8')).packages['node_modules/@signalsafe/content-editor-react'];
         expect(pkg.dependencies['@signalsafe/content-editor-react']).toMatch(/^file:/);
+        const puck = '@puckeditor/core';
+        expect(entry.dependencies).not.toHaveProperty(puck);
+        expect(entry.peerDependenciesMeta[puck]).toEqual({optional:true});
+        expect(pkg.dependencies[puck]).toBe(entry.peerDependencies[puck]);
         expect(entry.integrity).toBe('sha512-fixture');
         mkdirSync(path.join(options.cwd,'node_modules/@signalsafe/content-editor-react'),{recursive:true});
         mkdirSync(path.join(options.cwd,'node_modules/typescript'),{recursive:true});
