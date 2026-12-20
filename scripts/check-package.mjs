@@ -24,7 +24,7 @@ export function checkPackage() {
         writeFileSync(path.join(destination, 'package.json'), JSON.stringify(consumer));
         // Qualify the package against the owner's immutable dependency graph, not mutable registry metadata.
         lock.packages[''] = { dependencies: consumer.dependencies };
-        lock.packages[`node_modules/${pkg.name}`] = { version: pkg.version, resolved: consumer.dependencies[pkg.name], integrity: archive.integrity, dependencies: pkg.dependencies, peerDependencies: pkg.peerDependencies, engines: pkg.engines };
+        lock.packages[`node_modules/${pkg.name}`] = { version: pkg.version, resolved: consumer.dependencies[pkg.name], integrity: archive.integrity, dependencies: pkg.dependencies, peerDependencies: pkg.peerDependencies, peerDependenciesMeta: pkg.peerDependenciesMeta, engines: pkg.engines };
         writeFileSync(path.join(destination, 'package-lock.json'), JSON.stringify(lock));
         run('npm', ['ci', '--ignore-scripts', '--strict-peer-deps', '--engine-strict', '--no-audit', '--no-fund']);
         assert.equal(realpathSync(path.join(destination, 'node_modules', pkg.name)), path.join(destination, 'node_modules', pkg.name));

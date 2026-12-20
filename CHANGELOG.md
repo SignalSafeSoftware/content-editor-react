@@ -1,3 +1,7 @@
+## 0.2.0
+
+Puck is now an optional peer. Install `@puckeditor/core@0.24.3` explicitly before upgrading hosts that use the Puck canvas or field types. Standalone controls no longer install the canvas engine.
+
 ## 0.1.21 — Published 2026-12-17
 
 Adopt API Philosophy npm `0.4.0` as the exact runtime dependency. The editor imports only the shared generated-contract runtime; it does not import the compiler tooling. Preserve the existing `ContentPageEditor`, generated content contracts, appearance and public exports.

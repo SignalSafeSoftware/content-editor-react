@@ -10,6 +10,9 @@ The package manifest is the current version authority. React 18.3.1 and 19.3.1 r
 
 Install with `npm install @signalsafe/content-editor-react` and provide the declared React, React DOM,
 React Bootstrap and Bootstrap peers. Node 24 is used for development and builds.
+Starting with 0.2.0, install `@puckeditor/core@0.24.3` directly if you use the Puck canvas or its types,
+including `ContentEditor`, `ContentAuthoringWorkspace`, `ContentCanvasRendering`, `PropertyField`,
+`contentEditorInput` and `contentEditorUpdate`. Markdown controls and standalone panels work without Puck.
 The static demo uses synthetic example data and runs without a backend.
 Publication status and validation scope are recorded in the current-state summary.
 
